@@ -132,3 +132,27 @@ def batched_Phi(f_map, x, A, dt: float, n_base: int, eps: float = 1e-6, f0=None)
         Phi[0:n_base, j] = (np.asarray(f_map(x + d), float).reshape(-1)[0:n_base]
                             - f0[0:n_base]) / eps
     return Phi
+
+
+def sat_inlet(A, x_ext, disc: Discretisation, dimX: int):
+    """Replace his inlet row with our SAT: F sets the incoming wave f(0,t), not dp0/dt.
+
+    Same penalty as solve_mach at M = 0 (sigma = c0, weight 48/17 dx), moved to
+    (p, u), so dpsi/dt = B F - A psi. Returns the new A and B.
+    """
+    x_ext = np.asarray(x_ext, float).reshape(-1)
+    a, b = x_ext[-2:]
+    c0 = a + b * disc.x_s[0]
+    gamma = disc.gamma
+    A = np.array(A, float, copy=True)
+    A[0, :] = 0.0
+    A[0, dimX:2 * dimX] = gamma * disc.D2X[0, :]       # interior p-equation at node 0
+    ps = c0 * 48.0 / (17.0 * disc.dx)                 # sigma * hi0
+    A[0, 0] += 0.5 * ps
+    A[0, dimX] += 0.5 * ps * gamma / c0
+    A[dimX, 0] += 0.5 * ps * c0 / gamma
+    A[dimX, dimX] += 0.5 * ps
+    B = np.zeros(2 * dimX + 1)
+    B[0] = ps * gamma / c0
+    B[dimX] = ps
+    return A, B

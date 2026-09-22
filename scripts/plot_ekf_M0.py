@@ -18,10 +18,10 @@ def at(t, x, tt):
     return float(x[min(np.searchsorted(t, tt), t.size - 1)])
 
 
-def main():
+def main(runs=RUNS, name="ekf_M0_vs_M015", title="BaEKF on our truth, t <= 3"):
     fig, ax = plt.subplots(2, 1, figsize=(8, 6.5), sharex=True)
     rows = {}
-    for (label, d), ls in zip(RUNS, ("--", "-")):
+    for (label, d), ls in zip(runs, ("--", "-")):
         h = np.load(d / "ab_history.npz")
         t, a, b = h["t"], h["a"], h["b"]
         ax[0].plot(t, a, ls, lw=1.1, label=label)
@@ -46,11 +46,10 @@ def main():
     ax[1].set_ylabel("b")
     ax[1].set_xlabel("t")
     ax[0].legend(fontsize=9)
-    ax[0].set_title("BaEKF on our truth, t <= 3 (dotted: truth a = 1.2, b = -0.4)")
+    ax[0].set_title(title + " (dotted: truth a = 1.2, b = -0.4)")
     fig.tight_layout()
-    out = ROOT / "results/tuesday/ekf_M0_vs_M015.png"
-    fig.savefig(out, dpi=150)
-    (ROOT / "results/tuesday/ekf_M0_vs_M015.json").write_text(json.dumps(rows, indent=2))
+    fig.savefig(ROOT / "results/tuesday" / (name + ".png"), dpi=150)
+    (ROOT / "results/tuesday" / (name + ".json")).write_text(json.dumps(rows, indent=2))
     print(json.dumps(rows, indent=2))
 
 

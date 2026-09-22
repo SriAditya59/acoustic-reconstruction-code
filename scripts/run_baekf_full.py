@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
 from src.baekf_bridge import mic_indices, build_truth, observation_noise
 from src.baekf_driver import (victor_on_path, build_discretisation,
-                              build_A_from_state_ab, numerical_Phi, batched_Phi)
+                              build_A_from_state_ab, numerical_Phi, batched_Phi,
+                              sat_inlet)
 
 victor_on_path()
 
@@ -178,11 +179,18 @@ def run(args):
         k4 = np.asarray(LEE.time_derivative(t + dt, x + dt * k3, **params), float).reshape(-1)
         return x + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
 
-    def f_one_step(X, t_k):
-        X = np.asarray(X, float).reshape(-1)
+    def forecast_operator(X):
         A_here = build_A_from_state_ab(X, disc, dimX, Z["z_1p"], Z["z_2p"],
                                        Z["z_1u"], Z["z_2u"])
-        psi1 = rk4_step(t_k, X[:n_base], dict(params_lee, A=A_here))
+        if args.inlet == "sat":
+            A_here, B_here = sat_inlet(A_here, X, disc, dimX)
+            return A_here, dict(params_lee, A=A_here, B=B_here, forcing=forcing)
+        return A_here, dict(params_lee, A=A_here)
+
+    def f_one_step(X, t_k):
+        X = np.asarray(X, float).reshape(-1)
+        _, params_here = forecast_operator(X)
+        psi1 = rk4_step(t_k, X[:n_base], params_here)
         return np.concatenate([psi1, X[n_base:]]).reshape(-1, 1)
 
     x0 = np.zeros((n_ext, 1), float)
@@ -276,8 +284,7 @@ def run(args):
             z_col = np.asarray(truth["y_raw"][k], float).reshape(Nq, 1)
             xv = ekf.x.reshape(-1)
 
-            A_k = build_A_from_state_ab(xv, disc, dimX, Z["z_1p"], Z["z_2p"],
-                                        Z["z_1u"], Z["z_2u"])
+            A_k, _ = forecast_operator(xv)
 
             def f_map(xx, _t=tk):
                 return f_one_step(xx, _t)
@@ -360,7 +367,7 @@ def run(args):
         truth_source=args.truth_source,
         r_scale=args.r_scale, r_diag=args.r_diag, R0_diag=np.diag(R0).tolist(),
         convention=args.convention, jacobian="batched",
-        forcing_in_filter=bool(args.forcing_in_filter),
+        forcing_in_filter=bool(args.forcing_in_filter), inlet=args.inlet,
         chunks=n_chunks, chunk_t=args.chunk_t, save_every=args.save_every,
         resumed_from_chunk=start_chunk,
         a_final=float(a_all[-1]), b_final=float(b_all[-1]),
@@ -415,6 +422,8 @@ def main():
     p.add_argument("--solver-margin", dest="solver_margin", type=float, default=1e-3)
     p.add_argument("--forcing-in-filter", dest="forcing_in_filter",
                    action="store_true")
+    p.add_argument("--inlet", default="victor", choices=["victor", "sat"],
+                   help="sat: forcing sets the incoming wave, as in our solver")
     p.add_argument("--truth-path", dest="truth_path", default=None)
     p.add_argument("--r-scale", dest="r_scale", type=float, default=None,
                    help="multiply the notebook R0 by this factor")
