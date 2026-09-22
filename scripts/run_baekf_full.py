@@ -104,6 +104,42 @@ def make_truth_victor(args, path):
     return rows
 
 
+def make_truth_twin(args, path):
+    """Truth from the filter's own forecast model (--inlet sat), so model error is zero."""
+    from src.models_physical import LEE
+    from src.baekf_driver import build_discretisation, build_A_from_state_ab, sat_inlet
+
+    dimX, dt = args.dimX, args.dt
+    dimT = int(np.round(args.t_stop / dt)) + 1
+    t_total = np.linspace(0.0, args.t_stop, dimT)
+    forcing = victor_forcing(t_total, str(ROOT / "data" / "wave_forcing600_1.csv"))
+    rows = mic_indices(dimX, 10, args.convention)
+
+    disc = build_discretisation(dimX, L=1.0, Rin=0.0, gamma=1.4)
+    x_ext = np.concatenate([np.zeros(2 * dimX + 1), [A_TRUE, B_TRUE]])
+    A = build_A_from_state_ab(x_ext, disc, dimX, Z["z_1p"], Z["z_2p"], Z["z_1u"], Z["z_2u"])
+    A, B = sat_inlet(A, x_ext, disc, dimX)
+    params = dict(A=A, B=B, dimX=dimX, dt=dt, t_grid=t_total, mic_idx=rows,
+                  forcing=forcing)
+    f = LEE.time_derivative
+
+    psi = np.zeros(2 * dimX + 1)
+    y_true = np.zeros((dimT, rows.size))
+    for k, t in enumerate(t_total):
+        y_true[k] = psi[rows]
+        k1 = f(t, psi, **params)
+        k2 = f(t + 0.5 * dt, psi + 0.5 * dt * k1, **params)
+        k3 = f(t + 0.5 * dt, psi + 0.5 * dt * k2, **params)
+        k4 = f(t + dt, psi + dt * k3, **params)
+        psi = psi + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        if not np.all(np.isfinite(psi)):
+            raise FloatingPointError("twin truth went non-finite at t = %g" % t)
+    y_raw = y_true + observation_noise(y_true, 0.02, args.seed, args.noise_scaling)
+    np.savez(path, t=t_total, y_true=y_true, y_raw=y_raw,
+             dt=args.t_stop / (dimT - 1), std_obs=0.02, mic_idx=rows)
+    return rows
+
+
 def load_truth(path):
     d = np.load(path, mmap_mode="r")
     return dict(t=d["t"], dt=float(d["dt"]), y_true=d["y_true"],
@@ -131,6 +167,8 @@ def run(args):
     if not truth_path.exists():
         if args.truth_source == "victor":
             make_truth_victor(args, truth_path)
+        elif args.truth_source == "twin":
+            make_truth_twin(args, truth_path)
         else:
             make_truth(args, truth_path)
     t_solver = time.time() - t0
@@ -196,9 +234,11 @@ def run(args):
     x0 = np.zeros((n_ext, 1), float)
     x0[i_a, 0], x0[i_b, 0] = A0, B0
     P0 = np.block([[5e-3 * np.eye(n_base), np.zeros((n_base, 2))],
-                   [np.zeros((2, n_base)), np.diag([0.2 ** 2, 0.1 ** 2])]])
+                   [np.zeros((2, n_base)),
+                    args.p0_scale * np.diag([0.2 ** 2, 0.1 ** 2])]])
     Q = np.block([[5e-6 * np.eye(n_base), np.zeros((n_base, 2))],
-                  [np.zeros((2, n_base)), np.diag([5e-6, 5e-6])]])
+                  [np.zeros((2, n_base)),
+                   args.q_scale * np.diag([5e-6, 5e-6])]])
 
     amps = np.maximum(1.0, np.max(np.abs(np.asarray(truth["y_true"])), axis=0))
     Cdd = np.diag((truth["std_obs"] * amps) ** 2)
@@ -368,6 +408,8 @@ def run(args):
         r_scale=args.r_scale, r_diag=args.r_diag, R0_diag=np.diag(R0).tolist(),
         convention=args.convention, jacobian="batched",
         forcing_in_filter=bool(args.forcing_in_filter), inlet=args.inlet,
+        p0_scale=args.p0_scale, q_scale=args.q_scale,
+        P0_ab=np.diag(P0)[n_base:].tolist(), Q_ab=np.diag(Q)[n_base:].tolist(),
         chunks=n_chunks, chunk_t=args.chunk_t, save_every=args.save_every,
         resumed_from_chunk=start_chunk,
         a_final=float(a_all[-1]), b_final=float(b_all[-1]),
@@ -424,6 +466,10 @@ def main():
                    action="store_true")
     p.add_argument("--inlet", default="victor", choices=["victor", "sat"],
                    help="sat: forcing sets the incoming wave, as in our solver")
+    p.add_argument("--p0-scale", dest="p0_scale", type=float, default=1.0,
+                   help="multiply the prior variance on (a, b)")
+    p.add_argument("--q-scale", dest="q_scale", type=float, default=1.0,
+                   help="multiply the process noise on (a, b)")
     p.add_argument("--truth-path", dest="truth_path", default=None)
     p.add_argument("--r-scale", dest="r_scale", type=float, default=None,
                    help="multiply the notebook R0 by this factor")
@@ -431,7 +477,7 @@ def main():
                    help="explicit R diagonal: one value, or one per microphone")
     p.add_argument("--max-chunks", dest="max_chunks", type=int, default=0)
     p.add_argument("--truth-source", dest="truth_source", default="ours",
-                   choices=["ours", "victor"])
+                   choices=["ours", "victor", "twin"])
     p.add_argument("--outdir", default="results/baekf_plugin")
     p.add_argument("--report", default="full_run_report.json")
     p.add_argument("--figure", default="full_run_ab.png")
