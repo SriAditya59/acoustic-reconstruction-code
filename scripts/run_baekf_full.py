@@ -233,10 +233,10 @@ def run(args):
 
     x0 = np.zeros((n_ext, 1), float)
     x0[i_a, 0], x0[i_b, 0] = A0, B0
-    P0 = np.block([[5e-3 * np.eye(n_base), np.zeros((n_base, 2))],
+    P0 = np.block([[args.p0_base_scale * 5e-3 * np.eye(n_base), np.zeros((n_base, 2))],
                    [np.zeros((2, n_base)),
                     args.p0_scale * np.diag([0.2 ** 2, 0.1 ** 2])]])
-    Q = np.block([[5e-6 * np.eye(n_base), np.zeros((n_base, 2))],
+    Q = np.block([[args.q_base_scale * 5e-6 * np.eye(n_base), np.zeros((n_base, 2))],
                   [np.zeros((2, n_base)),
                    args.q_scale * np.diag([5e-6, 5e-6])]])
 
@@ -409,6 +409,8 @@ def run(args):
         convention=args.convention, jacobian="batched",
         forcing_in_filter=bool(args.forcing_in_filter), inlet=args.inlet,
         p0_scale=args.p0_scale, q_scale=args.q_scale,
+        p0_base_scale=args.p0_base_scale, q_base_scale=args.q_base_scale,
+        P0_base=float(np.diag(P0)[0]), Q_base=float(np.diag(Q)[0]),
         P0_ab=np.diag(P0)[n_base:].tolist(), Q_ab=np.diag(Q)[n_base:].tolist(),
         chunks=n_chunks, chunk_t=args.chunk_t, save_every=args.save_every,
         resumed_from_chunk=start_chunk,
@@ -470,6 +472,10 @@ def main():
                    help="multiply the prior variance on (a, b)")
     p.add_argument("--q-scale", dest="q_scale", type=float, default=1.0,
                    help="multiply the process noise on (a, b)")
+    p.add_argument("--p0-base-scale", dest="p0_base_scale", type=float, default=1.0,
+                   help="multiply the prior variance on the physical state block")
+    p.add_argument("--q-base-scale", dest="q_base_scale", type=float, default=1.0,
+                   help="multiply the process noise on the physical state block")
     p.add_argument("--truth-path", dest="truth_path", default=None)
     p.add_argument("--r-scale", dest="r_scale", type=float, default=None,
                    help="multiply the notebook R0 by this factor")
