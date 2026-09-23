@@ -29,13 +29,17 @@ from src import ekf as E
 FILTER_KEYS = ("nx", "assim_dt", "dt", "a0", "b0", "p0_state", "p0_a", "p0_b",
                "q_state", "q_param", "std_obs", "r_scale", "noise",
                "noise_seed", "noise_scaling", "n_mic", "convention",
-               "chunk_t", "eps_fd", "mic_x")
+               "chunk_t", "eps_fd", "mic_x", "mach_filter")
 
 
 def truth_config(args):
     return MachConfig(nx=args.truth_nx, c_profile="linear", c_a=args.a_true,
                       c_b=args.b_true, mach=args.mach, outlet=args.outlet,
                       T=args.t_stop)
+
+
+def mic_list(args):
+    return [float(v) for v in args.mic_x.split(",")] if args.mic_x else None
 
 
 def make_or_load_truth(args, path):
@@ -51,7 +55,9 @@ def make_or_load_truth(args, path):
     cfg = truth_config(args)
     tg, sg = E.default_forcing(args.t_stop, t_ramp=args.t_ramp,
                                seed=args.forcing_seed)
-    truth = E.generate_truth(cfg, tg, sg)
+    # with explicit mics only those rows are kept; a T = 200 fine-grid field
+    # would not fit in memory
+    truth = E.generate_truth(cfg, tg, sg, save_x=mic_list(args))
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, t=truth["t"], x=truth["x"], p=truth["p"], u=truth["u"],
              dt=truth["dt"], forcing_t=truth["forcing_t"],
@@ -91,14 +97,16 @@ def run(args):
                          convention=args.convention, std_obs=args.std_obs,
                          noise=args.noise, seed=args.noise_seed,
                          noise_scaling=args.noise_scaling, t_stop=args.t_stop,
-                         mic_x=([float(v) for v in args.mic_x.split(",")]
-                                if args.mic_x else None))
+                         mic_x=mic_list(args))
     R = obs["R"] * args.r_scale
 
     nx = args.nx or tcfg["nx"]
+    # the filter's Mach defaults to the truth's; anything else is a deliberate
+    # model error and shows in the report as mach_filter != truth mach
+    mach_filter = tcfg["mach"] if args.mach_filter is None else args.mach_filter
     template = replace(MachConfig(**{k: tcfg[k] for k in tcfg
                                      if k in MachConfig.__dataclass_fields__}),
-                       nx=nx)
+                       nx=nx, mach=mach_filter)
     forcing = ForcingInterpolator(truth["forcing_t"], truth["forcing_s"])
     model = E.ForecastModel(template, forcing, dt=args.dt)
     H = E.observation_matrix(model.x_grid, obs["mic_x"], model.n)
@@ -163,11 +171,16 @@ def run(args):
     def at(tq):
         i = int(np.argmin(np.abs(hist["t"] - tq)))
         a, b = hist["a"][i], hist["b"][i]
+        sd_a, sd_b = np.sqrt(hist["var_a"][i]), np.sqrt(hist["var_b"][i])
+        # innovation over the unit of time ending here, for comparison with sigma_obs
+        w = (hist["t"] > hist["t"][i] - 1.0) & (hist["t"] <= hist["t"][i])
         return dict(t=float(hist["t"][i]), a=float(a), b=float(b),
-                    sd_a=float(np.sqrt(hist["var_a"][i])),
-                    sd_b=float(np.sqrt(hist["var_b"][i])),
+                    sd_a=float(sd_a), sd_b=float(sd_b),
                     a_err_pct=float(100 * (a - a_true) / abs(a_true)),
-                    b_err_pct=float(100 * (b - b_true) / abs(b_true)))
+                    b_err_pct=float(100 * (b - b_true) / abs(b_true)),
+                    a_err_sigma=float((a - a_true) / sd_a),
+                    b_err_sigma=float((b - b_true) / sd_b),
+                    innov_rms_window=float(np.sqrt(np.mean(hist["innov_rms"][w] ** 2))))
 
     times = [float(s) for s in args.report_times.split(",")
              if float(s) <= hist["t"][-1] + 1e-9]
@@ -176,7 +189,7 @@ def run(args):
         truth=dict(path=str(truth_path), generated_now=made, a=a_true, b=b_true,
                    nx=tcfg["nx"], mach=tcfg["mach"], outlet=tcfg["outlet"],
                    dt=truth["dt"], t_end=float(truth["t"][-1])),
-        filter=dict(settings, nx=nx, interval=obs["interval"],
+        filter=dict(settings, nx=nx, mach=mach_filter, interval=obs["interval"],
                     dt_at_prior=(args.dt or float(model.substeps(op0, obs["interval"])[1])),
                     n_updates=int(hist["t"].size), mic_x=obs["mic_x"].tolist(),
                     sigma_obs=obs["sigma"]),
@@ -241,6 +254,8 @@ def main():
 
     g = p.add_argument_group("filter")
     g.add_argument("--nx", type=int, default=None, help="filter grid (default: truth grid)")
+    g.add_argument("--mach-filter", dest="mach_filter", type=float, default=None,
+                   help="Mach number the filter assumes (default: the truth's)")
     g.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)
     g.add_argument("--dt", type=float, default=None,
                    help="fixed RK4 step; default from the CFL of the current c")

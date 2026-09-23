@@ -267,14 +267,24 @@ def default_forcing(T: float, t_ramp: float = 0.2, seed: int = 2026,
                              t_ramp=t_ramp, seed=seed)
 
 
-def generate_truth(cfg: MachConfig, t_gen, s_gen) -> dict:
+def generate_truth(cfg: MachConfig, t_gen, s_gen, save_x=None) -> dict:
     """Run the solver and keep every step, so observation times fall on samples.
 
-    save_dt below the step forces stride 1.
+    save_dt below the step forces stride 1. save_x keeps only the grid nodes
+    at those positions (the mics), which is what makes a T = 200 truth on a
+    fine grid fit in memory; x is reduced to match.
     """
     cfg = replace(cfg, save_dt=1e-12)
+    rows = None
+    if save_x is not None:
+        xg = np.linspace(0.0, cfg.L, cfg.nx)
+        rows = np.array([int(np.argmin(np.abs(xg - xm))) for xm in save_x])
+        off = np.abs(xg[rows] - np.asarray(save_x, float))
+        if off.max() > 1e-9:
+            raise ValueError("save_x %r are not grid nodes (off by up to %g)"
+                             % (list(save_x), off.max()))
     res: MachResult = solve_mach(cfg, ForcingInterpolator(t_gen, s_gen),
-                                 verbose=False)
+                                 verbose=False, save_rows=rows)
     return dict(t=res.t, x=res.x, p=res.p, u=res.u, dt=float(res.t[1] - res.t[0]),
                 forcing_t=np.asarray(t_gen), forcing_s=np.asarray(s_gen),
                 config=cfg.as_dict())
@@ -301,7 +311,11 @@ def observations(truth: dict, assim_dt: float, n_mic: int = 10,
     k = np.arange(stride, k_end + 1, stride)     # t = 0 is the known rest state
 
     if mic_x is None:
+        if p.shape[0] != truth["config"]["nx"]:
+            raise ValueError("truth keeps only %d rows; pass mic_x"
+                             % p.shape[0])
         idx = mic_indices(p.shape[0], n_mic, convention)
+        x_mic = mic_positions(idx, p.shape[0], float(truth["x"][-1]))
     else:
         xg = np.asarray(truth["x"], float)
         idx = np.array([int(np.argmin(np.abs(xg - xm))) for xm in mic_x])
@@ -309,11 +323,12 @@ def observations(truth: dict, assim_dt: float, n_mic: int = 10,
         if off.max() > 1e-9:
             raise ValueError("mic positions %r are not truth nodes (off by up "
                              "to %g)" % (list(mic_x), off.max()))
+        x_mic = xg[idx]
     y_true = p[idx][:, k].T
     sigma = std_obs * np.abs(y_true).max()
     y_obs = y_true + (observation_noise(y_true, std_obs, seed, noise_scaling)
                       if noise else 0.0)
     return dict(t_obs=t[k], y_obs=y_obs, y_true=y_true,
-                mic_x=mic_positions(idx, p.shape[0], float(truth["x"][-1])),
+                mic_x=x_mic,
                 mic_idx=idx, R=np.eye(idx.size) * sigma ** 2,
                 interval=stride * dt, sigma=sigma)
