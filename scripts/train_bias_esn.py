@@ -33,7 +33,13 @@ sys.path.insert(0, str(ROOT))
 
 MICS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 # (a, b, seed); seed sets both forcing and noise. Test: (1.2, -0.4), seeds 2026 / 0.
-TRAIN = ((1.0, 0.0, 101), (1.1, -0.2, 102), (1.3, -0.6, 103), (1.4, -0.3, 104))
+# --n-train N takes the first N. 4: the original set; 12 and 20 add ducts
+# spread over the prior range. None is the test duct or the validation duct.
+DUCTS = ((1.0, 0.0, 101), (1.1, -0.2, 102), (1.3, -0.6, 103), (1.4, -0.3, 104),
+         (0.9, 0.1, 201), (1.05, -0.35, 202), (1.25, -0.15, 203), (1.35, -0.7, 204),
+         (1.2, -0.55, 205), (1.5, -0.5, 206), (0.95, -0.1, 207), (1.3, -0.25, 208),
+         (1.0, -0.4, 209), (1.45, -0.15, 210), (0.85, -0.05, 211), (1.1, -0.5, 212),
+         (1.35, -0.45, 213), (1.25, -0.65, 214), (1.05, 0.05, 215), (1.4, -0.55, 216))
 VAL = ((1.15, -0.5, 105),)
 
 
@@ -118,7 +124,7 @@ def closed_loop(job):
                 max_abs_J=None if bias is None else bias.max_abs_J)
 
 
-def train_one(mach, paths_train, paths_val, args, outdir):
+def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
     from src.bias_esn import ESN, ESNConfig, ridge
 
     def load(paths):
@@ -181,7 +187,7 @@ def train_one(mach, paths_train, paths_val, args, outdir):
                    val_noise_floor_nmse=noise_floor,
                    val_bias_rms=float(np.sqrt(var_va)),
                    val_sigma_obs=float(np.mean(sig_va)),
-                   train_cases=[list(c) for c in TRAIN], val_cases=[list(c) for c in VAL],
+                   train_cases=[list(c) for c in train_cases], val_cases=[list(c) for c in VAL],
                    mu=mu.tolist(), scale=scale.tolist(), config=cfg.__dict__,
                    grid=grid, path=str(out))
     (outdir / ("esn_M%g.json" % mach)).write_text(json.dumps(summary, indent=2))
@@ -210,18 +216,27 @@ def main():
                    help="a0,b0,P0 for the closed-loop validation (the test's)")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--outdir", default="results/bias_esn")
+    p.add_argument("--n-train", dest="n_train", type=int, default=4,
+                   help="training ducts, the first N of DUCTS")
+    p.add_argument("--data-dir", dest="data_dir", default="results/bias_esn/data",
+                   help="cache of per-duct training data, shared between runs")
     a = p.parse_args()
     args = dict(vars(a))
     for k in ("rho", "sigma_in", "tikh", "prior"):
         args[k] = [float(v) for v in args[k].split(",")]
     machs = [float(v) for v in a.mach.split(",")]
     outdir = ROOT / a.outdir
-    (outdir / "data").mkdir(parents=True, exist_ok=True)
+    data_dir = ROOT / a.data_dir
+    data_dir.mkdir(parents=True, exist_ok=True)
+    outdir.mkdir(parents=True, exist_ok=True)
+    if not 1 <= a.n_train <= len(DUCTS):
+        raise ValueError("--n-train must be 1..%d" % len(DUCTS))
+    train = DUCTS[:a.n_train]
 
     def path(m, c):
-        return str(outdir / "data" / ("M%g_a%g_b%g_s%d_T%g.npz" % (m, c[0], c[1], c[2], a.t_train)))
+        return str(data_dir / ("M%g_a%g_b%g_s%d_T%g.npz" % (m, c[0], c[1], c[2], a.t_train)))
 
-    jobs = [(m, c, args, path(m, c)) for m in machs for c in TRAIN + VAL]
+    jobs = [(m, c, args, path(m, c)) for m in machs for c in train + VAL]
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
         for done in ex.map(make_case, jobs):
@@ -229,8 +244,8 @@ def main():
     t_data = time.time() - t0
 
     for m in machs:
-        s = train_one(m, [path(m, c) for c in TRAIN], [path(m, c) for c in VAL],
-                      args, outdir)
+        s = train_one(m, [path(m, c) for c in train], [path(m, c) for c in VAL],
+                      args, outdir, train)
         print(json.dumps({k: s[k] for k in ("mach", "best", "closed_loop_bias_off",
                                             "n_diverged", "n_candidates",
                                             "fit_nmse_train", "val_bias_rms",
