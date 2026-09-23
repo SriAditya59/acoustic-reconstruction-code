@@ -146,6 +146,186 @@ class MachResult:
         return np.array([int(np.argmin(np.abs(self.x - xm))) for xm in mic_x])
 
 
+# --- operator -------------------------------------------------------------
+
+@dataclass
+class LEEOperator:
+    """The semi-discrete system dQ/dt = rhs(Q, t) in the symmetrised variables
+    Q = [P, U, s1, s2]; s1, s2 are the impedance outlet's filter states.
+
+    Built once per c(x). solve_mach integrates it over a whole run; rk4_step
+    and the EKF take it one step at a time.
+    """
+    cfg: MachConfig
+    x: np.ndarray
+    dx: float
+    H: np.ndarray
+    D: object                                # scipy csr
+    c: np.ndarray
+    ubar: np.ndarray
+    c_x: np.ndarray
+    ubar_x: np.ndarray
+    forcing_fn: Callable
+
+    def __post_init__(self):
+        cfg = self.cfg
+        h = np.diag(self.H)
+        self.nx = cfg.nx
+        self.nq = 2 * cfg.nx + 2
+        self.sig_in = self.ubar[0] + self.c[0]
+        self.sig_out = self.c[-1] - self.ubar[-1]
+        self.hi0, self.hiN = 1.0 / h[0], 1.0 / h[-1]
+
+        if cfg.c2_placement not in ("inside", "outside"):
+            raise ValueError("c2_placement must be 'inside' or 'outside'")
+        self.inside = (cfg.c2_placement == "inside")
+        # only the f <-> w+ scale differs between the placements
+        if self.inside:
+            self.w_in_scale = np.sqrt(cfg.gamma)
+        else:
+            self.w_in_scale = np.sqrt(cfg.gamma) / self.c[0]
+
+        if cfg.outlet not in ("anechoic", "impedance"):
+            raise ValueError("outlet must be 'anechoic' or 'impedance'")
+        self.use_imp = (cfg.outlet == "impedance")
+        self.d1 = cfg.z1p + cfg.z1u
+        self.d0 = cfg.z2p + cfg.z2u
+        self.n1 = 2.0 * cfg.z1u
+        self.n0 = 2.0 * cfg.z2u
+
+    def dt_cfl(self, cfl: Optional[float] = None) -> float:
+        cfl = self.cfg.cfl if cfl is None else cfl
+        return cfl * self.dx / np.max(np.abs(self.ubar) + self.c)
+
+    def rhs(self, Q, t):
+        return self.rhs_forced(Q, self.forcing_fn(t))
+
+    def rhs_forced(self, Q, f):
+        """rhs with the inlet forcing value f given directly. Linear in (Q, f)."""
+        nx = self.nx
+        ubar, c, c_x, ubar_x, D = self.ubar, self.c, self.c_x, self.ubar_x, self.D
+        P = Q[:nx]
+        U = Q[nx:2 * nx]
+        s1, s2 = Q[-2], Q[-1]
+
+        AqP = ubar * P + c * U
+        AqU = c * P + ubar * U
+        DP, DU = D @ P, D @ U
+        A_DqP = ubar * DP + c * DU
+        A_DqU = c * DP + ubar * DU
+        D_AqP = D @ AqP
+        D_AqU = D @ AqU
+        AxqP = 0.5 * (ubar_x * P + c_x * U)
+        AxqU = 0.5 * (c_x * P + ubar_x * U)
+        # B0 q, the only place the two placements differ
+        if self.inside:
+            B0P = -ubar * (c_x / c) * P
+            B0U = c_x * P
+        else:
+            B0P = c_x * U
+            B0U = ubar_x * U
+
+        P_t = -0.5 * (A_DqP + D_AqP) + AxqP - B0P
+        U_t = -0.5 * (A_DqU + D_AqU) + AxqU - B0U
+
+        # inlet: steer w+ towards the forcing, r+ = (1, 1)
+        w_plus_0 = 0.5 * (P[0] + U[0])
+        target_in = self.w_in_scale * f
+        pen_in = self.sig_in * (target_in - w_plus_0)
+        P_t[0] += self.hi0 * pen_in * 1.0
+        U_t[0] += self.hi0 * pen_in * 1.0
+
+        # outlet: steer w- towards 0 or towards R(s) w+, r- = (1, -1)
+        w_plus_N = 0.5 * (P[-1] + U[-1])
+        w_minus_N = 0.5 * (P[-1] - U[-1])
+
+        if self.use_imp:
+            target_out = -w_plus_N + self.n1 * s2 + self.n0 * s1
+            s1_t = s2
+            s2_t = -self.d0 * s1 - self.d1 * s2 + w_plus_N
+        else:
+            target_out = 0.0
+            s1_t = 0.0
+            s2_t = 0.0
+
+        pen_out = self.sig_out * (target_out - w_minus_N)
+        P_t[-1] += self.hiN * pen_out * 1.0
+        U_t[-1] += self.hiN * pen_out * (-1.0)
+
+        dQ = np.empty(self.nq)
+        dQ[:nx] = P_t
+        dQ[nx:2 * nx] = U_t
+        dQ[-2] = s1_t
+        dQ[-1] = s2_t
+        return dQ
+
+    def matrix(self) -> np.ndarray:
+        """The dense A with rhs(Q, t) = A Q + forcing_vector() f(t), column by column
+        from rhs_forced itself, so it cannot drift from the scheme."""
+        A = np.empty((self.nq, self.nq))
+        e = np.zeros(self.nq)
+        for j in range(self.nq):
+            e[j] = 1.0
+            A[:, j] = self.rhs_forced(e, 0.0)
+            e[j] = 0.0
+        return A
+
+    def forcing_vector(self) -> np.ndarray:
+        return self.rhs_forced(np.zeros(self.nq), 1.0)
+
+    def sym_scale(self) -> np.ndarray:
+        """s with Q = s * [p, u, s1, s2]: the physical-to-symmetrised map."""
+        g = self.cfg.gamma
+        ones = np.ones(self.nx)
+        if self.inside:
+            sp, su = self.c / np.sqrt(g), np.sqrt(g) * ones
+        else:
+            sp, su = ones / np.sqrt(g), np.sqrt(g) / self.c
+        return np.concatenate([sp, su, [1.0, 1.0]])
+
+
+def build_operator(cfg: MachConfig,
+                   forcing_fn: Optional[Callable] = None) -> LEEOperator:
+    x, dx = np.linspace(0.0, cfg.L, cfg.nx, retstep=True)
+    H, HI, D_dense = sbp42(cfg.nx, dx)
+    # D is banded; sparse keeps the fine-grid convergence runs affordable
+    from scipy.sparse import csr_matrix
+    D = csr_matrix(D_dense)
+
+    c = cfg.build_c(x)
+    if np.any(c <= 0.0):
+        raise ValueError("c(x) must be positive on the grid; min c = %g"
+                         % float(np.min(c)))
+    ubar = mean_velocity(x, c, cfg.mach, cfg.mach_mode, mach_b=cfg.mach_b)
+
+    if np.any(np.abs(ubar) >= c):
+        raise ValueError("Supersonic mean flow: the characteristic structure "
+                         "changes and this boundary treatment no longer applies.")
+
+    # same D for the coefficient derivatives, so uniform ubar really gives
+    # ubar_x = 0 and the discrete energy identity closes
+    c_x = D @ c
+    ubar_x = D @ ubar
+
+    if forcing_fn is None:
+        from .forcing_plotting import broadband_forcing
+        t_gen, s_gen = broadband_forcing(cfg.T, he_cut=cfg.he_cut,
+                                         amplitude=cfg.amplitude, seed=cfg.seed)
+        forcing_fn = ForcingInterpolator(t_gen, s_gen)
+
+    return LEEOperator(cfg=cfg, x=x, dx=float(dx), H=H, D=D, c=c, ubar=ubar,
+                       c_x=c_x, ubar_x=ubar_x, forcing_fn=forcing_fn)
+
+
+def rk4_step(op: LEEOperator, Q: np.ndarray, t: float, dt: float) -> np.ndarray:
+    """One RK4 step of dQ/dt = op.rhs(Q, t), symmetrised variables."""
+    k1 = op.rhs(Q, t)
+    k2 = op.rhs(Q + 0.5 * dt * k1, t + 0.5 * dt)
+    k3 = op.rhs(Q + 0.5 * dt * k2, t + 0.5 * dt)
+    k4 = op.rhs(Q + dt * k3, t + dt)
+    return Q + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+
+
 # --- solver ---------------------------------------------------------------
 
 def solve_mach(cfg: MachConfig,
@@ -160,60 +340,17 @@ def solve_mach(cfg: MachConfig,
     makes a 2e6-sample run fit in memory. x is reduced to match.
     """
 
-    x, dx = np.linspace(0.0, cfg.L, cfg.nx, retstep=True)
-    H, HI, D_dense = sbp42(cfg.nx, dx)
-    h = np.diag(H)
-    # D is banded; sparse keeps the fine-grid convergence runs affordable
-    from scipy.sparse import csr_matrix
-    D = csr_matrix(D_dense)
+    op = build_operator(cfg, forcing_fn)
+    x, dx, H, c, ubar = op.x, op.dx, op.H, op.c, op.ubar
+    forcing_fn = op.forcing_fn
     gamma = cfg.gamma
+    inside = op.inside
 
-    c = cfg.build_c(x)
-    ubar = mean_velocity(x, c, cfg.mach, cfg.mach_mode, mach_b=cfg.mach_b)
-
-    if np.any(np.abs(ubar) >= c):
-        raise ValueError("Supersonic mean flow: the characteristic structure "
-                         "changes and this boundary treatment no longer applies.")
-
-    # same D for the coefficient derivatives, so uniform ubar really gives
-    # ubar_x = 0 and the discrete energy identity closes
-    c_x = D @ c
-    ubar_x = D @ ubar
-
-    dt = cfg.cfl * dx / np.max(np.abs(ubar) + c)
+    dt = op.dt_cfl()
     n_steps = int(round(cfg.T / dt))
     dt = cfg.T / n_steps
 
-    if forcing_fn is None:
-        from .forcing_plotting import broadband_forcing
-        t_gen, s_gen = broadband_forcing(cfg.T, he_cut=cfg.he_cut,
-                                         amplitude=cfg.amplitude, seed=cfg.seed)
-        forcing_fn = ForcingInterpolator(t_gen, s_gen)
-
-    lam_in = ubar[0] + c[0]
-    lam_out = c[-1] - ubar[-1]
-    sig_in, sig_out = lam_in, lam_out
-    hi0, hiN = 1.0 / h[0], 1.0 / h[-1]
-
-    inside = (cfg.c2_placement == "inside")
-    if cfg.c2_placement not in ("inside", "outside"):
-        raise ValueError("c2_placement must be 'inside' or 'outside'")
-
-    # only the f <-> w+ scale differs between the placements
-    if inside:
-        w_in_scale = np.sqrt(gamma)
-    else:
-        w_in_scale = np.sqrt(gamma) / c[0]
-
-    d1 = cfg.z1p + cfg.z1u
-    d0 = cfg.z2p + cfg.z2u
-    n1 = 2.0 * cfg.z1u
-    n0 = 2.0 * cfg.z2u
-    use_imp = (cfg.outlet == "impedance")
-    if cfg.outlet not in ("anechoic", "impedance"):
-        raise ValueError("outlet must be 'anechoic' or 'impedance'")
-
-    nq = 2 * cfg.nx + 2                      # [P, U, s1, s2]
+    nq = op.nq                               # [P, U, s1, s2]
     Q = np.zeros(nq)
     if p0 is not None:
         Q[:cfg.nx] = (c * np.asarray(p0) / np.sqrt(gamma)) if inside \
@@ -221,62 +358,6 @@ def solve_mach(cfg: MachConfig,
     if u0 is not None:
         Q[cfg.nx:2 * cfg.nx] = (np.sqrt(gamma) * np.asarray(u0)) if inside \
             else (np.sqrt(gamma) * np.asarray(u0) / c)
-
-    def rhs(Q, t):
-        P = Q[:cfg.nx]
-        U = Q[cfg.nx:2 * cfg.nx]
-        s1, s2 = Q[-2], Q[-1]
-
-        AqP = ubar * P + c * U
-        AqU = c * P + ubar * U
-        DP, DU = D @ P, D @ U
-        A_DqP = ubar * DP + c * DU
-        A_DqU = c * DP + ubar * DU
-        D_AqP = D @ AqP
-        D_AqU = D @ AqU
-        AxqP = 0.5 * (ubar_x * P + c_x * U)
-        AxqU = 0.5 * (c_x * P + ubar_x * U)
-        # B0 q, the only place the two placements differ
-        if inside:
-            B0P = -ubar * (c_x / c) * P
-            B0U = c_x * P
-        else:
-            B0P = c_x * U
-            B0U = ubar_x * U
-
-        P_t = -0.5 * (A_DqP + D_AqP) + AxqP - B0P
-        U_t = -0.5 * (A_DqU + D_AqU) + AxqU - B0U
-
-        # inlet: steer w+ towards the forcing, r+ = (1, 1)
-        w_plus_0 = 0.5 * (P[0] + U[0])
-        target_in = w_in_scale * forcing_fn(t)
-        pen_in = sig_in * (target_in - w_plus_0)
-        P_t[0] += hi0 * pen_in * 1.0
-        U_t[0] += hi0 * pen_in * 1.0
-
-        # outlet: steer w- towards 0 or towards R(s) w+, r- = (1, -1)
-        w_plus_N = 0.5 * (P[-1] + U[-1])
-        w_minus_N = 0.5 * (P[-1] - U[-1])
-
-        if use_imp:
-            target_out = -w_plus_N + n1 * s2 + n0 * s1
-            s1_t = s2
-            s2_t = -d0 * s1 - d1 * s2 + w_plus_N
-        else:
-            target_out = 0.0
-            s1_t = 0.0
-            s2_t = 0.0
-
-        pen_out = sig_out * (target_out - w_minus_N)
-        P_t[-1] += hiN * pen_out * 1.0
-        U_t[-1] += hiN * pen_out * (-1.0)
-
-        dQ = np.empty(nq)
-        dQ[:cfg.nx] = P_t
-        dQ[cfg.nx:2 * cfg.nx] = U_t
-        dQ[-2] = s1_t
-        dQ[-1] = s2_t
-        return dQ
 
     stride = max(1, int(round(cfg.save_dt / dt)))
     n_save = n_steps // stride + 1
@@ -319,11 +400,7 @@ def solve_mach(cfg: MachConfig,
         if step == n_steps:
             break
 
-        k1 = rhs(Q, t)
-        k2 = rhs(Q + 0.5 * dt * k1, t + 0.5 * dt)
-        k3 = rhs(Q + 0.5 * dt * k2, t + 0.5 * dt)
-        k4 = rhs(Q + dt * k3, t + dt)
-        Q = Q + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        Q = rk4_step(op, Q, t, dt)
 
     P_f, U_f = P_f[:, :k], U_f[:, :k]
     t_save, f_save = t_save[:k], f_save[:k]
