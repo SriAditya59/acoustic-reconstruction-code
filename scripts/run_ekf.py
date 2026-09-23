@@ -24,12 +24,14 @@ sys.path.insert(0, str(ROOT))
 from src.acoustic_solver_variable_c_mach import MachConfig
 from src.forcing_plotting import ForcingInterpolator
 from src import ekf as E
+from src.bias_esn import ESN, ESNBias
 
 # keys that change the filter's answer; anything else may differ on resume
 FILTER_KEYS = ("nx", "assim_dt", "dt", "a0", "b0", "p0_state", "p0_a", "p0_b",
                "q_state", "q_param", "std_obs", "r_scale", "noise",
                "noise_seed", "noise_scaling", "n_mic", "convention",
-               "chunk_t", "eps_fd", "mic_x", "mach_filter")
+               "chunk_t", "eps_fd", "mic_x", "mach_filter",
+               "bias_esn")
 
 
 def truth_config(args):
@@ -112,8 +114,20 @@ def run(args):
     H = E.observation_matrix(model.x_grid, obs["mic_x"], model.n)
     x0, P0 = E.initial_state(model, args.a0, args.b0, args.p0_state,
                              args.p0_a, args.p0_b)
+    bias = None
+    if args.bias_esn:
+        esn_path = ROOT / args.bias_esn
+        esn = ESN.from_npz(esn_path)
+        if esn.n_in != H.shape[0]:
+            raise ValueError("ESN at %s takes %d mics, this run has %d"
+                             % (esn_path, esn.n_in, H.shape[0]))
+        esn_mach = float(np.load(esn_path)["mach"])
+        if esn_mach != tcfg["mach"]:
+            raise ValueError("ESN at %s was trained for truth M = %g, this truth "
+                             "has M = %g" % (esn_path, esn_mach, tcfg["mach"]))
+        bias = ESNBias(esn)
     ekf = E.EKF(model, H, R, x0, P0, q_state=args.q_state,
-                q_param=args.q_param, eps_fd=args.eps_fd)
+                q_param=args.q_param, eps_fd=args.eps_fd, bias=bias)
 
     settings = {k: getattr(args, k) for k in FILTER_KEYS}
     settings["truth_path"] = str(truth_path)
@@ -130,6 +144,8 @@ def run(args):
             break
         d = np.load(f)
         ekf.x, ekf.P, ekf.t = d["x_end"].copy(), d["P_end"].copy(), float(d["t_end"])
+        if bias is not None:
+            bias.set_state(d)
         start = i + 1
     if start:
         print("resuming after chunk %d, t = %.4f" % (start - 1, ekf.t))
@@ -137,7 +153,7 @@ def run(args):
     t_loop0 = time.time()
     for ichunk in range(start, n_chunks):
         log = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
-                               "innov_rms", "resid_rms")}
+                               "innov_rms", "resid_rms", "bf_rms")}
         for k in np.flatnonzero(chunk_of == ichunk):
             innov = ekf.step(float(t_obs[k]), y_obs[k])
             a, b = ekf.ab
@@ -149,18 +165,21 @@ def run(args):
             log["var_b"].append(C[1, 1])
             log["cov_ab"].append(C[0, 1])
             log["innov_rms"].append(float(np.sqrt(np.mean(innov ** 2))))
+            log["bf_rms"].append(0.0 if bias is None else
+                                 float(np.sqrt(np.mean(bias.get_bias() ** 2))))
             # analysis fit against the clean signal
             log["resid_rms"].append(float(np.sqrt(np.mean(
                 (H @ ekf.x - obs["y_true"][k]) ** 2))))
         np.savez(chunkdir / ("ekf_chunk_%04d.npz" % ichunk),
                  x_end=ekf.x, P_end=ekf.P, t_end=ekf.t,
+                 **({} if bias is None else bias.get_state()),
                  **{k: np.array(v) for k, v in log.items()})
         print("chunk %d/%d  t = %.3f  a = %.5f  b = %.5f"
               % (ichunk + 1, n_chunks, ekf.t, *ekf.ab), flush=True)
     t_loop = time.time() - t_loop0
 
     hist = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
-                            "innov_rms", "resid_rms")}
+                            "innov_rms", "resid_rms", "bf_rms")}
     for i in range(n_chunks):
         d = np.load(chunkdir / ("ekf_chunk_%04d.npz" % i))
         for k in hist:
@@ -197,9 +216,17 @@ def run(args):
         final=at(hist["t"][-1]),
         innov_rms_last_unit=float(np.mean(hist["innov_rms"][hist["t"] > hist["t"][-1] - 1])),
         resid_rms_last_unit=float(np.mean(hist["resid_rms"][hist["t"] > hist["t"][-1] - 1])),
+        bias=(None if bias is None else dict(
+            esn=args.bias_esn, n_wash=bias.esn.cfg.n_wash, steps=bias.steps,
+            max_abs_bf=bias.max_abs_bf, max_abs_J=bias.max_abs_J,
+            bf_rms_last_unit=float(np.sqrt(np.mean(
+                hist["bf_rms"][hist["t"] > hist["t"][-1] - 1] ** 2))))),
         resumed_from_chunk=start,
         seconds=dict(truth=t_truth, loop=t_loop))
     (outdir / args.report).write_text(json.dumps(report, indent=2))
+    if bias is not None and (bias.max_abs_bf == 0.0 or bias.max_abs_J == 0.0):
+        raise RuntimeError("bias model never contributed: max|b_f| = %g, max|J| = %g"
+                           % (bias.max_abs_bf, bias.max_abs_J))
 
     import matplotlib
     matplotlib.use("Agg")
@@ -254,6 +281,8 @@ def main():
 
     g = p.add_argument_group("filter")
     g.add_argument("--nx", type=int, default=None, help="filter grid (default: truth grid)")
+    g.add_argument("--bias-esn", dest="bias_esn", default=None,
+                   help="trained ESN (.npz from train_bias_esn.py); default: no bias model")
     g.add_argument("--mach-filter", dest="mach_filter", type=float, default=None,
                    help="Mach number the filter assumes (default: the truth's)")
     g.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)

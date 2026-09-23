@@ -79,8 +79,8 @@ def main():
                              x["b_err_sigma"], x["innov_rms_window"], r["sigma_obs"]))
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.with_suffix(".md").write_text("\n".join(md) + "\n")
-    out.with_suffix(".json").write_text(json.dumps(rows, indent=2))
+    Path(str(out) + ".md").write_text("\n".join(md) + "\n")
+    Path(str(out) + ".json").write_text(json.dumps(rows, indent=2))
     print("\n".join(md))
 
     import matplotlib
@@ -114,7 +114,7 @@ def main():
         ins.ticklabel_format(axis="y", useOffset=False)
         ins.set_title("t ≥ %g, zoomed" % (0.2 * t_end), fontsize=7)
     fig.tight_layout()
-    fig.savefig(out.with_suffix(".png"), dpi=140)
+    fig.savefig(Path(str(out) + ".png"), dpi=140)
 
 
 if __name__ == "__main__":
