@@ -13,9 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
 from src.baekf_bridge import mic_indices, build_truth, observation_noise
@@ -484,7 +484,7 @@ def main():
     p.add_argument("--max-chunks", dest="max_chunks", type=int, default=0)
     p.add_argument("--truth-source", dest="truth_source", default="ours",
                    choices=["ours", "victor", "twin"])
-    p.add_argument("--outdir", default="results/baekf_plugin")
+    p.add_argument("--outdir", default="useless/results/baekf_plugin")
     p.add_argument("--report", default="full_run_report.json")
     p.add_argument("--figure", default="full_run_ab.png")
     run(p.parse_args())

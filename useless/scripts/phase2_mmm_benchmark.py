@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach, waves_mach
 from src.baekf_bridge import mic_indices
@@ -71,7 +71,7 @@ def main():
     p.add_argument("--T", type=float, default=200.0)
     p.add_argument("--cfl", type=float, default=0.2)
     p.add_argument("--save-dt", dest="save_dt", type=float, default=0.005)
-    p.add_argument("--out", default="results/tuesday/phase2/mmm_benchmark.json")
+    p.add_argument("--out", default="useless/results/tuesday/phase2/mmm_benchmark.json")
     args = p.parse_args()
 
     rep = {"M%.2f" % M: score(M, args.T, args.cfl, args.save_dt)

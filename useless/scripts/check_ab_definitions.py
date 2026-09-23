@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
@@ -69,8 +69,8 @@ def main():
                 rel_err_ut=float(np.max(np.abs(ut - ut_ex)[interior]) / np.max(np.abs(ut_ex))))
         out["M=%g" % M] = rows
     print(json.dumps(out, indent=2))
-    (ROOT / "results" / "tuesday").mkdir(parents=True, exist_ok=True)
-    (ROOT / "results" / "tuesday" / "ab_definitions.json").write_text(json.dumps(out, indent=2))
+    (ROOT / "useless" / "results" / "tuesday").mkdir(parents=True, exist_ok=True)
+    (ROOT / "useless" / "results" / "tuesday" / "ab_definitions.json").write_text(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":

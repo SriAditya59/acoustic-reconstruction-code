@@ -11,9 +11,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach, waves_mach
 from src.baekf_bridge import mic_indices, build_truth
@@ -41,7 +41,7 @@ def main():
     p.add_argument("--dt", type=float, default=1e-5)
     p.add_argument("--dimX", type=int, default=51)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--outdir", default="results/tuesday/phase2")
+    p.add_argument("--outdir", default="useless/results/tuesday/phase2")
     args = p.parse_args()
 
     out = ROOT / args.outdir

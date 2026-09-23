@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
@@ -322,7 +322,7 @@ def main():
     p.add_argument("--forcing-in-filter", dest="forcing_in_filter",
                    action="store_true")
     p.add_argument("--save-every", dest="save_every", type=int, default=10)
-    p.add_argument("--outdir", default="results/baekf_plugin")
+    p.add_argument("--outdir", default="useless/results/baekf_plugin")
     p.add_argument("--report", default="short_run_report.json")
     run(p.parse_args())
 

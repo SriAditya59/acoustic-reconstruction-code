@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.baekf_bridge import mic_indices, mic_positions
@@ -40,7 +40,7 @@ def main():
     p.add_argument("--dimX", type=int, default=51)
     p.add_argument("--mach", type=float, default=0.15)
     p.add_argument("--convention", default="baekf")
-    p.add_argument("--outdir", default="results/baekf_plugin")
+    p.add_argument("--outdir", default="useless/results/baekf_plugin")
     args = p.parse_args()
 
     from models_LEE import LEEConvectiveTruthConfig

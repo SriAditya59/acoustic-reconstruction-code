@@ -10,8 +10,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-SWEEP = ROOT / "results" / "baekf_rsweep"
+ROOT = Path(__file__).resolve().parents[2]
+SWEEP = ROOT / "useless" / "results" / "baekf_rsweep"
 RUNS = ["R_x0.0909", "R_x0.909", "R_default", "R_x9.09", "R_x90.9", "R_x909"]
 
 

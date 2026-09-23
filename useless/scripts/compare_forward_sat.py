@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.baekf_driver import build_discretisation, build_A_from_state_ab, sat_inlet
 from compare_forward_models import (T_STOP, DT, DIMX, GAMMA, OUT, metrics,
@@ -45,7 +45,7 @@ def victor_forecast_sat(forcing, t_grid, mic_idx):
 
 def main():
     n = int(round(T_STOP / DT)) + 1
-    d = np.load(ROOT / "results/tuesday/phase2/truth_M0.00.npz", mmap_mode="r")
+    d = np.load(ROOT / "useless/results/tuesday/phase2/truth_M0.00.npz", mmap_mode="r")
     t = np.array(d["t"][:n])
     p_mine = np.array(d["y_true"][:n])
     mic_idx = np.array(d["mic_idx"])

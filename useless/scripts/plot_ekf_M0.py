@@ -9,9 +9,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-RUNS = [("truth M = 0.15 (default)", ROOT / "results/baekf_rsweep/R_default"),
-        ("truth M = 0", ROOT / "results/tuesday/ekf_M0")]
+ROOT = Path(__file__).resolve().parents[2]
+RUNS = [("truth M = 0.15 (default)", ROOT / "useless/results/baekf_rsweep/R_default"),
+        ("truth M = 0", ROOT / "useless/results/tuesday/ekf_M0")]
 
 
 def at(t, x, tt):
@@ -48,8 +48,8 @@ def main(runs=RUNS, name="ekf_M0_vs_M015", title="BaEKF on our truth, t <= 3"):
     ax[0].legend(fontsize=9)
     ax[0].set_title(title + " (dotted: truth a = 1.2, b = -0.4)")
     fig.tight_layout()
-    fig.savefig(ROOT / "results/tuesday" / (name + ".png"), dpi=150)
-    (ROOT / "results/tuesday" / (name + ".json")).write_text(json.dumps(rows, indent=2))
+    fig.savefig(ROOT / "useless/results/tuesday" / (name + ".png"), dpi=150)
+    (ROOT / "useless/results/tuesday" / (name + ".json")).write_text(json.dumps(rows, indent=2))
     print(json.dumps(rows, indent=2))
 
 

@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-SW = ROOT / "results/tuesday/qsweep_t20"
-RUNS = [("default Q", ROOT / "results/baekf_plugin"),
+ROOT = Path(__file__).resolve().parents[2]
+SW = ROOT / "useless/results/tuesday/qsweep_t20"
+RUNS = [("default Q", ROOT / "useless/results/baekf_plugin"),
         ("Q x0.1", SW / "Q0.1"),
         ("Q x0.01", SW / "Q0.01"),
         ("Q_base x0.01", SW / "Qbase0.01")]

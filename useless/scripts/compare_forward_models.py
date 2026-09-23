@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.baekf_bridge import mic_indices, mic_positions
 from src.baekf_driver import victor_on_path, build_discretisation, build_A_from_state_ab
@@ -22,7 +22,7 @@ victor_on_path()
 from run_baekf_plugin import A_TRUE, B_TRUE, Z, victor_forcing
 
 T_STOP, DT, DIMX, GAMMA = 3.0, 1e-5, 51, 1.4
-OUT = ROOT / "results" / "tuesday" / "forward"
+OUT = ROOT / "useless" / "results" / "tuesday" / "forward"
 
 
 def victor_forecast(drive, t_grid, mic_idx):
@@ -55,7 +55,7 @@ def metrics(pv, pm):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     n = int(round(T_STOP / DT)) + 1
-    d = np.load(ROOT / "results/tuesday/phase2/truth_M0.00.npz", mmap_mode="r")
+    d = np.load(ROOT / "useless/results/tuesday/phase2/truth_M0.00.npz", mmap_mode="r")
     assert float(d["mach"]) == 0.0
     t = np.array(d["t"][:n])
     p_mine = np.array(d["y_true"][:n])

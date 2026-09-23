@@ -1,5 +1,5 @@
-results/
-external/
+externals/
+useless/results/
 .venv_baekf/
 __pycache__/
 .pytest_cache/

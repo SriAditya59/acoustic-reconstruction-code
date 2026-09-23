@@ -8,14 +8,14 @@ from pathlib import Path
 
 import numpy as np
 
-VICTOR_ROOT = Path(__file__).resolve().parents[1] / "external" / "victor_baekf"
+VICTOR_ROOT = Path(__file__).resolve().parents[1] / "externals" / "victor_baekf"
 
 
 def victor_on_path():
     """Victor's modules import each other as src.*, which is also our package name.
 
     His src/__init__.py is empty and no module name collides with ours, so
-    lending our package his directory resolves both without touching external/.
+    lending our package his directory resolves both without touching externals/.
     """
     p = str(VICTOR_ROOT)
     if p not in sys.path:

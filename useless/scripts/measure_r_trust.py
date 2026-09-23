@@ -10,9 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "useless" / "scripts"))
 
 from src.baekf_bridge import mic_indices
 from src.baekf_driver import victor_on_path
@@ -70,8 +70,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--t-stop", dest="t_stop", type=float, default=20.0)
     p.add_argument("--dt", type=float, default=1e-5)
-    p.add_argument("--ours", default="results/baekf_plugin/truth_full_ours.npz")
-    p.add_argument("--out", default="results/baekf_rsweep/r_trust_report.json")
+    p.add_argument("--ours", default="useless/results/baekf_plugin/truth_full_ours.npz")
+    p.add_argument("--out", default="useless/results/baekf_rsweep/r_trust_report.json")
     args = p.parse_args()
 
     windows = (3.0, args.t_stop)
