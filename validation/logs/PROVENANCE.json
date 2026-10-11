@@ -1,0 +1,42 @@
+{
+  "git_sha": "58c0800da5dffb4d145f28a8cf108426c783828f",
+  "git_dirty": false,
+  "command": "python.exe scripts/validation/run_all.py --skip-tests",
+  "argv": [
+    "scripts/validation/run_all.py",
+    "--skip-tests"
+  ],
+  "utc": "2026-10-11T22:59:11+00:00",
+  "python": "3.12.9",
+  "numpy": "1.26.4",
+  "hostname": "DESKTOP-I38R235",
+  "wall_seconds": 6726.54,
+  "steps": [
+    {
+      "name": "run_main_new_case",
+      "ok": true,
+      "seconds": 101.5
+    },
+    {
+      "name": "compare_junting_reference",
+      "ok": true,
+      "seconds": 1368.6
+    },
+    {
+      "name": "compare_victor_reference",
+      "ok": true,
+      "seconds": 4235.3
+    },
+    {
+      "name": "compare_field_plots",
+      "ok": true,
+      "seconds": 546.8
+    },
+    {
+      "name": "run_v3_verification",
+      "ok": true,
+      "seconds": 474.3
+    }
+  ],
+  "quick": false
+}

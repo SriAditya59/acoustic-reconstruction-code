@@ -1,0 +1,40 @@
+======================================================================
+NEW CASE: c(x) = 1.2 - 0.4x,  M = 0.2 (uniform),  T = 200
+======================================================================
+
+----------------------------------------------------------------------
+OUTLET = ANECHOIC
+----------------------------------------------------------------------
+[solver] nx=51 dx=0.0200 dt=2.857e-03 steps=70000 c=linear M=0.2 (uniform) outlet=anechoic
+[solver] done. final energy = 8.419676e-04
+  c(x) in [0.800, 1.200],  local M(x) in [0.1667, 0.2500]
+  energy finite                 : True
+  mean E, 2nd half / 1st half   : 0.9445
+  ln E slope, steady window     : -1.383e-03 / time unit
+  unforced pulse ln E slope     : -0.8432 / time unit (strict)
+  unforced E_final / E_initial  : 3.522e-18
+  mean |R| in band              : 1.1327e-04
+  mean coherence in band        : 0.9928
+  -> PASS
+
+----------------------------------------------------------------------
+OUTLET = IMPEDANCE
+----------------------------------------------------------------------
+[solver] nx=51 dx=0.0200 dt=2.857e-03 steps=70000 c=linear M=0.2 (uniform) outlet=impedance
+[solver] done. final energy = 1.119516e-03
+  c(x) in [0.800, 1.200],  local M(x) in [0.1667, 0.2500]
+  energy finite                 : True
+  mean E, 2nd half / 1st half   : 0.9487
+  ln E slope, steady window     : -1.385e-03 / time unit
+  unforced pulse ln E slope     : -0.9004 / time unit (bounded)
+  unforced E_final / E_initial  : 3.528e-18
+  mean |R| in band              : 6.0014e-01
+  mean coherence in band        : 0.9968
+  deviation from no-flow model  : 0.0173
+  -> PASS
+
+======================================================================
+OVERALL: ALL CHECKS PASSED
+report  -> C:\Projects\Sem_Thesis\v5_valrun\validation\03_solver_self_verification\main_new_case\main_new_case_report.json
+figures -> C:\Projects\Sem_Thesis\v5_valrun\validation\03_solver_self_verification\main_new_case\figures
+======================================================================

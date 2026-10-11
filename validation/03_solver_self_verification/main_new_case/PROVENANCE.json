@@ -1,0 +1,13 @@
+{
+  "git_sha": "58c0800da5dffb4d145f28a8cf108426c783828f",
+  "git_dirty": false,
+  "command": "python.exe scripts/validation/run_main_new_case.py",
+  "argv": [
+    "scripts/validation/run_main_new_case.py"
+  ],
+  "utc": "2026-10-11T21:08:46+00:00",
+  "python": "3.12.9",
+  "numpy": "1.26.4",
+  "hostname": "DESKTOP-I38R235",
+  "wall_seconds": 100.94
+}

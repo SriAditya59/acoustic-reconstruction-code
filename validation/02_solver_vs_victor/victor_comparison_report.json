@@ -1,0 +1,281 @@
+{
+  "config": {
+    "L": 1.0,
+    "nx": 51,
+    "gamma": 1.4,
+    "c_a": 1.2,
+    "c_b": -0.4,
+    "mach": 0.0,
+    "z1p": 3.464,
+    "z2p": 32.78,
+    "z1u": 7.588,
+    "z2u": -0.5931
+  },
+  "used_victor_forcing_file": true,
+  "A_stability": {
+    "T": 200.0,
+    "t_skip": 15.0,
+    "forced_growth_rate": 0.0019326167922107792,
+    "forced_bounded": {
+      "finite": true,
+      "mean_first_half": 0.3109404391589164,
+      "mean_second_half": 0.33429633947049736,
+      "ratio": 1.0751137432453557,
+      "passed": true
+    },
+    "unforced_decay": {
+      "max_absolute_increase": 8.584169005583526e-06,
+      "relative_max_increase": 0.0319582189618982,
+      "log_energy_slope": -0.8338412945841752,
+      "E_initial": 0.0002686059888324158,
+      "E_final": 1.2679895308174879e-20,
+      "monotone_decay": false,
+      "strict": false,
+      "passed": true
+    },
+    "passed": true
+  },
+  "B_reflection": {
+    "band_from_forcing": [
+      0.1,
+      0.6324666198172874
+    ],
+    "mean_relative_complex_error": 0.016210372236880342,
+    "mean_coherence_in_band": 0.9955989675820873,
+    "error_if_junting_band_used": 1.0290193601740352,
+    "passed": true
+  },
+  "C_headtohead": {
+    "as_coded_b0_equals_s": {
+      "victor_blew_up": false,
+      "T": 20.0,
+      "victor_dt": 1e-05,
+      "correlation": -0.09510093524334066,
+      "best_fit_amplitude_ratio": -0.0326610448218772,
+      "rel_rms_difference": 1.0877821873072036
+    },
+    "corrected_b0_equals_dsdt": {
+      "victor_blew_up": false,
+      "T": 20.0,
+      "victor_dt": 1e-05,
+      "correlation": 0.977398758959741,
+      "best_fit_amplitude_ratio": 0.9767151082391968,
+      "rel_rms_difference": 0.21253553590934646
+    },
+    "passed": true,
+    "note": "Q5 RESOLVED: his formulation expects ds/dt at the inlet; his notebook's active line feeds s(t), so his inlet integrates the signal. Driving his scheme with 2*(gamma/c0)*ds/dt reconciles the two."
+  },
+  "E_full_window": {
+    "T": 200.0,
+    "victor_dt": 1e-05,
+    "windows": [
+      {
+        "t_from": 5,
+        "t_to": 10,
+        "correlation": 0.9947222820624236,
+        "amplitude_ratio": 0.8587130607011499,
+        "rel_rms_difference": 0.16675583056474166
+      },
+      {
+        "t_from": 10,
+        "t_to": 20,
+        "correlation": 0.9797826864897007,
+        "amplitude_ratio": 1.0025668110923855,
+        "rel_rms_difference": 0.20473315620201785
+      },
+      {
+        "t_from": 20,
+        "t_to": 30,
+        "correlation": 0.9881645557799584,
+        "amplitude_ratio": 0.9496324403458284,
+        "rel_rms_difference": 0.15578310991724983
+      },
+      {
+        "t_from": 30,
+        "t_to": 40,
+        "correlation": 0.9578772806920212,
+        "amplitude_ratio": 0.9699622840278793,
+        "rel_rms_difference": 0.29234823573169444
+      },
+      {
+        "t_from": 40,
+        "t_to": 50,
+        "correlation": 0.4608086575668236,
+        "amplitude_ratio": 0.9954308325111003,
+        "rel_rms_difference": 1.9171664227594305
+      },
+      {
+        "t_from": 50,
+        "t_to": 60,
+        "correlation": 0.0685838701469018,
+        "amplitude_ratio": 0.9736281172914378,
+        "rel_rms_difference": 14.162765236098158
+      },
+      {
+        "t_from": 60,
+        "t_to": 80,
+        "correlation": 0.0006472007925089007,
+        "amplitude_ratio": 0.8983587808310394,
+        "rel_rms_difference": 1388.0678229853304
+      },
+      {
+        "t_from": 80,
+        "t_to": 100,
+        "correlation": -5.830813361907898e-06,
+        "amplitude_ratio": -0.7288861914760845,
+        "rel_rms_difference": 125005.92049389594
+      },
+      {
+        "t_from": 100,
+        "t_to": 150,
+        "correlation": 1.5898401767865717e-05,
+        "amplitude_ratio": 150476.61961280523,
+        "rel_rms_difference": 9464889729.79362
+      },
+      {
+        "t_from": 150,
+        "t_to": 200,
+        "correlation": -8.402669022492916e-07,
+        "amplitude_ratio": -663542398.1298813,
+        "rel_rms_difference": 789680512648611.5
+      }
+    ],
+    "victor_usable_until": 40,
+    "victor_log_energy_slope": 0.41414668477389344,
+    "victor_final_energy": 6.87701578505221e+30,
+    "victor_max_abs_p": 1.1498177413822052e+16,
+    "ours_final_energy": 0.09838061401813089,
+    "ours_max_abs_p": 2.691801945071409,
+    "passed": true
+  },
+  "D_with_mean_flow": {
+    "cases": [
+      {
+        "mach": 0.0,
+        "mach_mode": "uniform",
+        "mach_b": 0.0,
+        "local_M_min": 0.0,
+        "local_M_max": 0.0,
+        "forced_bounded": {
+          "finite": true,
+          "mean_first_half": 0.2010553578016869,
+          "mean_second_half": 0.3118637785467633,
+          "ratio": 1.5511338864909705,
+          "passed": true
+        },
+        "unforced_decay": {
+          "max_absolute_increase": 8.584169005583526e-06,
+          "relative_max_increase": 0.0319582189618982,
+          "log_energy_slope": -0.8338412945841752,
+          "E_initial": 0.0002686059888324158,
+          "E_final": 1.2679895308174879e-20,
+          "monotone_decay": false,
+          "strict": false,
+          "passed": true
+        },
+        "passed": true
+      },
+      {
+        "mach": 0.1,
+        "mach_mode": "uniform",
+        "mach_b": 0.0,
+        "local_M_min": 0.08333333333333334,
+        "local_M_max": 0.12500000000000003,
+        "forced_bounded": {
+          "finite": true,
+          "mean_first_half": 0.1882941749858598,
+          "mean_second_half": 0.2881117912872449,
+          "ratio": 1.5301152641014044,
+          "passed": true
+        },
+        "unforced_decay": {
+          "max_absolute_increase": 9.451113930794793e-06,
+          "relative_max_increase": 0.035185790055825505,
+          "log_energy_slope": -0.8622537116025362,
+          "E_initial": 0.0002686059888324158,
+          "E_final": 4.178618361142549e-21,
+          "monotone_decay": false,
+          "strict": false,
+          "passed": true
+        },
+        "passed": true
+      },
+      {
+        "mach": 0.2,
+        "mach_mode": "uniform",
+        "mach_b": 0.0,
+        "local_M_min": 0.16666666666666669,
+        "local_M_max": 0.25000000000000006,
+        "forced_bounded": {
+          "finite": true,
+          "mean_first_half": 0.17633517969335075,
+          "mean_second_half": 0.26756572119428607,
+          "ratio": 1.5173700543452897,
+          "passed": true
+        },
+        "unforced_decay": {
+          "max_absolute_increase": 3.963625629398835e-06,
+          "relative_max_increase": 0.01475628166977228,
+          "log_energy_slope": -0.9003566006504864,
+          "E_initial": 0.0002686059888324158,
+          "E_final": 9.477165288588067e-22,
+          "monotone_decay": false,
+          "strict": false,
+          "passed": true
+        },
+        "passed": true
+      },
+      {
+        "mach": 0.2,
+        "mach_mode": "linear",
+        "mach_b": 0.5,
+        "local_M_min": 0.16666666666666669,
+        "local_M_max": 0.3750000000000001,
+        "forced_bounded": {
+          "finite": true,
+          "mean_first_half": 0.1706583920282667,
+          "mean_second_half": 0.25768200895957377,
+          "ratio": 1.509928728948138,
+          "passed": true
+        },
+        "unforced_decay": {
+          "max_absolute_increase": 2.908520368212265e-06,
+          "relative_max_increase": 0.010828203722691013,
+          "log_energy_slope": -0.5993329671025448,
+          "E_initial": 0.0002686059888324158,
+          "E_final": 3.5688354786371494e-17,
+          "monotone_decay": false,
+          "strict": false,
+          "passed": true
+        },
+        "passed": true
+      },
+      {
+        "mach": 0.2,
+        "mach_mode": "const_mass_flux",
+        "mach_b": 0.0,
+        "local_M_min": 0.11111111111111112,
+        "local_M_max": 0.16666666666666669,
+        "forced_bounded": {
+          "finite": true,
+          "mean_first_half": 0.18325680139233305,
+          "mean_second_half": 0.2797332914117668,
+          "ratio": 1.5264551672103452,
+          "passed": true
+        },
+        "unforced_decay": {
+          "max_absolute_increase": 5.053814288033771e-06,
+          "relative_max_increase": 0.018814972480702446,
+          "log_energy_slope": -0.8099841103303076,
+          "E_initial": 0.0002686059888324158,
+          "E_final": 2.3689718308492677e-20,
+          "monotone_decay": false,
+          "strict": false,
+          "passed": true
+        },
+        "passed": true
+      }
+    ],
+    "passed": true
+  }
+}
