@@ -96,7 +96,7 @@ def main():
                      s["median"], s["min"], s["max"], s["max_over_min"]))
     (V / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
-    write_provenance(V, sys.argv, t_start=_T0, git=git0, name="PROVENANCE_summary.json")
+    write_provenance(V, sys.argv, t_start=_T0, git=git0)
 
 
 if __name__ == "__main__":
