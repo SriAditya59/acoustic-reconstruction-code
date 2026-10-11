@@ -108,13 +108,17 @@ def mmm_reconstruct_fields(he, f0, g0, x, t, gamma=1.4, c=1.0):
     """Rebuild p(x, t) and u(x, t) from the MMM wave amplitudes.
 
     Useful for the field-reconstruction accuracy comparison against EKF/PINN.
+    t is measured from the start of the record mmm_decompose was given.
+    The time factor is exp(+i omega t), the inverse of numpy's rfft; it was
+    exp(-i omega t) until 2026-10-11, which returned the field reversed in
+    time (tests/test_mmm.py). Nothing called this function before the fix.
     """
     k = 2.0 * np.pi * he / c
     omega = 2.0 * np.pi * he
     # phase matrices: (nx, nf) and (nf, nt)
     Ef = np.exp(-1j * np.outer(x, k))
     Eg = np.exp(+1j * np.outer(x, k))
-    Et = np.exp(-1j * np.outer(omega, t))
+    Et = np.exp(+1j * np.outer(omega, t))
 
     f_xt = 2.0 * np.real((Ef * f0[None, :]) @ Et)
     g_xt = 2.0 * np.real((Eg * g0[None, :]) @ Et)
