@@ -1,0 +1,46 @@
+{
+  "a": 1.2,
+  "b": -0.4,
+  "nx": 51,
+  "victor_inlet": {
+    "max_growth_rate": 0.19327215407543363,
+    "n_modes": 103,
+    "n_unstable_modes": 22,
+    "e_fold_time": 5.1740510927906485,
+    "amplification_at_t20": 47.72441355388087,
+    "amplification_at_t40": 2277.619649061848,
+    "amplification_at_t200": 6.129231206656759e+16
+  },
+  "victor_sat_inlet": {
+    "max_growth_rate": 0.19336215017810687,
+    "n_modes": 103,
+    "n_unstable_modes": 16,
+    "e_fold_time": 5.171642946041378,
+    "amplification_at_t20": 47.81039113158234,
+    "amplification_at_t40": 2285.8335001548876,
+    "amplification_at_t200": 6.240551424055345e+16
+  },
+  "this_solver_M0": {
+    "max_growth_rate": -0.26045412710189275,
+    "n_modes": 104,
+    "n_unstable_modes": 0,
+    "e_fold_time": null,
+    "amplification_at_t20": 0.00546668684298014,
+    "amplification_at_t40": 2.9884665039212163e-05,
+    "amplification_at_t200": 2.3836471208859694e-23
+  },
+  "this_solver_M0.15": {
+    "max_growth_rate": -0.2846084841918666,
+    "n_modes": 104,
+    "n_unstable_modes": 0,
+    "e_fold_time": null,
+    "amplification_at_t20": 0.003372268270148498,
+    "amplification_at_t40": 1.1372193285850342e-05,
+    "amplification_at_t200": 1.9020466420903889e-25
+  },
+  "reference": {
+    "source": "WHY_VICTOR_BAEKF_FAILS.pdf section 6",
+    "victor_inlet": 0.19327,
+    "victor_sat_inlet": 0.19336
+  }
+}
