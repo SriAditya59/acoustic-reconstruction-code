@@ -129,8 +129,8 @@ def record(d):
     return group
 
 
-def dirs():
-    for top in TOPS:
+def dirs(tops=TOPS):
+    for top in tops:
         base = ROOT / top
         if not base.exists():
             continue
@@ -145,8 +145,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--top", choices=TOPS, default=None, help="only this tree")
     args = ap.parse_args()
-    missing = [d for d in dirs() if not (d / "PROVENANCE.json").exists()]
+    tops = (args.top,) if args.top else TOPS
+    missing = [d for d in dirs(tops) if not (d / "PROVENANCE.json").exists()]
     if args.check:
         for d in missing:
             print("no PROVENANCE.json:", d.relative_to(ROOT).as_posix())
