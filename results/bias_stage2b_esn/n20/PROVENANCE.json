@@ -1,0 +1,30 @@
+{
+  "kind": "group directory",
+  "children": [
+    "off_M0.1",
+    "off_M0.2",
+    "off_M0.3",
+    "on_M0.1",
+    "on_M0.2",
+    "on_M0.3"
+  ],
+  "files": [
+    "stage2b_n20_M0.1.json",
+    "stage2b_n20_M0.1.md",
+    "stage2b_n20_M0.1.png",
+    "stage2b_n20_M0.2.json",
+    "stage2b_n20_M0.2.md",
+    "stage2b_n20_M0.2.png",
+    "stage2b_n20_M0.3.json",
+    "stage2b_n20_M0.3.md",
+    "stage2b_n20_M0.3.png",
+    "stage2b_n20_tables.md"
+  ],
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": {
+    "commit": "cc8bd29",
+    "subject": "Stage 2B with 20 training ducts"
+  },
+  "summaries": "*.md / *.json / *.png here were written by scripts/production/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}

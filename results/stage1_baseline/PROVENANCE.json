@@ -1,0 +1,16 @@
+{
+  "kind": "group directory",
+  "children": [
+    "gridmismatch",
+    "t20",
+    "t5"
+  ],
+  "files": [],
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": {
+    "commit": "e3bb865",
+    "subject": "Stage 1 EKF on our own solver"
+  },
+  "summaries": "*.md / *.json / *.png here were written by scripts/production/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}

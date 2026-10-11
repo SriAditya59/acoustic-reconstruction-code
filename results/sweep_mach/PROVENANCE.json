@@ -1,0 +1,26 @@
+{
+  "kind": "group directory",
+  "children": [
+    "M0.0",
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "check_M0.3_samegrid"
+  ],
+  "files": [
+    "mach_sweep.json",
+    "mach_sweep.md",
+    "mach_sweep.png",
+    "truth_M0.0.npz",
+    "truth_M0.1.npz",
+    "truth_M0.2.npz",
+    "truth_M0.3.npz"
+  ],
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": {
+    "commit": "fea5cd1",
+    "subject": "Stage 2A ... also, from the Stage 1 sweeps"
+  },
+  "summaries": "*.md / *.json / *.png here were written by scripts/production/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}

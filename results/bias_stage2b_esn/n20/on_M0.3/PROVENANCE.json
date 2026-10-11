@@ -1,0 +1,50 @@
+{
+  "git_sha": "UNKNOWN",
+  "git_dirty": null,
+  "command": "UNKNOWN \u2014 pre-provenance run",
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "first_reported_in": {
+    "commit": "cc8bd29",
+    "subject": "Stage 2B with 20 training ducts"
+  },
+  "kind": "run_ekf run",
+  "equivalent_command": "python scripts/production/run_ekf.py --t-stop 100 --a-true 1.2 --b-true -0.4 --mach 0.3 --truth-nx 201 --outlet impedance --truth-path results/bias_stage2a_mismatch/truth_M0.3.npz --nx 51 --mach-filter 0 --assim-dt 0.01 --a0 1 --b0 0 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-state 0 --q-param 0 --std-obs 0.02 --r-scale 1 --noise-seed 0 --noise-scaling global --n-mic 10 --convention baekf --chunk-t 5 --eps-fd 1e-06 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1.0 --bias-esn results/bias_esn_training/n20/esn_M0.3.npz --report-times 5,20,50,100 --outdir results/bias_stage2b_esn/n20/on_M0.3",
+  "equivalent_command_caveat": "reconstructed from chunks/config.json and report.json, not recorded at run time; flags those files do not store were assumed at their defaults: --forcing-seed (default 2026), --t-ramp (default 0.2)",
+  "config": {
+    "nx": 51,
+    "assim_dt": 0.01,
+    "dt": null,
+    "a0": 1.0,
+    "b0": 0.0,
+    "p0_state": 0.0,
+    "p0_a": 0.25,
+    "p0_b": 0.25,
+    "q_state": 0.0,
+    "q_param": 0.0,
+    "std_obs": 0.02,
+    "r_scale": 1.0,
+    "noise": true,
+    "noise_seed": 0,
+    "noise_scaling": "global",
+    "n_mic": 10,
+    "convention": "baekf",
+    "chunk_t": 5.0,
+    "eps_fd": 1e-06,
+    "mic_x": "0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1.0",
+    "mach_filter": 0.0,
+    "bias_esn": "results/bias_esn_training/n20/esn_M0.3.npz",
+    "truth_path": "results/bias_stage2a_mismatch/truth_M0.3.npz"
+  },
+  "truth": {
+    "path": "results\\stage2a\\truth_M0.3.npz",
+    "generated_now": false,
+    "a": 1.2,
+    "b": -0.4,
+    "nx": 201,
+    "mach": 0.3,
+    "outlet": "impedance",
+    "dt": 0.0006666666666666666,
+    "t_end": 100.0
+  },
+  "wall_seconds": 198.7693793773651
+}

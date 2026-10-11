@@ -1,0 +1,20 @@
+{
+  "kind": "group directory",
+  "children": [
+    "ablation_Q",
+    "bias_esn_training",
+    "bias_stage2a_mismatch",
+    "bias_stage2b_esn",
+    "stage1_baseline",
+    "stage1_long_t200",
+    "sweep_mach",
+    "sweep_mics"
+  ],
+  "files": [
+    "README.md"
+  ],
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": null,
+  "summaries": "*.md / *.json / *.png here were written by scripts/production/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}

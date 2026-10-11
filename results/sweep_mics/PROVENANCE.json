@@ -1,0 +1,19 @@
+{
+  "kind": "group directory",
+  "children": [
+    "n3",
+    "n5"
+  ],
+  "files": [
+    "mic_sweep.json",
+    "mic_sweep.md",
+    "mic_sweep.png"
+  ],
+  "written_by": "scripts/reporting/backfill_provenance.py",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": {
+    "commit": "fea5cd1",
+    "subject": "Stage 2A ... also, from the Stage 1 sweeps"
+  },
+  "summaries": "*.md / *.json / *.png here were written by scripts/production/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}
