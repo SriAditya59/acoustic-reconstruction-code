@@ -42,7 +42,7 @@ def rates(growth):
                 e_fold_time=float(1.0 / g) if g > 0 else None,
                 amplification_at_t20=float(np.exp(g * 20.0)),
                 amplification_at_t40=float(np.exp(g * 40.0)),
-                amplification_at_t200=float(np.exp(min(g * 200.0, 700.0))) if g > 0 else 1.0)
+                amplification_at_t200=float(np.exp(min(g * 200.0, 700.0))))
 
 
 def main():
