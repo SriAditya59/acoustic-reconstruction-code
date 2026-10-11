@@ -200,7 +200,23 @@ def run(args):
         log = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
                                "innov_rms", "resid_rms", "bf_rms")}
         for k in np.flatnonzero(chunk_of == ichunk):
-            innov = ekf.step(float(t_obs[k]), y_obs[k])
+            try:
+                innov = ekf.step(float(t_obs[k]), y_obs[k])
+            except ValueError as exc:
+                # the one divergence the solver detects: an analysis drove c(x)
+                # through zero. Leave a record of when and where, then fail.
+                if "c(x) must be positive" not in str(exc):
+                    raise
+                a, b = ekf.ab
+                (outdir / "diverged.json").write_text(json.dumps(dict(
+                    message=str(exc), t_failed_forecast_to=float(t_obs[k]),
+                    t_last_analysis=float(ekf.t), a=float(a), b=float(b),
+                    min_c=float(min(a, a + b * model.x_grid[-1])),
+                    chunk=ichunk, partial_chunk_log=log,
+                    a_true=a_true, b_true=b_true), indent=2))
+                write_provenance(outdir, sys.argv, t_start=t_launch, git=git0,
+                                 extra=dict(resumed_from_chunk=start, diverged=True))
+                raise
             a, b = ekf.ab
             C = ekf.ab_cov
             log["t"].append(ekf.t)
