@@ -69,7 +69,7 @@ def main():
     out = dict(published=PUBLISHED, runs=runs, seeds=seeds,
                published_gap_pct=100 * (PUBLISHED["MSEc_EKF"] - PUBLISHED["MSEc_BaEKF"])
                / PUBLISHED["MSEc_EKF"])
-    (V / "summary.json").write_text(json.dumps(out, indent=2))
+    (V / "summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
 
     md = ["| run | setting | a(20) | b(20) | MSE_c(20) | RMS_c(20) | MSE_c / Victor EKF | innov RMS / sigma | loop s |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -94,7 +94,7 @@ def main():
         md.append("| %s | %d (%d diverged) | %s | %.3e | %.3e | %.3e | %.1f |"
                   % (k, s["n"], s["n_diverged"], ", ".join("%.2e" % v for v in s["mse_c"]),
                      s["median"], s["min"], s["max"], s["max_over_min"]))
-    (V / "summary.md").write_text("\n".join(md) + "\n")
+    (V / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
     write_provenance(V, sys.argv, t_start=_T0, git=git0, name="PROVENANCE_summary.json")
 
