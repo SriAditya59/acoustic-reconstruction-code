@@ -1,0 +1,19 @@
+\chapter{Reproducibility}\label{app:repro}
+% SOURCE: every PROVENANCE.json under results/ and validation/; README.md
+\section{Provenance and generated numbers}
+% PLUMBING CHECK, remove when the chapters use the generated files:
+% one generated figure and a few generated macros, so a successful build
+% proves both pipelines.
+\begin{table}[h]\centering
+\begin{tabular}{lll}\toprule
+quantity & this repo & published \\midrule
+$\MSEc$, Barrero's \S6.3 case, EKF & \MSEcSixThreeAOurs{} (no bias model) & \MSEcVictorEKFpub \
+$\MSEc$, Barrero's \S6.3 case, bias-aware & \MSEcSixThreeCOurs & \MSEcVictorBaEKFpub \
+convergence order & \ConvOrderOurs & -- \\bottomrule
+\end{tabular}
+\caption{Plumbing check: values from report/generated/numbers.tex.}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig_victor_comparison}
+\caption{Plumbing check: report/media/fig\_victor\_comparison.pdf.}
+\end{figure}

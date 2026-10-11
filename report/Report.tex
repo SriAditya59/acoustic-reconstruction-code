@@ -1,0 +1,51 @@
+% Semester thesis, Chair of Thermofluid Dynamics, TU Munich.
+%
+% STAND-IN for the TFD template, which was not available when report/ was set
+% up (2026-10-11). File names match the template's (Report.tex, TFDreport.sty,
+% math.tex, bibData.bib, Chapters/). To switch: replace TFDreport.sty and this
+% preamble with the template's, keep the \input lines below. Two fixes the real
+% template needs (both verified on it before): delete \usepackage{ngerman}, and
+% \input{Chapters/Acknowledgement} must match the lower-case file name
+% acknowledgement.tex.
+%
+% Numbers: report/generated/numbers.tex (scripts/reporting/export_numbers.py).
+% Figures: report/media/ (scripts/reporting/export_figures.py). Never type either.
+
+\documentclass[11pt,a4paper,twoside]{report}
+\usepackage{TFDreport}
+\input{math}
+\input{generated/numbers}
+
+% working title; the real one is the author's call
+\title{Working title: Estimating a Variable Speed of Sound in a Duct\\
+       from Microphone Signals with an Extended Kalman Filter}
+\author{Sri Aditya}
+\date{Semester thesis, Chair of Thermofluid Dynamics, TU Munich, 2026}
+
+\makenomenclature
+
+\begin{document}
+\maketitle
+\pagenumbering{roman}
+\input{Chapters/acknowledgement}
+\input{Chapters/abstract}
+\tableofcontents
+\printnomenclature
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{Chapters/01_introduction}
+\input{Chapters/02_theory}
+\input{Chapters/03_solver}
+\input{Chapters/04_ekf}
+\input{Chapters/05_bias}
+\input{Chapters/06_predecessors}
+\input{Chapters/07_conclusion}
+
+\appendix
+\input{Chapters/A_reproducibility}
+
+\nocite{*}   % until the chapters cite; bibtex fails on zero citations
+\bibliographystyle{unsrt}
+\bibliography{bibData}
+\end{document}
