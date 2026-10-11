@@ -1,7 +1,9 @@
 """PROVENANCE.json for an output directory: which code, which command, when.
 
-    from scripts.reporting.provenance import write_provenance
-    write_provenance(outdir, sys.argv, t_start=t0)
+    from scripts.reporting.provenance import git_state, write_provenance
+    git0 = git_state()                     # at launch: the code that ran
+    ...
+    write_provenance(outdir, sys.argv, t_start=t0, git=git0)
 
 A result directory without PROVENANCE.json is not citable in the thesis.
 """
@@ -32,10 +34,12 @@ def git_state():
     return sha, dirty
 
 
-def write_provenance(outdir, argv, t_start=None, extra=None, name="PROVENANCE.json"):
+def write_provenance(outdir, argv, t_start=None, extra=None, git=None,
+                     name="PROVENANCE.json"):
     """Write outdir/PROVENANCE.json. argv is sys.argv of the producing run;
-    t_start (time.time() at launch) gives the wall time."""
-    sha, dirty = git_state()
+    t_start (time.time() at launch) gives the wall time; git is git_state()
+    taken at launch (default: now, which is wrong if the tree changed since)."""
+    sha, dirty = git_state() if git is None else git
     prov = dict(git_sha=sha, git_dirty=dirty,
                 command=" ".join([Path(sys.executable).name] + list(argv)),
                 argv=list(argv),

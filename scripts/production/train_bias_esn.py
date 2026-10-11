@@ -14,7 +14,9 @@ Hyperparameters (rho, sigma_in, tikh) are picked in closed loop: each
 candidate readout, fitted on the training ducts, runs inside the bias-on
 filter on a held-out duct from the test's prior, and the lowest innovation
 RMS over the last time units wins.
-Writes <outdir>/esn_M<M>.npz and a JSON summary.
+Writes <outdir>/esn_M<M>.npz and a JSON summary. The mic positions are
+stored in the .npz (mic_x); run_ekf.py refuses an ESN whose mics differ from
+the run's. --convention thesis trains on Victor's eq. 6.10 set.
 """
 
 import argparse
@@ -31,7 +33,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from scripts.reporting.provenance import git_state, write_provenance
+
+# the default mic set: --convention baekf on the 51-point grid. Every ESN
+# trained before mic_x was stored in the .npz used exactly this set.
 MICS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
+MICS_THESIS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.54, 0.66, 0.76, 0.86, 0.98)
 # (a, b, seed); seed sets both forcing and noise. Test: (1.2, -0.4), seeds 2026 / 0.
 # --n-train N takes the first N. 4: the original set; 12 and 20 add ducts
 # spread over the prior range. None is the test duct or the validation duct.
@@ -56,9 +63,10 @@ def make_case(job):
     cfg = MachConfig(nx=args["truth_nx"], c_profile="linear", c_a=a, c_b=b,
                      mach=mach, outlet="impedance", T=args["t_train"])
     tg, sg = E.default_forcing(args["t_train"], seed=seed)
-    truth = E.generate_truth(cfg, tg, sg, save_x=MICS)
+    mics = args["mics"]
+    truth = E.generate_truth(cfg, tg, sg, save_x=mics)
     obs = E.observations(truth, args["assim_dt"], std_obs=args["std_obs"],
-                         noise=True, seed=seed, mic_x=MICS)
+                         noise=True, seed=seed, mic_x=mics)
 
     model = E.ForecastModel(replace(cfg, nx=args["nx"], mach=0.0),
                             ForcingInterpolator(tg, sg))
@@ -75,7 +83,7 @@ def make_case(job):
         raise RuntimeError("parameters moved to %r in a fixed-parameter run" % (f.ab,))
     np.savez(path, t=obs["t_obs"], y_model=y_model, y_obs=obs["y_obs"],
              y_true=obs["y_true"], sigma=obs["sigma"], a=a, b=b, seed=seed,
-             mach=mach)
+             mach=mach, mic_x=np.array(mics), truth_nx=args["truth_nx"])
     return path
 
 
@@ -102,10 +110,11 @@ def closed_loop(job):
                      outlet="impedance", T=args["t_train"])
     tg, sg = E.default_forcing(args["t_train"], seed=seed)
     model = E.ForecastModel(cfg, ForcingInterpolator(tg, sg))
-    H = E.observation_matrix(model.x_grid, MICS, model.n)
+    mics = args["mics"]
+    H = E.observation_matrix(model.x_grid, mics, model.n)
     x0, P0 = E.initial_state(model, prior[0], prior[1], 0.0, prior[2], prior[2])
     bias = None if esn_path is None else ESNBias(ESN.from_npz(esn_path))
-    f = E.EKF(model, H, np.eye(len(MICS)) * sigma ** 2, x0, P0, bias=bias)
+    f = E.EKF(model, H, np.eye(len(mics)) * sigma ** 2, x0, P0, bias=bias)
     innov = []
     try:
         for t, y in zip(t_obs[keep], y_obs[keep]):
@@ -159,7 +168,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                 esn.cfg = replace(cfg, tikh=tikh)
                 nmse = float(np.mean((A_va @ esn.W_out - T_va) ** 2) / np.mean(T_va ** 2))
                 p = cand_dir / ("rho%g_sin%g_tikh%g.npz" % (rho, s_in, tikh))
-                esn.to_npz(p, mach=mach)
+                esn.to_npz(p, mach=mach, mic_x=np.array(args["mics"]))
                 grid.append(dict(rho=rho, sigma_in=s_in, tikh=tikh,
                                  teacher_forced_val_nmse=nmse, esn=str(p)))
                 jobs.append((str(p), paths_val[0], args, args["prior"]))
@@ -178,7 +187,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
     esn = ESN.from_npz(best["esn"])
     cfg = esn.cfg
     out = outdir / ("esn_M%g.npz" % mach)
-    esn.to_npz(out, mach=mach)
+    esn.to_npz(out, mach=mach, mic_x=np.array(args["mics"]))
     A, T = esn.design(U_tr, Y_tr)
     fit_nmse = float(np.mean((A @ esn.W_out - T) ** 2) / np.mean(T ** 2))
     summary = dict(mach=mach, best=best, closed_loop_bias_off=baseline,
@@ -188,6 +197,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                    val_bias_rms=float(np.sqrt(var_va)),
                    val_sigma_obs=float(np.mean(sig_va)),
                    train_cases=[list(c) for c in train_cases], val_cases=[list(c) for c in VAL],
+                   mic_x=list(args["mics"]), truth_nx=args["truth_nx"],
                    mu=mu.tolist(), scale=scale.tolist(), config=cfg.__dict__,
                    grid=grid, path=str(out))
     (outdir / ("esn_M%g.json" % mach)).write_text(json.dumps(summary, indent=2))
@@ -203,6 +213,10 @@ def main():
     p.add_argument("--nx", type=int, default=51)
     p.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)
     p.add_argument("--std-obs", dest="std_obs", type=float, default=0.02)
+    p.add_argument("--convention", default="baekf", choices=["baekf", "thesis"],
+                   help="mic set on the 51-point grid; thesis = Victor's eq. 6.10")
+    p.add_argument("--mic-x", dest="mic_x", default=None,
+                   help="comma-separated mic positions; overrides --convention")
     p.add_argument("--n-units", dest="n_units", type=int, default=200)
     p.add_argument("--n-wash", dest="n_wash", type=int, default=50)
     p.add_argument("--rho", default="0.5,0.9,0.99")
@@ -221,9 +235,12 @@ def main():
     p.add_argument("--data-dir", dest="data_dir", default="results/bias_esn_training/data",
                    help="cache of per-duct training data, shared between runs")
     a = p.parse_args()
+    git0 = git_state()
     args = dict(vars(a))
     for k in ("rho", "sigma_in", "tikh", "prior"):
         args[k] = [float(v) for v in args[k].split(",")]
+    args["mics"] = (tuple(float(v) for v in a.mic_x.split(",")) if a.mic_x
+                    else MICS_THESIS if a.convention == "thesis" else MICS)
     machs = [float(v) for v in a.mach.split(",")]
     outdir = ROOT / a.outdir
     data_dir = ROOT / a.data_dir
@@ -233,8 +250,15 @@ def main():
         raise ValueError("--n-train must be 1..%d" % len(DUCTS))
     train = DUCTS[:a.n_train]
 
+    # the default mics and truth grid keep the original cache names
+    tag = "" if args["mics"] == MICS else (
+        "_mthesis" if args["mics"] == MICS_THESIS else
+        "_m" + "-".join("%g" % v for v in args["mics"]))
+    tag += "" if a.truth_nx == 201 else "_nx%d" % a.truth_nx
+
     def path(m, c):
-        return str(data_dir / ("M%g_a%g_b%g_s%d_T%g.npz" % (m, c[0], c[1], c[2], a.t_train)))
+        return str(data_dir / ("M%g_a%g_b%g_s%d_T%g%s.npz"
+                               % (m, c[0], c[1], c[2], a.t_train, tag)))
 
     jobs = [(m, c, args, path(m, c)) for m in machs for c in train + VAL]
     t0 = time.time()
@@ -251,6 +275,7 @@ def main():
                                             "fit_nmse_train", "val_bias_rms",
                                             "val_sigma_obs")}), flush=True)
     print("data generation %.0f s, total %.0f s" % (t_data, time.time() - t0))
+    write_provenance(outdir, sys.argv, t_start=t0, git=git0)
 
 
 if __name__ == "__main__":
