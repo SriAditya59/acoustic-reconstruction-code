@@ -1,0 +1,26 @@
+{
+  "T": 20.0,
+  "nx": 51,
+  "cfl": 0.2,
+  "save_dt": 0.005,
+  "cases": {
+    "anechoic": {
+      "n_saved": 5001,
+      "n_saved_junting": 5001,
+      "n_saved_new": 5001,
+      "max_time_mismatch": 0.0,
+      "rel_rms_p": 1.3531166719199902e-15,
+      "rel_rms_u": 1.3475400079741821e-15,
+      "max_abs_p_diff": 2.636779683484747e-16
+    },
+    "impedance": {
+      "n_saved": 5001,
+      "n_saved_junting": 5001,
+      "n_saved_new": 5001,
+      "max_time_mismatch": 0.0,
+      "rel_rms_p": 1.491651027979408e-15,
+      "rel_rms_u": 1.4501907217710946e-15,
+      "max_abs_p_diff": 2.6194324487249787e-16
+    }
+  }
+}
