@@ -1,0 +1,13 @@
+{
+  "git_sha": "d49b252eda217057e92b3af510fc576ae58b1aad",
+  "git_dirty": false,
+  "command": "python.exe scripts/validation/victor63_summary.py",
+  "argv": [
+    "scripts/validation/victor63_summary.py"
+  ],
+  "utc": "2026-10-11T21:32:42+00:00",
+  "python": "3.12.9",
+  "numpy": "1.26.4",
+  "hostname": "DESKTOP-I38R235",
+  "wall_seconds": 0.08
+}

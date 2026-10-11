@@ -18,7 +18,6 @@ results/**
 !results/**/*.md
 results/**/chunks/**
 validation/**/*.png
-!validation/**/
 
 # LaTeX build products
 report/*.aux
@@ -36,3 +35,7 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/Chapters/*.aux
+
+# third-party documents placed here for reference; not redistributed
+Master_Thesis_Barrero.pdf
+ssrn-5847090*.pdf
