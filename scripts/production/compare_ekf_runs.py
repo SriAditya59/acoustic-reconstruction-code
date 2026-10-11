@@ -94,7 +94,7 @@ def main():
                              x["b_err_sigma"], x["innov_rms_window"], r["sigma_obs"]))
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
-    Path(str(out) + ".md").write_text("\n".join(md) + "\n")
+    Path(str(out) + ".md").write_text("\n".join(md) + "\n", encoding="utf-8")
     Path(str(out) + ".json").write_text(json.dumps(rows, indent=2))
     print("\n".join(md))
 
