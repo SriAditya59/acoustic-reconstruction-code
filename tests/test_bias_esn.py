@@ -198,14 +198,14 @@ def test_liveness_bias_and_jacobian_are_nonzero_over_a_run(short_case):
 
 
 def test_trained_models_are_alive():
-    """Every ESN in results/bias_esn has non-zero readout weights and gives a
-    non-zero bias and Jacobian on its own training input."""
-    paths = sorted((ROOT / "results" / "bias_esn").glob("esn_M*.npz"))
+    """Every ESN under results/bias_esn_training has non-zero readout weights
+    and gives a non-zero bias and Jacobian on its own training input."""
+    paths = sorted((ROOT / "results" / "bias_esn_training").glob("*/esn_M*.npz"))
     if not paths:
-        pytest.skip("no trained ESNs; run scripts/train_bias_esn.py")
+        pytest.skip("no trained ESNs; run scripts/production/train_bias_esn.py")
     for p in paths:
         bias = ESNBias(ESN.from_npz(p))
-        data = sorted((ROOT / "results" / "bias_esn" / "data").glob(
+        data = sorted((ROOT / "results" / "bias_esn_training" / "data").glob(
             "M%g_*.npz" % float(np.load(p)["mach"])))[0]
         U = np.load(data)["y_model"][:bias.esn.cfg.n_wash + 20]
         for k, u in enumerate(U):

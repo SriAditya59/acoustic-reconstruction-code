@@ -1,0 +1,98 @@
+chunk 1/20  t = 0.992  a = 1.19999  b = -0.40462
+chunk 2/20  t = 1.995  a = 1.19738  b = -0.39744
+chunk 3/20  t = 2.997  a = 1.19871  b = -0.39859
+chunk 4/20  t = 4.000  a = 1.19969  b = -0.40020
+chunk 5/20  t = 4.992  a = 1.19987  b = -0.40025
+chunk 6/20  t = 5.995  a = 1.20010  b = -0.40047
+chunk 7/20  t = 6.997  a = 1.20005  b = -0.40036
+chunk 8/20  t = 8.000  a = 1.20003  b = -0.40029
+chunk 9/20  t = 8.992  a = 1.19976  b = -0.39991
+chunk 10/20  t = 9.995  a = 1.19972  b = -0.39981
+chunk 11/20  t = 10.997  a = 1.19967  b = -0.39962
+chunk 12/20  t = 12.000  a = 1.19963  b = -0.39959
+chunk 13/20  t = 12.992  a = 1.19977  b = -0.39978
+chunk 14/20  t = 13.995  a = 1.20006  b = -0.40017
+chunk 15/20  t = 14.997  a = 1.20003  b = -0.40011
+chunk 16/20  t = 16.000  a = 1.20014  b = -0.40027
+chunk 17/20  t = 16.992  a = 1.20019  b = -0.40036
+chunk 18/20  t = 17.995  a = 1.20029  b = -0.40054
+chunk 19/20  t = 18.997  a = 1.20034  b = -0.40062
+chunk 20/20  t = 20.000  a = 1.20044  b = -0.40076
+{
+  "truth": {
+    "path": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results\\check_M0.3_samegrid\\truth.npz",
+    "generated_now": true,
+    "a": 1.2,
+    "b": -0.4,
+    "nx": 51,
+    "mach": 0.3,
+    "outlet": "impedance",
+    "dt": 0.0026666666666666666,
+    "t_end": 20.0
+  },
+  "filter": {
+    "nx": 51,
+    "assim_dt": 0.01,
+    "dt": null,
+    "a0": 1.0,
+    "b0": 0.0,
+    "p0_state": 0.0,
+    "p0_a": 0.25,
+    "p0_b": 0.25,
+    "q_state": 0.0,
+    "q_param": 0.0,
+    "std_obs": 0.02,
+    "r_scale": 1.0,
+    "noise": true,
+    "noise_seed": 0,
+    "noise_scaling": "global",
+    "n_mic": 10,
+    "convention": "baekf",
+    "chunk_t": 1.0,
+    "eps_fd": 1e-06,
+    "mic_x": [
+      0.02,
+      0.12,
+      0.22,
+      0.34,
+      0.44,
+      0.56,
+      0.66,
+      0.78,
+      0.88,
+      1.0
+    ],
+    "truth_path": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results\\check_M0.3_samegrid\\truth.npz",
+    "interval": 0.010666666666666666,
+    "dt_at_prior": 0.0026666666666666666,
+    "n_updates": 1875,
+    "sigma_obs": 0.003305872579010485
+  },
+  "table": [
+    {
+      "t": 20.0,
+      "a": 1.2004384172434572,
+      "b": -0.40075818704585947,
+      "sd_a": 0.0003849840337400244,
+      "sd_b": 0.0005853149704882277,
+      "a_err_pct": 0.036534770288106554,
+      "b_err_pct": -0.18954676146486216
+    }
+  ],
+  "final": {
+    "t": 20.0,
+    "a": 1.2004384172434572,
+    "b": -0.40075818704585947,
+    "sd_a": 0.0003849840337400244,
+    "sd_b": 0.0005853149704882277,
+    "a_err_pct": 0.036534770288106554,
+    "b_err_pct": -0.18954676146486216
+  },
+  "innov_rms_last_unit": 0.00325143054269244,
+  "resid_rms_last_unit": 4.322131946218888e-05,
+  "resumed_from_chunk": 0,
+  "seconds": {
+    "truth": 1.5320651531219482,
+    "loop": 18.441186904907227
+  }
+}

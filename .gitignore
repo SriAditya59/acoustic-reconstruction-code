@@ -1,9 +1,38 @@
 externals/
-useless/results/
+archive/results/
 .venv_baekf/
 __pycache__/
 .pytest_cache/
-*.npz
 *.pyc
 .vscode/
-results/
+
+# raw fields and filter state: large, regenerable
+*.npz
+chunks/
+truth*.npz
+
+# results/ and validation/: only the small summaries are tracked
+results/**
+!results/**/
+!results/**/*.json
+!results/**/*.md
+results/**/chunks/**
+validation/**/*.png
+!validation/**/
+
+# LaTeX build products
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.nlo
+report/*.nls
+report/*.ilg
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/Chapters/*.aux
