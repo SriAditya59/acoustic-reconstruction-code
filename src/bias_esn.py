@@ -220,3 +220,17 @@ class ESNBias:
         self.b_f = np.asarray(d["esn_b_f"], float).copy()
         self.max_abs_bf = float(d["esn_max_abs_bf"])
         self.max_abs_J = float(d["esn_max_abs_J"])
+
+
+def assert_bias_live(bias) -> None:
+    """Raise if a bias model never contributed over a run.
+
+    Victor's BaEKF shipped with a bias that was identically zero: two
+    swallowed exceptions kept get_current_bias from ever updating, so every
+    "bias-aware" run was a plain EKF (WHY_VICTOR_BAEKF_FAILS.pdf). This makes
+    that failure impossible to report silently: a run whose bias model gave
+    max|b_f| = 0 or max|J| = 0 throughout is an error, not a result.
+    """
+    if bias.max_abs_bf == 0.0 or bias.max_abs_J == 0.0:
+        raise RuntimeError("bias model never contributed: max|b_f| = %g, max|J| = %g"
+                           % (bias.max_abs_bf, bias.max_abs_J))

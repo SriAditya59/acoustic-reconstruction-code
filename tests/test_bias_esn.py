@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.acoustic_solver_variable_c_mach import MachConfig
-from src.bias_esn import ESN, ESNBias, ESNConfig
+from src.bias_esn import ESN, ESNBias, ESNConfig, assert_bias_live
 from src.forcing_plotting import ForcingInterpolator
 from src import ekf as E
 
@@ -211,3 +211,23 @@ def test_trained_models_are_alive():
         for k, u in enumerate(U):
             bias.forecast(u, 0.01 * (k + 1))
         assert bias.max_abs_bf > 0.0 and bias.max_abs_J > 0.0, p
+
+
+def test_dead_bias_raises():
+    """assert_bias_live refuses a bias model that never produced anything,
+    which is what Victor's BaEKF did in every run; a live one passes."""
+    esn = ESN(3, 3, ESNConfig(n_units=20, n_wash=2))
+    dead = ESNBias(esn)                      # W_out = 0: b_f = 0 and J = 0
+    for k in range(5):
+        dead.forecast(np.ones(3) * 0.1 * k, 0.01 * (k + 1))
+    with pytest.raises(RuntimeError, match="never contributed"):
+        assert_bias_live(dead)
+    never_run = ESNBias(ESN(3, 3, ESNConfig(n_units=20, n_wash=2)))
+    with pytest.raises(RuntimeError, match="never contributed"):
+        assert_bias_live(never_run)
+    live = ESN(3, 3, ESNConfig(n_units=20, n_wash=2))
+    live.W_out = np.random.default_rng(0).normal(size=live.W_out.shape)
+    bias = ESNBias(live)
+    for k in range(5):
+        bias.forecast(np.ones(3) * 0.1 * k, 0.01 * (k + 1))
+    assert_bias_live(bias)

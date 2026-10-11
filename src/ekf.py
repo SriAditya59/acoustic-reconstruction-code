@@ -332,3 +332,17 @@ def observations(truth: dict, assim_dt: float, n_mic: int = 10,
                 mic_x=x_mic,
                 mic_idx=idx, R=np.eye(idx.size) * sigma ** 2,
                 interval=stride * dt, sigma=sigma)
+
+
+# --- metrics ---------------------------------------------------------------
+
+def mse_c(a: float, b: float, a_true: float, b_true: float, x) -> float:
+    """Mean squared error of c(x) = a + b x against the truth, over the nodes x.
+
+    Victor's thesis (section 6.3) reports this, not errors in a and b. The
+    value depends on the nodes averaged over: run_ekf.py reports it on the
+    filter grid (its nx nodes on [0, L]) as mse_c and on the mic positions
+    as mse_c_mics, so a grid convention cannot silently change a comparison.
+    """
+    x = np.asarray(x, float)
+    return float(np.mean(((a - a_true) + (b - b_true) * x) ** 2))

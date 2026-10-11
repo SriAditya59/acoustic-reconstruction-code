@@ -14,6 +14,19 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from src.ekf import mse_c
+
+
+def mse_of(rep, row):
+    """MSE_c of a table row on the run's filter grid. Reports from before
+    run_ekf.py logged it are recomputed from their (a, b) on the same grid
+    (nx nodes on [0, 1]; run_ekf.py never changes L)."""
+    if "mse_c" in row:
+        return row["mse_c"]
+    x = np.linspace(0.0, 1.0, int(rep["filter"]["nx"]))
+    return mse_c(row["a"], row["b"], rep["truth"]["a"], rep["truth"]["b"], x)
 
 
 def load(run):
@@ -47,6 +60,7 @@ def main():
         a_true, b_true = rep["truth"]["a"], rep["truth"]["b"]
         rows.append(dict(label=lab, t=fin["t"], a=fin["a"], b=fin["b"],
                          a_err_pct=fin["a_err_pct"], b_err_pct=fin["b_err_pct"],
+                         mse_c=mse_of(rep, fin), rms_c=float(np.sqrt(mse_of(rep, fin))),
                          sigma_a=fin["sd_a"], sigma_b=fin["sd_b"],
                          innov_rms=rep["innov_rms_last_unit"],
                          sigma_obs=rep["filter"]["sigma_obs"],
@@ -61,12 +75,13 @@ def main():
                 raise ValueError("%s has no table rows at t = %r" % (run, missing))
             rows[-1]["at"] = [have[round(tq, 6)] for tq in want]
 
-    md = ["| case | a(%g) | b(%g) | a err %% | b err %% | sigma_a | sigma_b | innov RMS (last unit) | noise sigma |"
+    md = ["| case | a(%g) | b(%g) | a err %% | b err %% | MSE_c | RMS_c | sigma_a | sigma_b | innov RMS (last unit) | noise sigma |"
           % (rows[0]["t"], rows[0]["t"]),
-          "|---|---|---|---|---|---|---|---|---|"]
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        md.append("| %s | %.5f | %.5f | %+.3f | %+.3f | %.2e | %.2e | %.3e | %.3e |"
+        md.append("| %s | %.5f | %.5f | %+.3f | %+.3f | %.3e | %.3e | %.2e | %.2e | %.3e | %.3e |"
                   % (r["label"], r["a"], r["b"], r["a_err_pct"], r["b_err_pct"],
+                     r["mse_c"], r["rms_c"],
                      r["sigma_a"], r["sigma_b"], r["innov_rms"], r["sigma_obs"]))
     if args.times:
         md += ["", "| case | t | a | sigma_a | a err % | a err/sigma | b | sigma_b | b err % | b err/sigma | innov RMS (window) | noise sigma |",

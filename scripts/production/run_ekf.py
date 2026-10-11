@@ -24,11 +24,15 @@ sys.path.insert(0, str(ROOT))
 from src.acoustic_solver_variable_c_mach import MachConfig
 from src.forcing_plotting import ForcingInterpolator
 from src import ekf as E
-from src.bias_esn import ESN, ESNBias
+from src.bias_esn import ESN, ESNBias, assert_bias_live
+from scripts.reporting.provenance import git_state, write_provenance
+
+# the mics every ESN was trained on before train_bias_esn.py stored mic_x
+LEGACY_ESN_MICS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 
 # keys that change the filter's answer; anything else may differ on resume
 FILTER_KEYS = ("nx", "assim_dt", "dt", "a0", "b0", "p0_state", "p0_a", "p0_b",
-               "q_state", "q_param", "std_obs", "r_scale", "noise",
+               "q_state", "q_param", "std_obs", "r_scale", "r_abs", "noise",
                "noise_seed", "noise_scaling", "n_mic", "convention",
                "chunk_t", "eps_fd", "mic_x", "mach_filter",
                "bias_esn")
@@ -102,6 +106,7 @@ def check_config(chunkdir, settings):
 
 
 def run(args):
+    git0, t_launch = git_state(), time.time()
     outdir = ROOT / args.outdir
     chunkdir = outdir / "chunks"
     for d in (chunkdir, outdir / "figures"):
@@ -120,7 +125,14 @@ def run(args):
                          noise=args.noise, seed=args.noise_seed,
                          noise_scaling=args.noise_scaling, t_stop=args.t_stop,
                          mic_x=mic_list(args))
-    R = obs["R"] * args.r_scale
+    # R is either relative to the noise level (--r-scale) or absolute (--r-abs);
+    # the report carries both forms so each is traceable to the other
+    if args.r_abs is not None:
+        R = np.eye(obs["R"].shape[0]) * args.r_abs
+        r_scale_equiv = args.r_abs / obs["sigma"] ** 2
+    else:
+        R = obs["R"] * args.r_scale
+        r_scale_equiv = args.r_scale
 
     nx = args.nx or tcfg["nx"]
     # the filter's Mach defaults to the truth's; anything else is a deliberate
@@ -141,10 +153,22 @@ def run(args):
         if esn.n_in != H.shape[0]:
             raise ValueError("ESN at %s takes %d mics, this run has %d"
                              % (esn_path, esn.n_in, H.shape[0]))
-        esn_mach = float(np.load(esn_path)["mach"])
-        if esn_mach != tcfg["mach"]:
+        d_esn = np.load(esn_path)
+        esn_mach = float(d_esn["mach"])
+        esn_mach_mismatch = esn_mach != tcfg["mach"]
+        if esn_mach_mismatch and not args.allow_esn_mach_mismatch:
             raise ValueError("ESN at %s was trained for truth M = %g, this truth "
-                             "has M = %g" % (esn_path, esn_mach, tcfg["mach"]))
+                             "has M = %g; --allow-esn-mach-mismatch for a "
+                             "deliberate off-design test"
+                             % (esn_path, esn_mach, tcfg["mach"]))
+        if esn_mach_mismatch:
+            print("WARNING: ESN trained for M = %g, truth M = %g (deliberate, "
+                  "recorded as esn_mach_mismatch)" % (esn_mach, tcfg["mach"]))
+        esn_mics = (d_esn["mic_x"] if "mic_x" in d_esn.files
+                    else np.array(LEGACY_ESN_MICS))
+        if esn_mics.shape != obs["mic_x"].shape or                 np.max(np.abs(esn_mics - obs["mic_x"])) > 1e-9:
+            raise ValueError("ESN at %s was trained on mics %r, this run has %r"
+                             % (esn_path, esn_mics.tolist(), obs["mic_x"].tolist()))
         bias = ESNBias(esn)
     ekf = E.EKF(model, H, R, x0, P0, q_state=args.q_state,
                 q_param=args.q_param, eps_fd=args.eps_fd, bias=bias)
@@ -216,6 +240,9 @@ def run(args):
     def at(tq):
         i = int(np.argmin(np.abs(hist["t"] - tq)))
         a, b = hist["a"][i], hist["b"][i]
+        # MSE of c(x): on the filter's nx nodes over [0, L], and on the mics
+        mse = E.mse_c(a, b, a_true, b_true, model.x_grid)
+        mse_m = E.mse_c(a, b, a_true, b_true, obs["mic_x"])
         sd_a, sd_b = np.sqrt(hist["var_a"][i]), np.sqrt(hist["var_b"][i])
         # innovation over the unit of time ending here, for comparison with sigma_obs
         w = (hist["t"] > hist["t"][i] - 1.0) & (hist["t"] <= hist["t"][i])
@@ -225,6 +252,8 @@ def run(args):
                     b_err_pct=float(100 * (b - b_true) / abs(b_true)),
                     a_err_sigma=float((a - a_true) / sd_a),
                     b_err_sigma=float((b - b_true) / sd_b),
+                    mse_c=mse, rms_c=float(np.sqrt(mse)),
+                    mse_c_mics=mse_m, rms_c_mics=float(np.sqrt(mse_m)),
                     innov_rms_window=float(np.sqrt(np.mean(hist["innov_rms"][w] ** 2))))
 
     times = [float(s) for s in args.report_times.split(",")
@@ -237,22 +266,28 @@ def run(args):
         filter=dict(settings, nx=nx, mach=mach_filter, interval=obs["interval"],
                     dt_at_prior=(args.dt or float(model.substeps(op0, obs["interval"])[1])),
                     n_updates=int(hist["t"].size), mic_x=obs["mic_x"].tolist(),
-                    sigma_obs=obs["sigma"]),
+                    sigma_obs=obs["sigma"], R_diag=float(R[0, 0]),
+                    r_scale_equivalent=float(r_scale_equiv),
+                    mse_c_grid=dict(nx=int(model.x_grid.size),
+                                    x0=float(model.x_grid[0]),
+                                    x1=float(model.x_grid[-1]))),
         table=[at(tq) for tq in times],
         final=at(hist["t"][-1]),
         innov_rms_last_unit=float(np.mean(hist["innov_rms"][hist["t"] > hist["t"][-1] - 1])),
         resid_rms_last_unit=float(np.mean(hist["resid_rms"][hist["t"] > hist["t"][-1] - 1])),
         bias=(None if bias is None else dict(
-            esn=args.bias_esn, n_wash=bias.esn.cfg.n_wash, steps=bias.steps,
+            esn=_rel(args.bias_esn), n_wash=bias.esn.cfg.n_wash, steps=bias.steps,
+            esn_mach=esn_mach, esn_mach_mismatch=bool(esn_mach_mismatch),
             max_abs_bf=bias.max_abs_bf, max_abs_J=bias.max_abs_J,
             bf_rms_last_unit=float(np.sqrt(np.mean(
                 hist["bf_rms"][hist["t"] > hist["t"][-1] - 1] ** 2))))),
         resumed_from_chunk=start,
         seconds=dict(truth=t_truth, loop=t_loop))
     (outdir / args.report).write_text(json.dumps(report, indent=2))
-    if bias is not None and (bias.max_abs_bf == 0.0 or bias.max_abs_J == 0.0):
-        raise RuntimeError("bias model never contributed: max|b_f| = %g, max|J| = %g"
-                           % (bias.max_abs_bf, bias.max_abs_J))
+    write_provenance(outdir, sys.argv, t_start=t_launch, git=git0,
+                     extra=dict(resumed_from_chunk=start))
+    if bias is not None:
+        assert_bias_live(bias)
 
     import matplotlib
     matplotlib.use("Agg")
@@ -302,13 +337,19 @@ def main():
     g.add_argument("--noise-seed", dest="noise_seed", type=int, default=0)
     g.add_argument("--noise-scaling", dest="noise_scaling", default="global",
                    choices=["global", "per_channel"])
-    g.add_argument("--r-scale", dest="r_scale", type=float, default=1.0,
-                   help="R = r_scale * (std_obs max|y|)^2 I")
+    gr = g.add_mutually_exclusive_group()
+    gr.add_argument("--r-scale", dest="r_scale", type=float, default=None,
+                    help="R = r_scale * (std_obs max|y|)^2 I (default 1)")
+    gr.add_argument("--r-abs", dest="r_abs", type=float, default=None,
+                    help="R = r_abs * I, absolute; e.g. Victor's 5e-4")
 
     g = p.add_argument_group("filter")
     g.add_argument("--nx", type=int, default=None, help="filter grid (default: truth grid)")
     g.add_argument("--bias-esn", dest="bias_esn", default=None,
                    help="trained ESN (.npz from train_bias_esn.py); default: no bias model")
+    g.add_argument("--allow-esn-mach-mismatch", dest="allow_esn_mach_mismatch",
+                   action="store_true",
+                   help="use an ESN trained for another truth M; recorded in the report")
     g.add_argument("--mach-filter", dest="mach_filter", type=float, default=None,
                    help="Mach number the filter assumes (default: the truth's)")
     g.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)
@@ -332,7 +373,12 @@ def main():
     g.add_argument("--report", default="report.json")
     g.add_argument("--figure", default="ab.png")
     g.add_argument("--report-times", dest="report_times", default="1,2,3,5")
-    run(p.parse_args())
+    args = p.parse_args()
+    # r_scale keeps its old default (1) unless R is absolute, so configs of
+    # earlier runs still match on resume
+    if args.r_abs is None and args.r_scale is None:
+        args.r_scale = 1.0
+    run(args)
 
 
 if __name__ == "__main__":

@@ -192,3 +192,26 @@ def test_badly_shaped_bias_is_refused(truth_1):
     f, ob = _short_filter(truth_1, _BadBias())
     with pytest.raises(ValueError, match="bias.forecast"):
         f.step(ob["t_obs"][0], ob["y_obs"][0])
+
+
+# --- MSE of c(x), the metric Victor reports ---------------------------------
+
+def test_mse_c_by_hand():
+    """MSE_c against values worked out by hand.
+
+    Three nodes x = 0, 0.5, 1 with (a, b) = (1.3, -0.5) against (1.2, -0.4):
+    errors 0.1 - 0.1 x = 0.1, 0.05, 0, so MSE = (0.01 + 0.0025) / 3.
+    51 uniform nodes on [0, 1], same pair: mean(e^2) = da^2 + 2 da db mean(x)
+    + db^2 mean(x^2), mean(x) = 1/2, mean(x^2) = 101/300, which with
+    da = 0.1, db = -0.1 is 0.01 * 101/300.
+    """
+    assert E.mse_c(1.3, -0.5, 1.2, -0.4, [0.0, 0.5, 1.0]) == pytest.approx(
+        0.0125 / 3, rel=1e-12)
+    x51 = np.linspace(0.0, 1.0, 51)
+    assert E.mse_c(1.3, -0.5, 1.2, -0.4, x51) == pytest.approx(
+        0.01 * 101 / 300, rel=1e-12)
+    # exact parameters give zero; the grid convention matters otherwise
+    assert E.mse_c(1.2, -0.4, 1.2, -0.4, x51) == 0.0
+    mics = [0.02, 0.12, 0.22, 0.34, 0.44, 0.54, 0.66, 0.76, 0.86, 0.98]
+    assert E.mse_c(1.3, -0.5, 1.2, -0.4, mics) != pytest.approx(
+        E.mse_c(1.3, -0.5, 1.2, -0.4, x51), rel=1e-3)
