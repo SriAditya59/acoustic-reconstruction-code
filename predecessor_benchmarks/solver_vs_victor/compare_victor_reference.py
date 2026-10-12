@@ -59,6 +59,21 @@ def load_victor_forcing(T: float):
                             "victor_wave600) is missing")
 
 
+def victor_inlet_drive(forcing_fn, gamma, c0):
+    """The inlet drive his formulation expects, 2 (gamma/c0) ds/dt.
+
+    His own commented-out scaling is (gamma/c0) ds/dt; the one-sided closure at
+    node 0 halves it, so the consistent drive is twice that.
+    """
+    from scipy.interpolate import CubicSpline
+    sp = CubicSpline(forcing_fn.t, forcing_fn.s).derivative()
+    lo, hi = forcing_fn.t[0], forcing_fn.t[-1]
+
+    def dforcing(t):
+        return 2.0 * (gamma / c0) * sp(np.clip(np.asarray(t, float), lo, hi))
+    return dforcing
+
+
 def main(quick: bool = False):
     FIGS.mkdir(parents=True, exist_ok=True)
     report = {"config": VICTOR}
@@ -185,16 +200,7 @@ def main(quick: bool = False):
     dt_v = 1e-4 if quick else 1e-5          # his convective case uses 1e-5
     ours = solve_mach(cfg_of(T_victor), forcing_fn=forcing_fn, verbose=False)
 
-    # His own commented-out scaling is (gamma/c0) ds/dt; the one-sided closure
-    # at node 0 halves it, so the consistent drive is twice that.
-    from scipy.interpolate import CubicSpline
-    _sp = CubicSpline(forcing_fn.t, forcing_fn.s).derivative()
-    _lo, _hi = forcing_fn.t[0], forcing_fn.t[-1]
-    c0 = VICTOR["c_a"]
-
-    def dforcing(t):
-        return 2.0 * (VICTOR["gamma"] / c0) * _sp(np.clip(np.asarray(t, float),
-                                                          _lo, _hi))
+    dforcing = victor_inlet_drive(forcing_fn, VICTOR["gamma"], VICTOR["c_a"])
 
     rows_c = {}
     for tag, ffn in [("as_coded_b0_equals_s", forcing_fn),

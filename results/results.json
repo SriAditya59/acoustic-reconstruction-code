@@ -60971,7 +60971,2604 @@
    "note": "an index; each child directory has its own PROVENANCE.json."
   }
  },
- "deliverables": {},
+ "deliverables": {
+  "figures": {
+   "F1": {
+    "file": "results/figures/F1_junting_vs_ours_t200.pdf",
+    "caption": "Junting's solver (SBP-SAT + RK4, c = 1) and ours collapsed to her case: c = 1, M = 0, orifice outlet, 51 nodes, t = 200; p (top) and u (bottom) at x = 0.52, whole run (left) and the last two time units (right). Her forcing record was never handed over, so both solvers get the same synthetic-equivalent signal (registry key bb_s2026_r5): same input to both, a valid solver-vs-solver comparison, not her original record."
+   },
+   "F2": {
+    "file": "results/figures/F2_victor_vs_ours_t20_t50.pdf",
+    "caption": "Victor's scheme (FD6 + explicit Euler, dt = 1e-5, his inlet drive) and ours (SBP-SAT + RK4) on his duct: c = 1.2 - 0.4x, M = 0, orifice outlet, his forcing record (victor_wave600); p (top) and u (bottom) at x = 0.52. Left: to t = 20, where both are stable and overlay. His u carries a slowly varying offset at the probe. Right: to t = 50 on a symmetric-log axis. His semi-discrete operator has a most unstable mode growing at Re(lambda) = +0.19327 (22 of 103 modes unstable; ours: -0.260)."
+   },
+   "F3": {
+    "file": "results/figures/F3_ours_anechoic_M0.pdf",
+    "caption": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, 51 nodes, forcing bb_s2026_r0.2; p (top) and u (bottom) at x = 0.52, whole run (left), last five time units (right)."
+   },
+   "F4": {
+    "file": "results/figures/F4_ours_anechoic_M015.pdf",
+    "caption": "As F3 with mean flow M = 0.15 (anechoic outlet)."
+   },
+   "F5": {
+    "file": "results/figures/F5_ours_impedance_M0.pdf",
+    "caption": "As F3 with the orifice impedance outlet, M = 0."
+   },
+   "F6": {
+    "file": "results/figures/F6_ours_impedance_M015.pdf",
+    "caption": "As F3 with the orifice impedance outlet and mean flow M = 0.15."
+   },
+   "F7": {
+    "file": "results/figures/F7_ekf_vs_truth.pdf",
+    "caption": "Plain EKF against the truth (M = 0.15, t = 20, orifice outlet, noise 2 % of max|p|), filter at the truth's Mach (matched) and at M = 0 (mismatched), 10 mics (solid) and 5 mics (dashed); noise seed 0 shown, numbers are medians over three seeds. (a) a(t), (b) b(t), truth dashed, bands +-2 sigma; (c) c(x) = a + bx at t = 20; (d) p(x) and u(x) at t = 20, filter analysis against the truth field."
+   },
+   "F8": {
+    "file": "results/figures/F8_baekf_vs_truth.pdf",
+    "caption": "Bias-aware EKF (ESN bias model) against the truth, filter at M = 0 on M = 0.15 data (mismatched), 10 mics (solid) and 5 mics (dashed); panels and conventions as in F7. Each ESN was trained on 20 other ducts with the run's own mic layout."
+   }
+  },
+  "solver": {
+   "F1": {
+    "forcing_key": "bb_s2026_r5",
+    "T": 200.0,
+    "nx": 51,
+    "probe_x": 0.52,
+    "max_time_mismatch": 0.0,
+    "rel_rms_p": 2.726416186473725e-15,
+    "rel_rms_u": 2.6230415245865358e-15,
+    "max_abs_p_diff": 5.30825383648903e-16,
+    "max_abs_p": 0.18101568501364676
+   },
+   "F2": {
+    "forcing_key": "victor_wave600",
+    "T": 50.0,
+    "nx": 51,
+    "victor_dt": 1e-05,
+    "probe_x": 0.52,
+    "victor_blew_up": false,
+    "windows": [
+     {
+      "t_from": 0,
+      "t_to": 20,
+      "correlation": 0.9783445589252129,
+      "max_abs_p_victor": 1.343988287228585,
+      "max_abs_p_ours": 1.3561253218497509,
+      "max_abs_u_victor": 1.4515180931220897,
+      "max_abs_u_ours": 1.3477208489662282
+     },
+     {
+      "t_from": 20,
+      "t_to": 30,
+      "correlation": 0.9877404872438176,
+      "max_abs_p_victor": 1.7289732483058067,
+      "max_abs_p_ours": 1.7157497871934175,
+      "max_abs_u_victor": 1.5377232333109572,
+      "max_abs_u_ours": 1.0505993708111314
+     },
+     {
+      "t_from": 30,
+      "t_to": 40,
+      "correlation": 0.9412029282440963,
+      "max_abs_p_victor": 1.9605488440366847,
+      "max_abs_p_ours": 1.8594360417684042,
+      "max_abs_u_victor": 1.8534565624900183,
+      "max_abs_u_ours": 1.4514986506316612
+     },
+     {
+      "t_from": 40,
+      "t_to": 45,
+      "correlation": 0.5682007110060742,
+      "max_abs_p_victor": 4.3497643415525635,
+      "max_abs_p_ours": 1.2358048118105869,
+      "max_abs_u_victor": 3.7617518858182963,
+      "max_abs_u_ours": 1.311526095959732
+     },
+     {
+      "t_from": 45,
+      "t_to": 50,
+      "correlation": 0.32004617086437276,
+      "max_abs_p_victor": 14.32755921324944,
+      "max_abs_p_ours": 2.1303629513781708,
+      "max_abs_u_victor": 11.859786819237307,
+      "max_abs_u_ours": 1.303433773313613
+     }
+    ],
+    "max_abs_p_ratio_45_50": 6.7254076137498915,
+    "energy_victor_t50": 11.395258301466322,
+    "energy_ours_t50": 0.428559308989515,
+    "growth_rate_victor": 0.19327215407543363,
+    "expected_amplification_t50": 15734.447621084288
+   },
+   "F3": {
+    "forcing_key": "bb_s2026_r0.2",
+    "T": 200.0,
+    "nx": 51,
+    "outlet": "anechoic",
+    "mach": 0.0,
+    "probe_x": 0.52,
+    "finite": true,
+    "energy_ratio_second_over_first_half": 0.9278116463326143,
+    "energy_t_skip": 15.0,
+    "energy_bounded": true,
+    "energy_final": 0.001354316754579763,
+    "max_abs_p_first_half": 0.18754111502239681,
+    "max_abs_p_second_half": 0.17852169005548588,
+    "max_growth_rate": 0.0,
+    "n_zero_eigenvalues": 2,
+    "max_growth_rate_acoustic": -0.26045412710193006
+   },
+   "F4": {
+    "forcing_key": "bb_s2026_r0.2",
+    "T": 200.0,
+    "nx": 51,
+    "outlet": "anechoic",
+    "mach": 0.15,
+    "probe_x": 0.52,
+    "finite": true,
+    "energy_ratio_second_over_first_half": 0.9186343377147479,
+    "energy_t_skip": 15.0,
+    "energy_bounded": true,
+    "energy_final": 0.0012027743393149928,
+    "max_abs_p_first_half": 0.1776768362272806,
+    "max_abs_p_second_half": 0.16913021992892294,
+    "max_growth_rate": 0.0,
+    "n_zero_eigenvalues": 2,
+    "max_growth_rate_acoustic": -0.2846084841918781
+   },
+   "F5": {
+    "forcing_key": "bb_s2026_r0.2",
+    "T": 200.0,
+    "nx": 51,
+    "outlet": "impedance",
+    "mach": 0.0,
+    "probe_x": 0.52,
+    "finite": true,
+    "energy_ratio_second_over_first_half": 0.9417956459666017,
+    "energy_t_skip": 15.0,
+    "energy_bounded": true,
+    "energy_final": 0.0017215335276531613,
+    "max_abs_p_first_half": 0.21333141257556829,
+    "max_abs_p_second_half": 0.20299497351672396,
+    "max_growth_rate": -0.26045412710189275,
+    "n_zero_eigenvalues": 0,
+    "max_growth_rate_acoustic": -0.26045412710189275
+   },
+   "F6": {
+    "forcing_key": "bb_s2026_r0.2",
+    "T": 200.0,
+    "nx": 51,
+    "outlet": "impedance",
+    "mach": 0.15,
+    "probe_x": 0.52,
+    "finite": true,
+    "energy_ratio_second_over_first_half": 0.9408324405273965,
+    "energy_t_skip": 15.0,
+    "energy_bounded": true,
+    "energy_final": 0.0014114360708813332,
+    "max_abs_p_first_half": 0.2027476928965261,
+    "max_abs_p_second_half": 0.19197319337668076,
+    "max_growth_rate": -0.2846084841918666,
+    "n_zero_eigenvalues": 0,
+    "max_growth_rate_acoustic": -0.2846084841918666
+   }
+  },
+  "filter_runs": {
+   "truth": {
+    "a_true": 1.2,
+    "b_true": -0.4,
+    "mach": 0.15,
+    "truth_nx": 51,
+    "outlet": "impedance",
+    "t_stop": 20.0,
+    "forcing": "broadband",
+    "forcing_seed": 2026,
+    "t_ramp": 0.2,
+    "he_cut": null,
+    "std_obs": 0.02,
+    "noise_seeds": [
+     0,
+     1,
+     2
+    ],
+    "note": "generated by parameter_ekf/runs/run_ekf.py make_or_load_truth, full field"
+   },
+   "groups": {
+    "EKFMatchedTen": {
+     "a": {
+      "median": 1.199879552446746,
+      "min": 1.199401283281485,
+      "max": 1.2001346212154882
+     },
+     "b": {
+      "median": -0.39972577261541664,
+      "min": -0.40035502116430693,
+      "max": -0.3990598768103833
+     },
+     "a_err_pct": {
+      "median": -0.010037296104492555,
+      "min": -0.049893059876238155,
+      "max": 0.011218434624019984
+     },
+     "b_err_pct": {
+      "median": 0.06855684614584523,
+      "min": -0.08875529107672808,
+      "max": 0.23503079740418154
+     },
+     "mse_ab": {
+      "median": 7.208144938268337e-08,
+      "min": 4.4854135770147574e-08,
+      "max": 6.211466603421632e-07
+     },
+     "mse_c": {
+      "median": 1.2762966788782462e-08,
+      "min": 6.795150589898206e-09,
+      "max": 9.315088053271113e-08
+     },
+     "mse_c_mics": {
+      "median": 1.4307784572801318e-08,
+      "min": 7.698794255658003e-09,
+      "max": 1.0307271804622621e-07
+     },
+     "sigma_a": {
+      "median": 0.0003300093997237293,
+      "min": 0.00032961510573013185,
+      "max": 0.00033007201396971074
+     },
+     "sigma_b": {
+      "median": 0.0005357998279568735,
+      "min": 0.0005353386673200448,
+      "max": 0.0005358036802651374
+     },
+     "innov_rms_over_sigma": {
+      "median": 0.9709598101139534,
+      "min": 0.9668889060944911,
+      "max": 1.0104007233724341
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.12,
+      0.22,
+      0.34,
+      0.44,
+      0.56,
+      0.66,
+      0.78,
+      0.88,
+      1.0
+     ],
+     "esn": null
+    },
+    "EKFMatchedFive": {
+     "a": {
+      "median": 1.1996463521709246,
+      "min": 1.19894618816752,
+      "max": 1.2003000419701464
+     },
+     "b": {
+      "median": -0.3997105395933731,
+      "min": -0.40039301925061044,
+      "max": -0.398380717023852
+     },
+     "a_err_pct": {
+      "median": -0.02947065242294341,
+      "min": -0.08781765270665653,
+      "max": 0.025003497512203026
+     },
+     "b_err_pct": {
+      "median": 0.07236510165672949,
+      "min": -0.09825481265260394,
+      "max": 0.40482074403699886
+     },
+     "mse_ab": {
+      "median": 1.2224465759986388e-07,
+      "min": 1.0442705700715403e-07,
+      "max": 1.8662983675586546e-06
+     },
+     "mse_c": {
+      "median": 5.0908142694373834e-08,
+      "min": 2.410583781202201e-08,
+      "max": 2.8686586134698794e-07
+     },
+     "mse_c_mics": {
+      "median": 5.53523322773585e-08,
+      "min": 3.1166112775521845e-08,
+      "max": 4.0199068525187426e-07
+     },
+     "sigma_a": {
+      "median": 0.0004731795463245596,
+      "min": 0.000470227395240337,
+      "max": 0.0004748378743684324
+     },
+     "sigma_b": {
+      "median": 0.0007730840761479144,
+      "min": 0.0007669945305258203,
+      "max": 0.000775958711388602
+     },
+     "innov_rms_over_sigma": {
+      "median": 0.9324758710766352,
+      "min": 0.9289712385489293,
+      "max": 0.953973816430281
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.22,
+      0.44,
+      0.78,
+      1.0
+     ],
+     "esn": null
+    },
+    "EKFMismatchedTen": {
+     "a": {
+      "median": 1.431269720233015,
+      "min": 1.4299636689552016,
+      "max": 1.4316472473333357
+     },
+     "b": {
+      "median": -0.6355848821267038,
+      "min": -0.6361147530727067,
+      "max": -0.6327142437908838
+     },
+     "a_err_pct": {
+      "median": 19.27247668608458,
+      "min": 19.163639079600134,
+      "max": 19.30393727777798
+     },
+     "b_err_pct": {
+      "median": -58.896220531675944,
+      "min": -59.02868826817667,
+      "max": -58.178560947720946
+     },
+     "mse_ab": {
+      "median": 0.05449296009165497,
+      "min": 0.05351960415125022,
+      "max": 0.05470531190784844
+     },
+     "mse_c": {
+      "median": 0.017687113400592896,
+      "min": 0.017599960537648847,
+      "max": 0.017734340721285876
+     },
+     "mse_c_mics": {
+      "median": 0.01823360206143478,
+      "min": 0.018131804780352333,
+      "max": 0.01828342515682953
+     },
+     "sigma_a": {
+      "median": 0.00033822559391223037,
+      "min": 0.0003313001583400146,
+      "max": 0.00033985904208063555
+     },
+     "sigma_b": {
+      "median": 0.0005457530169943206,
+      "min": 0.0005359672228414875,
+      "max": 0.0005481252696524119
+     },
+     "innov_rms_over_sigma": {
+      "median": 6.885135248199631,
+      "min": 6.874453960319472,
+      "max": 6.90386263142822
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.12,
+      0.22,
+      0.34,
+      0.44,
+      0.56,
+      0.66,
+      0.78,
+      0.88,
+      1.0
+     ],
+     "esn": null
+    },
+    "EKFMismatchedFive": {
+     "a": {
+      "median": 1.4200864620321312,
+      "min": 1.4187085880445682,
+      "max": 1.4203474818109783
+     },
+     "b": {
+      "median": -0.5883339284143752,
+      "min": -0.5888488209299305,
+      "max": -0.5866377602733727
+     },
+     "a_err_pct": {
+      "median": 18.340538502677603,
+      "min": 18.22571567038069,
+      "max": 18.36229015091486
+     },
+     "b_err_pct": {
+      "median": -47.083482103593774,
+      "min": -47.21220523248262,
+      "max": -46.65944006834316
+     },
+     "mse_ab": {
+      "median": 0.04201134066621519,
+      "min": 0.04133355002215479,
+      "max": 0.042050963968222846
+     },
+     "mse_c": {
+      "median": 0.01888182055850991,
+      "min": 0.01874149549107857,
+      "max": 0.01899556096739976
+     },
+     "mse_c_mics": {
+      "median": 0.02074133178612926,
+      "min": 0.02056129915737988,
+      "max": 0.020847540910625
+     },
+     "sigma_a": {
+      "median": 0.0005059810009463266,
+      "min": 0.0004963919913606603,
+      "max": 0.000510868399678968
+     },
+     "sigma_b": {
+      "median": 0.0008336846389070315,
+      "min": 0.0008183833593264229,
+      "max": 0.000841013293252953
+     },
+     "innov_rms_over_sigma": {
+      "median": 7.244047448962219,
+      "min": 7.177422415544372,
+      "max": 7.299272312739714
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.22,
+      0.44,
+      0.78,
+      1.0
+     ],
+     "esn": null
+    },
+    "BaEKFMismatchedTen": {
+     "a": {
+      "median": 1.2397532672007299,
+      "min": 1.2395259091645034,
+      "max": 1.2401817103794384
+     },
+     "b": {
+      "median": -0.4480719993157032,
+      "min": -0.4488514978570253,
+      "max": -0.4430070938810046
+     },
+     "a_err_pct": {
+      "median": 3.312772266727493,
+      "min": 3.2938257637086243,
+      "max": 3.3484758649532007
+     },
+     "b_err_pct": {
+      "median": -12.017999828925792,
+      "min": -12.212874464256313,
+      "max": -10.751773470251148
+     },
+     "mse_ab": {
+      "median": 0.0019366073067447732,
+      "min": 0.0017320899865533057,
+      "max": 0.001983395548003786
+     },
+     "mse_c": {
+      "median": 0.00044176011610098324,
+      "min": 0.00044021678010237555,
+      "max": 0.00050917333353937
+     },
+     "mse_c_mics": {
+      "median": 0.0004668617203736492,
+      "min": 0.0004644454539639394,
+      "max": 0.0005277362359528119
+     },
+     "sigma_a": {
+      "median": 0.00012505456624886378,
+      "min": 0.00012249896800402795,
+      "max": 0.00012618871487541777
+     },
+     "sigma_b": {
+      "median": 0.00020967146816727736,
+      "min": 0.00020570056976421913,
+      "max": 0.00021160128763184776
+     },
+     "innov_rms_over_sigma": {
+      "median": 2.8199376225884403,
+      "min": 2.8129971128803914,
+      "max": 3.1262912394952
+     },
+     "max_abs_bf": {
+      "median": 0.1995480172683605,
+      "min": 0.19662319369833464,
+      "max": 0.19962181178358862
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.12,
+      0.22,
+      0.34,
+      0.44,
+      0.56,
+      0.66,
+      0.78,
+      0.88,
+      1.0
+     ],
+     "esn": "results/models/esn_n20_M0.15_baekfmics_bb.npz"
+    },
+    "BaEKFMismatchedFive": {
+     "a": {
+      "median": 1.2523417157218948,
+      "min": 1.2333742641110867,
+      "max": 1.2602928025558533
+     },
+     "b": {
+      "median": -0.2765437696542793,
+      "min": -0.2930294789876313,
+      "max": -0.19114275714103385
+     },
+     "a_err_pct": {
+      "median": 4.361809643491236,
+      "min": 2.7811886759238997,
+      "max": 5.0244002129877785
+     },
+     "b_err_pct": {
+      "median": 30.86405758643018,
+      "min": 26.742630253092177,
+      "max": 52.21431071474154
+     },
+     "mse_ab": {
+      "median": 0.009438331425607386,
+      "min": 0.0070911737851846336,
+      "max": 0.022367594699802876
+     },
+     "mse_c": {
+      "median": 0.01621002923365941,
+      "min": 0.012191048902602093,
+      "max": 0.02277015208084367
+     },
+     "mse_c_mics": {
+      "median": 0.016601419537299995,
+      "min": 0.012484718482612617,
+      "max": 0.02411964911777343
+     },
+     "sigma_a": {
+      "median": 3.561374197694068e-05,
+      "min": 3.386429896519901e-05,
+      "max": 3.962174047361477e-05
+     },
+     "sigma_b": {
+      "median": 6.13236111181164e-05,
+      "min": 5.8023287695281996e-05,
+      "max": 7.011176876719313e-05
+     },
+     "innov_rms_over_sigma": {
+      "median": 11.342063986675294,
+      "min": 10.576172619172766,
+      "max": 11.917680125479754
+     },
+     "max_abs_bf": {
+      "median": 0.13562627353116358,
+      "min": 0.11630023384773455,
+      "max": 0.13972627518347505
+     },
+     "n_runs": 3,
+     "n_finished": 3,
+     "n_diverged": 0,
+     "n_bias_dead": 0,
+     "mic_x": [
+      0.02,
+      0.22,
+      0.44,
+      0.78,
+      1.0
+     ],
+     "esn": "results/models/esn_n20_M0.15_5mics_bb.npz"
+    }
+   },
+   "runs": {
+    "EKFMatchedTen": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.2001346212154882,
+      "b": -0.40035502116430693,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 0.011218434624019984,
+      "b_err_pct": -0.08875529107672808,
+      "mse_ab": 7.208144938268337e-08,
+      "mse_c": 1.2762966788782462e-08,
+      "mse_c_mics": 1.4307784572801318e-08,
+      "sigma_a": 0.00033007201396971074,
+      "sigma_b": 0.0005358036802651374,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 1.0104007233724341,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2006228780850787,
+        "b": -0.4010432140210622,
+        "sd_a": 0.0006132152357329825,
+        "sd_b": 0.0009961324724302551,
+        "a_err_pct": 0.051906507089897566,
+        "b_err_pct": -0.26080350526554164,
+        "a_err_sigma": 1.0157576798205905,
+        "b_err_sigma": -1.0472643447884467,
+        "mse_c": 1.0457477333090345e-07,
+        "rms_c": 0.0003233802302722036,
+        "mse_ab": 7.381363013060453e-07,
+        "mse_c_mics": 1.1696504932429253e-07,
+        "rms_c_mics": 0.0003420015340964022,
+        "innov_rms_window": 0.0033557154908672275
+       },
+       {
+        "t": 10.0,
+        "a": 1.2003396783274107,
+        "b": -0.4006426948689736,
+        "sd_a": 0.00043078477823535363,
+        "sd_b": 0.0007001464329701827,
+        "a_err_pct": 0.028306527284231258,
+        "b_err_pct": -0.16067371724338975,
+        "a_err_sigma": 0.7885105151630875,
+        "b_err_sigma": -0.9179435025428881,
+        "mse_c": 3.6134268501152473e-08,
+        "rms_c": 0.0001900901588750782,
+        "mse_ab": 2.6421903035876096e-07,
+        "mse_c_mics": 4.095019796899748e-08,
+        "rms_c_mics": 0.00020236155259583644,
+        "innov_rms_window": 0.0034200880210614746
+       },
+       {
+        "t": 20.0,
+        "a": 1.2001346212154882,
+        "b": -0.40035502116430693,
+        "sd_a": 0.00033007201396971074,
+        "sd_b": 0.0005358036802651374,
+        "a_err_pct": 0.011218434624019984,
+        "b_err_pct": -0.08875529107672808,
+        "a_err_sigma": 0.40785407362828824,
+        "b_err_sigma": -0.6625956061579,
+        "mse_c": 1.2762966788782462e-08,
+        "rms_c": 0.00011297330122105162,
+        "mse_ab": 7.208144938268337e-08,
+        "mse_c_mics": 1.4307784572801318e-08,
+        "rms_c_mics": 0.00011961515193653903,
+        "innov_rms_window": 0.0035398815519592434
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedTen\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.199879552446746,
+      "b": -0.39972577261541664,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": -0.010037296104492555,
+      "b_err_pct": 0.06855684614584523,
+      "mse_ab": 4.4854135770147574e-08,
+      "mse_c": 6.795150589898206e-09,
+      "mse_c_mics": 7.698794255658003e-09,
+      "sigma_a": 0.0003300093997237293,
+      "sigma_b": 0.0005357998279568735,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 0.9709598101139534,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.199849845905564,
+        "b": -0.400114584309728,
+        "sd_a": 0.0006130043488841647,
+        "sd_b": 0.000995910383717513,
+        "a_err_pct": -0.01251284120299771,
+        "b_err_pct": -0.02864607743199854,
+        "a_err_sigma": -0.24494784532816763,
+        "b_err_sigma": -0.11505483987452393,
+        "mse_c": 4.4171841898398004e-08,
+        "rms_c": 0.00021017098253183763,
+        "mse_ab": 1.7837908055863922e-08,
+        "mse_c_mics": 4.44215009734401e-08,
+        "rms_c_mics": 0.0002107640884340596,
+        "innov_rms_window": 0.0034826511942907075
+       },
+       {
+        "t": 10.0,
+        "a": 1.2001413032447306,
+        "b": -0.40026491877483494,
+        "sd_a": 0.0004305894609153102,
+        "sd_b": 0.0006999597246068149,
+        "a_err_pct": 0.011775270394217182,
+        "b_err_pct": -0.06622969370873033,
+        "a_err_sigma": 0.328162339204113,
+        "b_err_sigma": -0.37847716878815124,
+        "mse_c": 6.160650108045041e-09,
+        "rms_c": 7.84898089438689e-05,
+        "mse_ab": 4.5074282115716666e-08,
+        "mse_c_mics": 6.977554069476344e-09,
+        "rms_c_mics": 8.35317548569186e-05,
+        "innov_rms_window": 0.003400611898692859
+       },
+       {
+        "t": 20.0,
+        "a": 1.199879552446746,
+        "b": -0.39972577261541664,
+        "sd_a": 0.0003300093997237293,
+        "sd_b": 0.0005357998279568735,
+        "a_err_pct": -0.010037296104492555,
+        "b_err_pct": 0.06855684614584523,
+        "a_err_sigma": -0.36498218946110184,
+        "b_err_sigma": 0.5118093927522751,
+        "mse_c": 6.795150589898206e-09,
+        "rms_c": 8.243270340039933e-05,
+        "mse_ab": 4.4854135770147574e-08,
+        "mse_c_mics": 7.698794255658003e-09,
+        "rms_c_mics": 8.774277323892836e-05,
+        "innov_rms_window": 0.0034020505366502874
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedTen\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.199401283281485,
+      "b": -0.3990598768103833,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": -0.049893059876238155,
+      "b_err_pct": 0.23503079740418154,
+      "mse_ab": 6.211466603421632e-07,
+      "mse_c": 9.315088053271113e-08,
+      "mse_c_mics": 1.0307271804622621e-07,
+      "sigma_a": 0.00032961510573013185,
+      "sigma_b": 0.0005353386673200448,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 0.9668889060944911,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.1991386286136951,
+        "b": -0.3984459824472818,
+        "sd_a": 0.0006114733180796597,
+        "sd_b": 0.0009939652764003094,
+        "a_err_pct": -0.0717809488587351,
+        "b_err_pct": 0.3885043881795558,
+        "a_err_sigma": -1.4086818849430254,
+        "b_err_sigma": 1.5634525567594963,
+        "mse_c": 2.1641449798373435e-07,
+        "rms_c": 0.00046520371664866817,
+        "mse_ab": 1.5784656096505125e-06,
+        "mse_c_mics": 2.443223474014066e-07,
+        "rms_c_mics": 0.000494289740335976,
+        "innov_rms_window": 0.0033732481799983154
+       },
+       {
+        "t": 10.0,
+        "a": 1.1995102702425033,
+        "b": -0.39926319270281097,
+        "sd_a": 0.0004298191746842826,
+        "sd_b": 0.0006990055595756004,
+        "a_err_pct": -0.040810813124717946,
+        "b_err_pct": 0.18420182429726428,
+        "a_err_sigma": -1.1393855517412388,
+        "b_err_sigma": 1.0540793089491418,
+        "mse_c": 6.177005744454478e-08,
+        "rms_c": 0.00024853582728561445,
+        "mse_ab": 3.9136011428436857e-07,
+        "mse_c_mics": 6.780404758153289e-08,
+        "rms_c_mics": 0.00026039210353144906,
+        "innov_rms_window": 0.003411299607276175
+       },
+       {
+        "t": 20.0,
+        "a": 1.199401283281485,
+        "b": -0.3990598768103833,
+        "sd_a": 0.00032961510573013185,
+        "sd_b": 0.0005353386673200448,
+        "a_err_pct": -0.049893059876238155,
+        "b_err_pct": 0.23503079740418154,
+        "a_err_sigma": -1.816411651367245,
+        "b_err_sigma": 1.7561279373355754,
+        "mse_c": 9.315088053271113e-08,
+        "rms_c": 0.0003052062917646213,
+        "mse_ab": 6.211466603421632e-07,
+        "mse_c_mics": 1.0307271804622621e-07,
+        "rms_c_mics": 0.0003210494012550502,
+        "innov_rms_window": 0.003382671763413318
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedTen\\seed2"
+     }
+    },
+    "EKFMatchedFive": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.19894618816752,
+      "b": -0.398380717023852,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": -0.08781765270665653,
+      "b_err_pct": 0.40482074403699886,
+      "mse_ab": 1.8662983675586546e-06,
+      "mse_c": 2.8686586134698794e-07,
+      "mse_c_mics": 4.0199068525187426e-07,
+      "sigma_a": 0.0004748378743684324,
+      "sigma_b": 0.000775958711388602,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 0.9289712385489293,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.1982295456966954,
+        "b": -0.3970615374393991,
+        "sd_a": 0.0009355424348042649,
+        "sd_b": 0.0015635333571090797,
+        "a_err_pct": -0.14753785860871504,
+        "b_err_pct": 0.7346156401502324,
+        "a_err_sigma": -1.8924361284317335,
+        "b_err_sigma": 1.8793731180983868,
+        "mse_c": 8.39064035325697e-07,
+        "rms_c": 0.0009160043860843119,
+        "mse_ab": 5.88453533007154e-06,
+        "mse_c_mics": 1.211502924917596e-06,
+        "rms_c_mics": 0.001100682935689291,
+        "innov_rms_window": 0.0032909776536889108
+       },
+       {
+        "t": 10.0,
+        "a": 1.198710685414046,
+        "b": -0.3978742541727228,
+        "sd_a": 0.000620457182602944,
+        "sd_b": 0.0010174001498649047,
+        "a_err_pct": -0.10744288216283741,
+        "b_err_pct": 0.5314364568193009,
+        "a_err_sigma": -2.0780073502334395,
+        "b_err_sigma": 2.08939012595926,
+        "mse_c": 4.429047588838414e-07,
+        "rms_c": 0.0006655109006499003,
+        "mse_ab": 3.090563711870151e-06,
+        "mse_c_mics": 6.381063584931704e-07,
+        "rms_c_mics": 0.0007988155973021372,
+        "innov_rms_window": 0.0033616716509776556
+       },
+       {
+        "t": 20.0,
+        "a": 1.19894618816752,
+        "b": -0.398380717023852,
+        "sd_a": 0.0004748378743684324,
+        "sd_b": 0.000775958711388602,
+        "a_err_pct": -0.08781765270665653,
+        "b_err_pct": 0.40482074403699886,
+        "a_err_sigma": -2.219308714330174,
+        "b_err_sigma": 2.08681589932825,
+        "mse_c": 2.8686586134698794e-07,
+        "rms_c": 0.0005355986009568993,
+        "mse_ab": 1.8662983675586546e-06,
+        "mse_c_mics": 4.0199068525187426e-07,
+        "rms_c_mics": 0.0006340273537095022,
+        "innov_rms_window": 0.003360397221372743
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedFive\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.2003000419701464,
+      "b": -0.40039301925061044,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 0.025003497512203026,
+      "b_err_pct": -0.09825481265260394,
+      "mse_ab": 1.2224465759986388e-07,
+      "mse_c": 2.410583781202201e-08,
+      "mse_c_mics": 3.1166112775521845e-08,
+      "sigma_a": 0.0004731795463245596,
+      "sigma_b": 0.0007730840761479144,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 0.953973816430281,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.1979732432078698,
+        "b": -0.39683052389645246,
+        "sd_a": 0.0009252369263160408,
+        "sd_b": 0.0015448089395796057,
+        "a_err_pct": -0.16889639934417983,
+        "b_err_pct": 0.792369025886891,
+        "a_err_sigma": -2.1905273497891735,
+        "b_err_sigma": 2.0516945638663153,
+        "mse_c": 1.065997393642688e-06,
+        "rms_c": 0.0010324714977386486,
+        "mse_ab": 7.0766609327023865e-06,
+        "mse_c_mics": 1.5052374274704245e-06,
+        "rms_c_mics": 0.0012268811790350459,
+        "innov_rms_window": 0.0032185970232746514
+       },
+       {
+        "t": 10.0,
+        "a": 1.1993033358095535,
+        "b": -0.39870506055416577,
+        "sd_a": 0.0006168311343860018,
+        "sd_b": 0.001011279349105171,
+        "a_err_pct": -0.05805534920387083,
+        "b_err_pct": 0.32373486145856334,
+        "a_err_sigma": -1.129424491745078,
+        "b_err_sigma": 1.2804962812501597,
+        "mse_c": 1.477486702282123e-07,
+        "rms_c": 0.00038438089212161977,
+        "mse_ab": 1.0811045813139652e-06,
+        "mse_c_mics": 2.1834678179908552e-07,
+        "rms_c_mics": 0.0004672759161342317,
+        "innov_rms_window": 0.003472465648527016
+       },
+       {
+        "t": 20.0,
+        "a": 1.2003000419701464,
+        "b": -0.40039301925061044,
+        "sd_a": 0.0004731795463245596,
+        "sd_b": 0.0007730840761479144,
+        "a_err_pct": 0.025003497512203026,
+        "b_err_pct": -0.09825481265260394,
+        "a_err_sigma": 0.6340975058559143,
+        "b_err_sigma": -0.5083784063548856,
+        "mse_c": 2.410583781202201e-08,
+        "rms_c": 0.00015526054815059108,
+        "mse_ab": 1.2224465759986388e-07,
+        "mse_c_mics": 3.1166112775521845e-08,
+        "rms_c_mics": 0.00017653926695078873,
+        "innov_rms_window": 0.003399116198635921
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedFive\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.1996463521709246,
+      "b": -0.3997105395933731,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": -0.02947065242294341,
+      "b_err_pct": 0.07236510165672949,
+      "mse_ab": 1.0442705700715403e-07,
+      "mse_c": 5.0908142694373834e-08,
+      "mse_c_mics": 5.53523322773585e-08,
+      "sigma_a": 0.000470227395240337,
+      "sigma_b": 0.0007669945305258203,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 0.9324758710766352,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.15,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2020049080656081,
+        "b": -0.4039731807549087,
+        "sd_a": 0.0009081001282561621,
+        "sd_b": 0.0015080459372209159,
+        "a_err_pct": 0.16707567213401314,
+        "b_err_pct": -0.993295188727164,
+        "a_err_sigma": 2.2078050682122594,
+        "b_err_sigma": -2.634654990835746,
+        "mse_c": 1.3684698646679328e-06,
+        "rms_c": 0.001169816167039904,
+        "mse_ab": 9.902910831358581e-06,
+        "mse_c_mics": 2.024654955756439e-06,
+        "rms_c_mics": 0.0014229037057216624,
+        "innov_rms_window": 0.0034381008649924313
+       },
+       {
+        "t": 10.0,
+        "a": 1.2001179746763992,
+        "b": -0.40055747741452113,
+        "sd_a": 0.0006106541058870919,
+        "sd_b": 0.0009981346329698746,
+        "a_err_pct": 0.009831223033274217,
+        "b_err_pct": -0.13936935363027814,
+        "a_err_sigma": 0.19319394606855186,
+        "b_err_sigma": -0.5585192579305464,
+        "mse_c": 5.2779432819527826e-08,
+        "rms_c": 0.00022973774792037948,
+        "mse_ab": 1.6234954598633084e-07,
+        "mse_c_mics": 6.424081819498014e-08,
+        "rms_c_mics": 0.0002534577246701709,
+        "innov_rms_window": 0.0033604038067872387
+       },
+       {
+        "t": 20.0,
+        "a": 1.1996463521709246,
+        "b": -0.3997105395933731,
+        "sd_a": 0.000470227395240337,
+        "sd_b": 0.0007669945305258203,
+        "a_err_pct": -0.02947065242294341,
+        "b_err_pct": 0.07236510165672949,
+        "a_err_sigma": -0.7520783192450295,
+        "b_err_sigma": 0.3773956594298993,
+        "mse_c": 5.0908142694373834e-08,
+        "rms_c": 0.000225628328661039,
+        "mse_ab": 1.0442705700715403e-07,
+        "mse_c_mics": 5.53523322773585e-08,
+        "rms_c_mics": 0.00023527076375393205,
+        "innov_rms_window": 0.0033796485150787716
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMatchedFive\\seed2"
+     }
+    },
+    "EKFMismatchedTen": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.4316472473333357,
+      "b": -0.6361147530727067,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 19.30393727777798,
+      "b_err_pct": -59.02868826817667,
+      "mse_ab": 0.05470531190784844,
+      "mse_c": 0.017734340721285876,
+      "mse_c_mics": 0.01828342515682953,
+      "sigma_a": 0.00033985904208063555,
+      "sigma_b": 0.0005481252696524119,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 6.90386263142822,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.4357251657939745,
+        "b": -0.6314983115619167,
+        "sd_a": 0.0006415002312967686,
+        "sd_b": 0.001052506918767794,
+        "a_err_pct": 19.643763816164544,
+        "b_err_pct": -57.87457789047917,
+        "a_err_sigma": 367.45920623826584,
+        "b_err_sigma": -219.94944397414483,
+        "mse_c": 0.01903883689416494,
+        "rms_c": 0.13798129182669996,
+        "mse_ab": 0.05457891102230751,
+        "mse_c_mics": 0.019558690138781996,
+        "rms_c_mics": 0.13985238696133148,
+        "innov_rms_window": 0.03133382959013882
+       },
+       {
+        "t": 10.0,
+        "a": 1.435406995808383,
+        "b": -0.638452221289451,
+        "sd_a": 0.00044518285062596145,
+        "sd_b": 0.0007223580757655848,
+        "a_err_pct": 19.61724965069859,
+        "b_err_pct": -59.61305532236275,
+        "a_err_sigma": 528.7872061499734,
+        "b_err_sigma": -330.10252018949126,
+        "mse_c": 0.01842581810336001,
+        "rms_c": 0.13574173309398996,
+        "mse_ab": 0.0561379577567007,
+        "mse_c_mics": 0.018984429140176645,
+        "rms_c_mics": 0.13778399449927645,
+        "innov_rms_window": 0.02142200956419123
+       },
+       {
+        "t": 20.0,
+        "a": 1.4316472473333357,
+        "b": -0.6361147530727067,
+        "sd_a": 0.00033985904208063555,
+        "sd_b": 0.0005481252696524119,
+        "a_err_pct": 19.30393727777798,
+        "b_err_pct": -59.02868826817667,
+        "a_err_sigma": 681.5980116791324,
+        "b_err_sigma": -430.76786666383117,
+        "mse_c": 0.017734340721285876,
+        "rms_c": 0.13317034475169717,
+        "mse_ab": 0.05470531190784844,
+        "mse_c_mics": 0.01828342515682953,
+        "rms_c_mics": 0.13521621632344816,
+        "innov_rms_window": 0.023981274347734016
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedTen\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.431269720233015,
+      "b": -0.6355848821267038,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 19.27247668608458,
+      "b_err_pct": -58.896220531675944,
+      "mse_ab": 0.05449296009165497,
+      "mse_c": 0.017687113400592896,
+      "mse_c_mics": 0.01823360206143478,
+      "sigma_a": 0.00033822559391223037,
+      "sigma_b": 0.0005457530169943206,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 6.885135248199631,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.434883835191172,
+        "b": -0.6312204625991997,
+        "sd_a": 0.0006361316524821547,
+        "sd_b": 0.0010445716924367449,
+        "a_err_pct": 19.573652932597664,
+        "b_err_pct": -57.80511564979992,
+        "a_err_sigma": 369.2377737763349,
+        "b_err_sigma": -221.35432567564195,
+        "mse_c": 0.018859644120081263,
+        "rms_c": 0.13733041950012845,
+        "mse_ab": 0.054316659179350774,
+        "mse_c_mics": 0.01937876669864535,
+        "rms_c_mics": 0.1392076387941601,
+        "innov_rms_window": 0.03128664073506127
+       },
+       {
+        "t": 10.0,
+        "a": 1.4348301558573695,
+        "b": -0.6379297606461249,
+        "sd_a": 0.00044168479901243604,
+        "sd_b": 0.0007171371431341884,
+        "a_err_pct": 19.569179654780797,
+        "b_err_pct": -59.48244016153123,
+        "a_err_sigma": 531.6690915839232,
+        "b_err_sigma": -331.7772101529599,
+        "mse_c": 0.018331011561404834,
+        "rms_c": 0.13539206609474883,
+        "mse_ab": 0.055877886550559384,
+        "mse_c_mics": 0.018887235494891075,
+        "rms_c_mics": 0.13743083895141975,
+        "innov_rms_window": 0.021612764131279796
+       },
+       {
+        "t": 20.0,
+        "a": 1.431269720233015,
+        "b": -0.6355848821267038,
+        "sd_a": 0.00033822559391223037,
+        "sd_b": 0.0005457530169943206,
+        "a_err_pct": 19.27247668608458,
+        "b_err_pct": -58.896220531675944,
+        "a_err_sigma": 683.7735653234731,
+        "b_err_sigma": -431.66940867164357,
+        "mse_c": 0.017687113400592896,
+        "rms_c": 0.13299290733190586,
+        "mse_ab": 0.05449296009165497,
+        "mse_c_mics": 0.01823360206143478,
+        "rms_c_mics": 0.13503185572832352,
+        "innov_rms_window": 0.023908447582430013
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedTen\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.4299636689552016,
+      "b": -0.6327142437908838,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 19.163639079600134,
+      "b_err_pct": -58.178560947720946,
+      "mse_ab": 0.05351960415125022,
+      "mse_c": 0.017599960537648847,
+      "mse_c_mics": 0.018131804780352333,
+      "sigma_a": 0.0003313001583400146,
+      "sigma_b": 0.0005359672228414875,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 6.874453960319472,
+      "max_abs_bf": null,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.43134141016731,
+        "b": -0.6239586175612355,
+        "sd_a": 0.0006114876880255205,
+        "sd_b": 0.0010077151552168604,
+        "a_err_pct": 19.278450847275845,
+        "b_err_pct": -55.989654390308864,
+        "a_err_sigma": 378.32554064057473,
+        "b_err_sigma": -222.24397083026855,
+        "mse_c": 0.018594291320375142,
+        "rms_c": 0.13636088632879717,
+        "mse_ab": 0.051838155219069676,
+        "mse_c_mics": 0.019077883159265233,
+        "rms_c_mics": 0.13812271051230218,
+        "innov_rms_window": 0.03135799292655713
+       },
+       {
+        "t": 10.0,
+        "a": 1.4326477289884207,
+        "b": -0.63338235932549,
+        "sd_a": 0.00042683962720230006,
+        "sd_b": 0.000695608170199655,
+        "a_err_pct": 19.387310749035066,
+        "b_err_pct": -58.3455898313725,
+        "a_err_sigma": 545.0471656375937,
+        "b_err_sigma": -335.50836422537145,
+        "mse_c": 0.01816642288736,
+        "rms_c": 0.134782873123257,
+        "mse_ab": 0.05429614572390091,
+        "mse_c_mics": 0.01869943601570246,
+        "rms_c_mics": 0.1367458811654028,
+        "innov_rms_window": 0.021370498332622435
+       },
+       {
+        "t": 20.0,
+        "a": 1.4299636689552016,
+        "b": -0.6327142437908838,
+        "sd_a": 0.0003313001583400146,
+        "sd_b": 0.0005359672228414875,
+        "a_err_pct": 19.163639079600134,
+        "b_err_pct": -58.178560947720946,
+        "a_err_sigma": 694.1248386582087,
+        "b_err_sigma": -434.19491691511354,
+        "mse_c": 0.017599960537648847,
+        "rms_c": 0.13266484288480068,
+        "mse_ab": 0.05351960415125022,
+        "mse_c_mics": 0.018131804780352333,
+        "rms_c_mics": 0.13465439012654706,
+        "innov_rms_window": 0.023845649513288967
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedTen\\seed2"
+     }
+    },
+    "EKFMismatchedFive": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.4200864620321312,
+      "b": -0.5888488209299305,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 18.340538502677603,
+      "b_err_pct": -47.21220523248262,
+      "mse_ab": 0.042050963968222846,
+      "mse_c": 0.01888182055850991,
+      "mse_c_mics": 0.02074133178612926,
+      "sigma_a": 0.000510868399678968,
+      "sigma_b": 0.000841013293252953,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 7.299272312739714,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.376342942477526,
+        "b": -0.5090365232385607,
+        "sd_a": 0.0010166341888029964,
+        "sd_b": 0.0017274920184841996,
+        "a_err_pct": 14.695245206460504,
+        "b_err_pct": -27.25913080964018,
+        "a_err_sigma": 173.45761574785854,
+        "b_err_sigma": -63.11839480117287,
+        "mse_c": 0.01587162969420935,
+        "rms_c": 0.12598265632304056,
+        "mse_ab": 0.021492898380792623,
+        "mse_c_mics": 0.01657747584987829,
+        "rms_c_mics": 0.12875354694096117,
+        "innov_rms_window": 0.03325695315437251
+       },
+       {
+        "t": 10.0,
+        "a": 1.4146477558300095,
+        "b": -0.5776857964423242,
+        "sd_a": 0.0006781075359006534,
+        "sd_b": 0.0011302437735400792,
+        "a_err_pct": 17.887312985834125,
+        "b_err_pct": -44.421449110581044,
+        "a_err_sigma": 316.5394048377846,
+        "b_err_sigma": -157.21015289098898,
+        "mse_c": 0.018563123193618768,
+        "rms_c": 0.1362465529605016,
+        "mse_ab": 0.03882295067010122,
+        "mse_c_mics": 0.02023082054681212,
+        "rms_c_mics": 0.14223508901397053,
+        "innov_rms_window": 0.020853029157955817
+       },
+       {
+        "t": 20.0,
+        "a": 1.4200864620321312,
+        "b": -0.5888488209299305,
+        "sd_a": 0.000510868399678968,
+        "sd_b": 0.000841013293252953,
+        "a_err_pct": 18.340538502677603,
+        "b_err_pct": -47.21220523248262,
+        "a_err_sigma": 430.8085255819983,
+        "b_err_sigma": -224.54915094086402,
+        "mse_c": 0.01888182055850991,
+        "rms_c": 0.13741113695224966,
+        "mse_ab": 0.042050963968222846,
+        "mse_c_mics": 0.02074133178612926,
+        "rms_c_mics": 0.14401851195637755,
+        "innov_rms_window": 0.025956613648431767
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedFive\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.4187085880445682,
+      "b": -0.5866377602733727,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 18.22571567038069,
+      "b_err_pct": -46.65944006834316,
+      "mse_ab": 0.04133355002215479,
+      "mse_c": 0.01874149549107857,
+      "mse_c_mics": 0.02056129915737988,
+      "sigma_a": 0.0004963919913606603,
+      "sigma_b": 0.0008183833593264229,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 7.177422415544372,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.37441175149235,
+        "b": -0.5068376103026667,
+        "sd_a": 0.0009498571287543358,
+        "sd_b": 0.0016077958404749448,
+        "a_err_pct": 14.534312624362501,
+        "b_err_pct": -26.709402575666672,
+        "a_err_sigma": 183.61893195566952,
+        "b_err_sigma": -66.44973672223628,
+        "mse_c": 0.015628530228796123,
+        "rms_c": 0.1250141201176736,
+        "mse_ab": 0.020916867016906864,
+        "mse_c_mics": 0.016308972101108623,
+        "rms_c_mics": 0.12770658597389808,
+        "innov_rms_window": 0.03343543671107276
+       },
+       {
+        "t": 10.0,
+        "a": 1.4113209359526993,
+        "b": -0.5720827942874496,
+        "sd_a": 0.0006494715879954307,
+        "sd_b": 0.0010833303753174654,
+        "a_err_pct": 17.610077996058276,
+        "b_err_pct": -43.02069857186238,
+        "a_err_sigma": 325.37364198630047,
+        "b_err_sigma": -158.84608999080396,
+        "mse_c": 0.018261378478636663,
+        "rms_c": 0.1351346679377156,
+        "mse_ab": 0.03713451303085076,
+        "mse_c_mics": 0.019835034567459796,
+        "rms_c_mics": 0.14083690768921261,
+        "innov_rms_window": 0.020925047590409578
+       },
+       {
+        "t": 20.0,
+        "a": 1.4187085880445682,
+        "b": -0.5866377602733727,
+        "sd_a": 0.0004963919913606603,
+        "sd_b": 0.0008183833593264229,
+        "a_err_pct": 18.22571567038069,
+        "b_err_pct": -46.65944006834316,
+        "a_err_sigma": 440.59652824991406,
+        "b_err_sigma": -228.05664136057993,
+        "mse_c": 0.01874149549107857,
+        "rms_c": 0.1368995817783187,
+        "mse_ab": 0.04133355002215479,
+        "mse_c_mics": 0.02056129915737988,
+        "rms_c_mics": 0.14339211678952188,
+        "innov_rms_window": 0.025523268198095663
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedFive\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.4203474818109783,
+      "b": -0.5883339284143752,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 18.36229015091486,
+      "b_err_pct": -47.083482103593774,
+      "mse_ab": 0.04201134066621519,
+      "mse_c": 0.01899556096739976,
+      "mse_c_mics": 0.020847540910625,
+      "sigma_a": 0.0005059810009463266,
+      "sigma_b": 0.0008336846389070315,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 7.244047448962219,
+      "max_abs_bf": null,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.3792964762158484,
+        "b": -0.5129066674268431,
+        "sd_a": 0.0009958693898742751,
+        "sd_b": 0.0016929982069394723,
+        "a_err_pct": 14.941373017987368,
+        "b_err_pct": -28.22666685671077,
+        "a_err_sigma": 180.04015189028348,
+        "b_err_sigma": -66.69036444577858,
+        "mse_c": 0.016195257007489323,
+        "rms_c": 0.12726058701534157,
+        "mse_ab": 0.022447570966428024,
+        "mse_c_mics": 0.016946127474066285,
+        "rms_c_mics": 0.13017729246710535,
+        "innov_rms_window": 0.03358048368821886
+       },
+       {
+        "t": 10.0,
+        "a": 1.414628537955855,
+        "b": -0.576347361598015,
+        "sd_a": 0.000668195601574887,
+        "sd_b": 0.0011146288539285948,
+        "a_err_pct": 17.885711496321253,
+        "b_err_pct": -44.08684039950375,
+        "a_err_sigma": 321.2061519860227,
+        "b_err_sigma": -158.21173207248782,
+        "mse_c": 0.018686024866915733,
+        "rms_c": 0.13669683561412727,
+        "mse_ab": 0.03858190062382448,
+        "mse_c_mics": 0.02033320049665372,
+        "rms_c_mics": 0.142594531790857,
+        "innov_rms_window": 0.021132031944223004
+       },
+       {
+        "t": 20.0,
+        "a": 1.4203474818109783,
+        "b": -0.5883339284143752,
+        "sd_a": 0.0005059810009463266,
+        "sd_b": 0.0008336846389070315,
+        "a_err_pct": 18.36229015091486,
+        "b_err_pct": -47.083482103593774,
+        "a_err_sigma": 435.4856830570053,
+        "b_err_sigma": -225.9054798722005,
+        "mse_c": 0.01899556096739976,
+        "rms_c": 0.1378243845166731,
+        "mse_ab": 0.04201134066621519,
+        "mse_c_mics": 0.020847540910625,
+        "rms_c_mics": 0.14438677540074438,
+        "innov_rms_window": 0.025702162173424636
+       }
+      ],
+      "command": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\EKFMismatchedFive\\seed2"
+     }
+    },
+    "BaEKFMismatchedTen": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.2397532672007299,
+      "b": -0.4488514978570253,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 3.312772266727493,
+      "b_err_pct": -12.212874464256313,
+      "mse_ab": 0.001983395548003786,
+      "mse_c": 0.00044176011610098324,
+      "mse_c_mics": 0.0004668617203736492,
+      "sigma_a": 0.00012618871487541777,
+      "sigma_b": 0.00021160128763184776,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 2.8199376225884403,
+      "max_abs_bf": 0.19962181178358862,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2380327101530504,
+        "b": -0.44124321084375295,
+        "sd_a": 0.00023445030260617577,
+        "sd_b": 0.0003918479339978667,
+        "a_err_pct": 3.169392512754203,
+        "b_err_pct": -10.310802710938232,
+        "a_err_sigma": 162.22077655807894,
+        "b_err_sigma": -105.25310270993407,
+        "mse_c": 0.00045056677948743755,
+        "rms_c": 0.021226558352390467,
+        "mse_ab": 0.0015737447411441024,
+        "mse_c_mics": 0.00046772088876883693,
+        "rms_c_mics": 0.021626855730060183,
+        "innov_rms_window": 0.01047830285642976
+       },
+       {
+        "t": 10.0,
+        "a": 1.2401401504079523,
+        "b": -0.44764416530863693,
+        "sd_a": 0.0001651206907745693,
+        "sd_b": 0.000277923896589038,
+        "a_err_pct": 3.345012533996032,
+        "b_err_pct": -11.911041327159229,
+        "a_err_sigma": 243.0958241493408,
+        "b_err_sigma": -171.42881880030504,
+        "mse_c": 0.0004630097641684364,
+        "rms_c": 0.02151766167984887,
+        "mse_ab": 0.00194059908136488,
+        "mse_c_mics": 0.0004866249934163601,
+        "rms_c_mics": 0.022059578269231713,
+        "innov_rms_window": 0.00990335339048604
+       },
+       {
+        "t": 20.0,
+        "a": 1.2397532672007299,
+        "b": -0.4488514978570253,
+        "sd_a": 0.00012618871487541777,
+        "sd_b": 0.00021160128763184776,
+        "a_err_pct": 3.312772266727493,
+        "b_err_pct": -12.212874464256313,
+        "a_err_sigma": 315.03028808857505,
+        "b_err_sigma": -230.8657872726134,
+        "mse_c": 0.00044176011610098324,
+        "rms_c": 0.021018090210601515,
+        "mse_ab": 0.001983395548003786,
+        "mse_c_mics": 0.0004668617203736492,
+        "rms_c_mics": 0.021606983139106885,
+        "innov_rms_window": 0.0099103271444347
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedTen\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.2395259091645034,
+      "b": -0.4480719993157032,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 3.2938257637086243,
+      "b_err_pct": -12.017999828925792,
+      "mse_ab": 0.0019366073067447732,
+      "mse_c": 0.00044021678010237555,
+      "mse_c_mics": 0.0004644454539639394,
+      "sigma_a": 0.00012505456624886378,
+      "sigma_b": 0.00020967146816727736,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 2.8129971128803914,
+      "max_abs_bf": 0.1995480172683605,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2380655861988936,
+        "b": -0.44096408573668494,
+        "sd_a": 0.0002299079789435247,
+        "sd_b": 0.00038333381588951336,
+        "a_err_pct": 3.1721321832411387,
+        "b_err_pct": -10.241021434171229,
+        "a_err_sigma": 165.56879136519316,
+        "b_err_sigma": -106.86269783329477,
+        "mse_c": 0.0004546125438117193,
+        "rms_c": 0.021321644960267942,
+        "mse_ab": 0.0015635225864539383,
+        "mse_c_mics": 0.00047148768511585097,
+        "rms_c_mics": 0.02171376717927709,
+        "innov_rms_window": 0.010823305409563293
+       },
+       {
+        "t": 10.0,
+        "a": 1.2399946835184774,
+        "b": -0.44707986811780254,
+        "sd_a": 0.00016264313023308985,
+        "sd_b": 0.00027360383928725545,
+        "a_err_pct": 3.332890293206455,
+        "b_err_pct": -11.76996702945063,
+        "a_err_sigma": 245.90453627619934,
+        "b_err_sigma": -172.07312675307006,
+        "mse_c": 0.00046285665821652863,
+        "rms_c": 0.02151410370469866,
+        "mse_ab": 0.0019080443458664251,
+        "mse_c_mics": 0.0004858536664266139,
+        "rms_c_mics": 0.022042088522338663,
+        "innov_rms_window": 0.009859702143770533
+       },
+       {
+        "t": 20.0,
+        "a": 1.2395259091645034,
+        "b": -0.4480719993157032,
+        "sd_a": 0.00012505456624886378,
+        "sd_b": 0.00020967146816727736,
+        "a_err_pct": 3.2938257637086243,
+        "b_err_pct": -12.017999828925792,
+        "a_err_sigma": 316.069299587552,
+        "b_err_sigma": -229.27296563474715,
+        "mse_c": 0.00044021678010237555,
+        "rms_c": 0.020981343620044345,
+        "mse_ab": 0.0019366073067447732,
+        "mse_c_mics": 0.0004644454539639394,
+        "rms_c_mics": 0.021550996588648504,
+        "innov_rms_window": 0.009893952606599612
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedTen\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.2401817103794384,
+      "b": -0.4430070938810046,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 3.3484758649532007,
+      "b_err_pct": -10.751773470251148,
+      "mse_ab": 0.0017320899865533057,
+      "mse_c": 0.00050917333353937,
+      "mse_c_mics": 0.0005277362359528119,
+      "sigma_a": 0.00012249896800402795,
+      "sigma_b": 0.00020570056976421913,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 3.1262912394952,
+      "max_abs_bf": 0.19662319369833464,
+      "n_mics": 10,
+      "mic_x": [
+       0.02,
+       0.12,
+       0.22,
+       0.34,
+       0.44,
+       0.56,
+       0.66,
+       0.78,
+       0.88,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2375182779271003,
+        "b": -0.43198943966286024,
+        "sd_a": 0.00021924747023751345,
+        "sd_b": 0.00036368788386101787,
+        "a_err_pct": 3.1265231605916988,
+        "b_err_pct": -7.997359915715054,
+        "a_err_sigma": 171.12296842675713,
+        "b_err_sigma": -87.95849705866165,
+        "mse_c": 0.0005519516547594873,
+        "rms_c": 0.02349365137137025,
+        "mse_ab": 0.0012154727142794613,
+        "mse_c_mics": 0.0005612454860100327,
+        "rms_c_mics": 0.023690620211594984,
+        "innov_rms_window": 0.012715773596328023
+       },
+       {
+        "t": 10.0,
+        "a": 1.2399372312244588,
+        "b": -0.44007102606224097,
+        "sd_a": 0.00015648279048206283,
+        "sd_b": 0.0002634607687212098,
+        "a_err_pct": 3.328102602038234,
+        "b_err_pct": -10.017756515560237,
+        "a_err_sigma": 255.21804091956483,
+        "b_err_sigma": -152.09484985843753,
+        "mse_c": 0.000535237938286056,
+        "rms_c": 0.023135209925264476,
+        "mse_ab": 0.00160033478377834,
+        "mse_c_mics": 0.0005509522990191966,
+        "rms_c_mics": 0.02347237310156765,
+        "innov_rms_window": 0.010958921893392405
+       },
+       {
+        "t": 20.0,
+        "a": 1.2401817103794384,
+        "b": -0.4430070938810046,
+        "sd_a": 0.00012249896800402795,
+        "sd_b": 0.00020570056976421913,
+        "a_err_pct": 3.3484758649532007,
+        "b_err_pct": -10.751773470251148,
+        "a_err_sigma": 328.01672564390236,
+        "b_err_sigma": -209.0762020265708,
+        "mse_c": 0.00050917333353937,
+        "rms_c": 0.022564869455402793,
+        "mse_ab": 0.0017320899865533057,
+        "mse_c_mics": 0.0005277362359528119,
+        "rms_c_mics": 0.022972510440803198,
+        "innov_rms_window": 0.01096886096241747
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedTen\\seed2"
+     }
+    },
+    "BaEKFMismatchedFive": {
+     "seed0": {
+      "status": "finished",
+      "a": 1.2333742641110867,
+      "b": -0.19114275714103385,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 2.7811886759238997,
+      "b_err_pct": 52.21431071474154,
+      "mse_ab": 0.022367594699802876,
+      "mse_c": 0.02277015208084367,
+      "mse_c_mics": 0.02411964911777343,
+      "sigma_a": 3.962174047361477e-05,
+      "sigma_b": 7.011176876719313e-05,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 11.917680125479754,
+      "max_abs_bf": 0.11630023384773455,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 0,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2177487694676268,
+        "b": -0.143897842086031,
+        "sd_a": 8.693416751064868e-05,
+        "sd_b": 0.0001562017053811213,
+        "a_err_pct": 1.4790641223022354,
+        "b_err_pct": 64.02553947849225,
+        "a_err_sigma": 204.1633338865614,
+        "b_err_sigma": 1639.5605751492762,
+        "mse_c": 0.02694191645894957,
+        "rms_c": 0.16413992950817777,
+        "mse_ab": 0.03295166705290324,
+        "mse_c_mics": 0.029065959795093098,
+        "rms_c_mics": 0.1704874182897175,
+        "innov_rms_window": 0.05271074327204366
+       },
+       {
+        "t": 10.0,
+        "a": 1.226219235265829,
+        "b": -0.17123237573010844,
+        "sd_a": 5.524760408522942e-05,
+        "sd_b": 9.89822989882893e-05,
+        "a_err_pct": 2.1849362721524197,
+        "b_err_pct": 57.1919060674729,
+        "a_err_sigma": 474.57687441759685,
+        "b_err_sigma": 2311.1973212195985,
+        "mse_c": 0.024304884517605693,
+        "rms_c": 0.1559002389914964,
+        "mse_ab": 0.026511037106007593,
+        "mse_c_mics": 0.025961775793630633,
+        "rms_c_mics": 0.1611265831377015,
+        "innov_rms_window": 0.042852085640581655
+       },
+       {
+        "t": 20.0,
+        "a": 1.2333742641110867,
+        "b": -0.19114275714103385,
+        "sd_a": 3.962174047361477e-05,
+        "sd_b": 7.011176876719313e-05,
+        "a_err_pct": 2.7811886759238997,
+        "b_err_pct": 52.21431071474154,
+        "a_err_sigma": 842.3220108998405,
+        "b_err_sigma": 2978.9184687734646,
+        "mse_c": 0.02277015208084367,
+        "rms_c": 0.1508978200003024,
+        "mse_ab": 0.022367594699802876,
+        "mse_c_mics": 0.02411964911777343,
+        "rms_c_mics": 0.15530501961550833,
+        "innov_rms_window": 0.041775037652284255
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_5mics_bb.npz --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedFive\\seed0"
+     },
+     "seed1": {
+      "status": "finished",
+      "a": 1.2602928025558533,
+      "b": -0.2765437696542793,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 5.0244002129877785,
+      "b_err_pct": 30.86405758643018,
+      "mse_ab": 0.009438331425607386,
+      "mse_c": 0.01621002923365941,
+      "mse_c_mics": 0.016601419537299995,
+      "sigma_a": 3.561374197694068e-05,
+      "sigma_b": 6.13236111181164e-05,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 11.342063986675294,
+      "max_abs_bf": 0.13972627518347505,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 1,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2465584602735007,
+        "b": -0.23821913768901062,
+        "sd_a": 7.64289537308748e-05,
+        "sd_b": 0.00013235471627585872,
+        "a_err_pct": 3.879871689458396,
+        "b_err_pct": 40.44521557774735,
+        "a_err_sigma": 609.1730685918398,
+        "b_err_sigma": 1222.3278993232066,
+        "mse_c": 0.018511550702020773,
+        "rms_c": 0.13605715968673157,
+        "mse_ab": 0.014170368816563228,
+        "mse_c_mics": 0.01926765701766126,
+        "rms_c_mics": 0.13880798614511075,
+        "innov_rms_window": 0.051709220074934205
+       },
+       {
+        "t": 10.0,
+        "a": 1.254063173773062,
+        "b": -0.2603300639878396,
+        "sd_a": 4.9199665481181684e-05,
+        "sd_b": 8.55168979313748e-05,
+        "a_err_pct": 4.505264481088512,
+        "b_err_pct": 34.9174840030401,
+        "a_err_sigma": 1098.8524666644469,
+        "b_err_sigma": 1633.2437142919064,
+        "mse_c": 0.017041416091880014,
+        "rms_c": 0.13054277495089497,
+        "mse_ab": 0.011215258892028651,
+        "mse_c_mics": 0.017573977689621514,
+        "rms_c_mics": 0.13256688006293846,
+        "innov_rms_window": 0.040237564857326685
+       },
+       {
+        "t": 20.0,
+        "a": 1.2602928025558533,
+        "b": -0.2765437696542793,
+        "sd_a": 3.561374197694068e-05,
+        "sd_b": 6.13236111181164e-05,
+        "a_err_pct": 5.0244002129877785,
+        "b_err_pct": 30.86405758643018,
+        "a_err_sigma": 1692.9645470810663,
+        "b_err_sigma": 2013.1924408027717,
+        "mse_c": 0.01621002923365941,
+        "rms_c": 0.12731861306839393,
+        "mse_ab": 0.009438331425607386,
+        "mse_c_mics": 0.016601419537299995,
+        "rms_c_mics": 0.12884649602259268,
+        "innov_rms_window": 0.03977933170074502
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_5mics_bb.npz --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedFive\\seed1"
+     },
+     "seed2": {
+      "status": "finished",
+      "a": 1.2523417157218948,
+      "b": -0.2930294789876313,
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "a_err_pct": 4.361809643491236,
+      "b_err_pct": 26.742630253092177,
+      "mse_ab": 0.0070911737851846336,
+      "mse_c": 0.012191048902602093,
+      "mse_c_mics": 0.012484718482612617,
+      "sigma_a": 3.386429896519901e-05,
+      "sigma_b": 5.8023287695281996e-05,
+      "t_end": 20.0,
+      "innov_rms_over_sigma": 10.576172619172766,
+      "max_abs_bf": 0.13562627353116358,
+      "n_mics": 5,
+      "mic_x": [
+       0.02,
+       0.22,
+       0.44,
+       0.78,
+       1.0
+      ],
+      "prior": {
+       "a0": 1.0,
+       "b0": 0.0
+      },
+      "p0": {
+       "a": 0.25,
+       "b": 0.25,
+       "state": 0.0
+      },
+      "q": {
+       "param": 0.0,
+       "state": 0.0
+      },
+      "noise_seed": 2,
+      "std_obs": 0.02,
+      "n_updates": 2250,
+      "truth": {
+       "mach": 0.15,
+       "nx": 51,
+       "outlet": "impedance"
+      },
+      "filter": {
+       "mach": 0.0,
+       "nx": 51
+      },
+      "forcing_key": "bb_s2026_r0.2",
+      "bias_dead": false,
+      "table": [
+       {
+        "t": 4.995555555555556,
+        "a": 1.2380662408180412,
+        "b": -0.2564631799252127,
+        "sd_a": 7.25846613384964e-05,
+        "sd_b": 0.00012508413748808144,
+        "a_err_pct": 3.1721867348367683,
+        "b_err_pct": 35.884205018696825,
+        "a_err_sigma": 524.4391875098851,
+        "b_err_sigma": 1147.5221635394346,
+        "mse_c": 0.01384922815069104,
+        "rms_c": 0.11768274364022552,
+        "mse_ab": 0.011025928703599485,
+        "mse_c_mics": 0.014451862711044289,
+        "rms_c_mics": 0.12021590040857444,
+        "innov_rms_window": 0.04855503082425632
+       },
+       {
+        "t": 10.0,
+        "a": 1.2459965381220586,
+        "b": -0.2775918152713382,
+        "sd_a": 4.681370344524595e-05,
+        "sd_b": 8.099339810699404e-05,
+        "a_err_pct": 3.8330448435048847,
+        "b_err_pct": 30.602046182165456,
+        "a_err_sigma": 982.5443136721045,
+        "b_err_sigma": 1511.3353383069316,
+        "mse_c": 0.012790568029688502,
+        "rms_c": 0.11309539349455619,
+        "mse_ab": 0.008549722603890095,
+        "mse_c_mics": 0.013202338577732361,
+        "rms_c_mics": 0.11490142983328085,
+        "innov_rms_window": 0.036644880078547874
+       },
+       {
+        "t": 20.0,
+        "a": 1.2523417157218948,
+        "b": -0.2930294789876313,
+        "sd_a": 3.386429896519901e-05,
+        "sd_b": 5.8023287695281996e-05,
+        "a_err_pct": 4.361809643491236,
+        "b_err_pct": 26.742630253092177,
+        "a_err_sigma": 1545.6311608778415,
+        "b_err_sigma": 1843.5791086871955,
+        "mse_c": 0.012191048902602093,
+        "rms_c": 0.11041308302281072,
+        "mse_ab": 0.0070911737851846336,
+        "mse_c_mics": 0.012484718482612617,
+        "rms_c_mics": 0.11173503695176647,
+        "innov_rms_window": 0.03708927417039219
+       }
+      ],
+      "command": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --report-times 5,10,20 --log-fields 10 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_5mics_bb.npz --mic-x 0.02,0.22,0.44,0.78,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir <work>\\runs\\BaEKFMismatchedFive\\seed2"
+     }
+    }
+   }
+  },
+  "x1": {
+   "file": "results/data/generated_data.xlsx",
+   "sheets": [
+    "parameters",
+    "mics_10",
+    "mics_10_clean",
+    "mics_5",
+    "mics_5_clean",
+    "c_profile"
+   ],
+   "rows": {
+    "mics_10": 2250,
+    "mics_10_clean": 2250,
+    "mics_5": 2250,
+    "mics_5_clean": 2250
+   }
+  },
+  "about": "written by env/tools/export_figures.py; the runs behind filter_runs are recomputed from the commands recorded per run (<work> = any directory)"
+ },
  "headline": {
   "solver": {
    "collapse_junting_rel_rms_p_anechoic": 1.3531166719199902e-15,

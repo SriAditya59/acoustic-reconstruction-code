@@ -5,20 +5,19 @@ __pycache__/
 .vscode/
 .DS_Store
 
-# raw fields and filter state: large, regenerable
-*.npz
-chunks/
-truth*.npz
+# results/: only the five deliverables are tracked. Per-run folders that drivers write
+# under results/<area>/ are scratch until a number is moved into results.json.
+results/*
+!results/README.md
+!results/results.json
+!results/figures/
+!results/data/
+!results/models/
 
-# results/: only summaries are tracked
-results/**
-!results/**/
-!results/**/*.json
-!results/**/*.md
-!results/**/*.log
-!results/**/*.csv
-!results/bias_aware_ekf/bandwidth_sweep/*.pdf
-results/**/chunks/**
+# raw fields and filter state: large, regenerable; the trained ESNs are not
+*.npz
+!results/models/*.npz
+chunks/
 
 # LaTeX build products
 report/ThesisTemplate/*.aux
@@ -42,18 +41,9 @@ report/ThesisTemplate/Report.pdf
 archive/results/
 archive/externals_victor_baekf/
 archive/pycache_*/
-# the old pattern for per-area results/ folders, kept for anything still under archive/
-**/results/**
-!**/results/**/
-!**/results/**/*.json
-!**/results/**/*.md
-!**/results/**/*.log
-!**/results/**/*.csv
-**/results/**/chunks/**
-archive/results/
+archive/worktree_v5_valrun/
 
 # third-party material: on disk for reference, not redistributed
 references/victor_original/
 references/pdfs/Master_Thesis_Barrero.pdf
 references/pdfs/ssrn-5847090*.pdf
-archive/worktree_v5_valrun/
