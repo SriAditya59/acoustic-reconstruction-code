@@ -27,7 +27,8 @@ sys.path.insert(0, str(ROOT))
 from new_solver.src.acoustic_solver_variable_c_mach import MachConfig
 from new_solver.src.forcing_plotting import ForcingInterpolator
 from new_ekf.src import ekf as E
-from new_solver.src.forcing_registry import check as check_forcing, key_broadband, record as forcing_record
+from new_solver.src.forcing_registry import (check as check_forcing, key_bandlimited, key_broadband,
+                                             record as forcing_record)
 from env.tools.provenance import git_state, write_provenance
 
 # keys that change the filter's answer; anything else may differ on resume
@@ -67,8 +68,12 @@ def mic_list(args):
 
 def forcing_key(args):
     """Registry key of the truth's forcing (references/README.md)."""
-    key = (args.forcing if args.forcing != "broadband"
-           else key_broadband(args.forcing_seed, args.t_ramp))
+    if args.forcing == "broadband":
+        key = key_broadband(args.forcing_seed, args.t_ramp)
+    elif args.forcing == "bandlimited":
+        key = key_bandlimited(args.he_cut, args.forcing_seed, args.t_ramp)
+    else:
+        key = args.forcing
     check_forcing(key)
     return key
 
@@ -350,8 +355,13 @@ def main(load_bias=None, check_bias=None):
     g.add_argument("--outlet", default="impedance", choices=["impedance", "anechoic"])
     g.add_argument("--t-ramp", dest="t_ramp", type=float, default=0.2)
     g.add_argument("--forcing-seed", dest="forcing_seed", type=int, default=2026)
-    g.add_argument("--forcing", default="broadband", choices=["broadband", "victor_wave600"],
-                   help="broadband: generated, key bb_s<seed>_r<t-ramp>; victor_wave600: his record")
+    g.add_argument("--forcing", default="broadband",
+                   choices=["broadband", "bandlimited", "victor_wave600"],
+                   help="broadband: generated, key bb_s<seed>_r<t-ramp>; bandlimited: the "
+                        "bandwidth-sweep family bw_he<he-cut>_s<seed>_r<t-ramp>; "
+                        "victor_wave600: his record")
+    g.add_argument("--he-cut", dest="he_cut", type=float, default=None,
+                   help="low-pass cut-off (Helmholtz number) of --forcing bandlimited")
 
     g = p.add_argument_group("observations")
     g.add_argument("--n-mic", dest="n_mic", type=int, default=10)
@@ -405,6 +415,8 @@ def main(load_bias=None, check_bias=None):
     # earlier runs still match on resume
     if args.r_abs is None and args.r_scale is None:
         args.r_scale = 1.0
+    if (args.forcing == "bandlimited") != (args.he_cut is not None):
+        p.error("--he-cut goes with --forcing bandlimited, and only with it")
     run(args, load_bias, check_bias)
 
 

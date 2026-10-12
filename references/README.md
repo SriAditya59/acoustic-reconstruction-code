@@ -189,6 +189,19 @@ A run records the key it used (`forcing_key` in its report JSON and PROVENANCE.j
 | `bb_s2026_r0.2` | generated (T=100) | `broadband_forcing`, seed 2026, ramp 0.2 | `3536c6e3cc19…` | 10002 | 0.01 | 0–100 | 0.08821 | 0.02528 | 0.10–2.60 | 2.61 | results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results_all/new_baekf/bias_stage2b_esn/*; results_all/baekf_vs_victor/prose_settings/*; comparisons_codes_all/mmm_cross_check cases S1, V63 |
 | `bb_s2026_r0.2` | generated (T=200) | `broadband_forcing`, seed 2026, ramp 0.2 | `30f22e87d183…` | 20002 | 0.01 | 0–200 | 0.0875 | 0.0247 | 0.10–2.63 | 2.59 | results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results_all/new_baekf/bias_stage2b_esn/*; results_all/baekf_vs_victor/prose_settings/*; comparisons_codes_all/mmm_cross_check cases S1, V63 |
 
+### Bandwidth-sweep family `bw_he<cut>_s2026_r0.2`
+
+new_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled so its rms on [0, T] equals that of bb_s2026_r0.2 on [0, T] (new_solver/src/forcing_registry.py::record); at cut 2.33 it is bb_s2026_r0.2 bit for bit. Statistics at T = 20 (the only horizon used). He content from a Hann-windowed Welch PSD (ΔHe 0.1); the plain-FFT column of the table above is leakage-dominated on a 20 s record and is given only for continuity.
+
+| key | SHA-256 | rms | max\|f\| | crest | He 90 % (Welch) | He 99 % (Welch) | He 99.9 % (Welch) | band (He, PSD > 5 % of peak) | He 99 % (plain FFT) |
+|---|---|---|---|---|---|---|---|---|---|
+| `bw_he0.3_s2026_r0.2` | `bcac8e030d0e…` | 0.026074 | 0.1031 | 3.95 | 0.3 | 0.4 | 0.5 | 0.32–0.65 | 2.65 |
+| `bw_he0.5_s2026_r0.2` | `a38d10b65851…` | 0.026074 | 0.08956 | 3.44 | 0.5 | 0.7 | 0.7 | 0.32–0.65 | 2.20 |
+| `bw_he0.64_s2026_r0.2` | `ae0512fd5b62…` | 0.026074 | 0.06757 | 2.59 | 0.6 | 0.7 | 0.9 | 0.32–0.97 | 1.95 |
+| `bw_he1_s2026_r0.2` | `7884c7452f24…` | 0.026074 | 0.06553 | 2.51 | 0.9 | 1.2 | 1.4 | 0.32–1.30 | 1.40 |
+| `bw_he1.5_s2026_r0.2` | `518ab82aaa66…` | 0.026074 | 0.0785 | 3.01 | 1.3 | 1.8 | 2.0 | 0.32–1.62 | 1.80 |
+| `bw_he2.33_s2026_r0.2` | `242a4213b875…` | 0.026074 | 0.06711 | 2.57 | 2.1 | 2.7 | 3.1 | 0.32–2.60 | 2.65 |
+
 Not usable as a record:
 
 | key | status | detail |
