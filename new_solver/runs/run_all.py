@@ -25,18 +25,19 @@ sys.path.insert(0, str(ROOT))
 
 from env.tools.provenance import write_provenance
 
-JUN = "comparisons_codes_all/solver_vs_junting"
-VIC = "comparisons_codes_all/solver_vs_victor"
+# code and results live in different trees since move 3
+JUN, JUN_R = "comparisons_codes_all/solver_vs_junting", "results_all/solver_vs_junting"
+VIC, VIC_R = "comparisons_codes_all/solver_vs_victor", "results_all/solver_vs_victor"
 # (name, driver, report it writes); order matters only for readability
 SCRIPTS = [
     ("run_main_new_case", "new_solver/runs/run_main_new_case.py",
      "results_all/new_solver/self_verification/main_new_case/main_new_case_report.json"),
-    ("compare_junting_reference", JUN + "/code/compare_junting_reference.py",
-     JUN + "/results/junting_case/junting_comparison_report.json"),
-    ("compare_victor_reference", VIC + "/code/compare_victor_reference.py",
-     VIC + "/results/victor_case/victor_comparison_report.json"),
-    ("compare_field_plots", VIC + "/code/compare_field_plots.py",
-     VIC + "/results/victor_case/field_plots/field_comparison_report.json"),
+    ("compare_junting_reference", JUN + "/compare_junting_reference.py",
+     JUN_R + "/junting_case/junting_comparison_report.json"),
+    ("compare_victor_reference", VIC + "/compare_victor_reference.py",
+     VIC_R + "/victor_case/victor_comparison_report.json"),
+    ("compare_field_plots", VIC + "/compare_field_plots.py",
+     VIC_R + "/victor_case/field_plots/field_comparison_report.json"),
     ("run_v3_verification", "new_solver/runs/run_v3_verification.py",
      "results_all/new_solver/self_verification/v3_verification_report.json"),
 ]
@@ -44,15 +45,15 @@ SCRIPTS = [
 # numbers the full run must reproduce; loose tolerances, these are tripwires
 # for "something moved", not accuracy checks
 EXPECTED = [
-    (JUN + "/results/junting_case/junting_comparison_report.json", ["reflection_vs_model",
+    (JUN_R + "/junting_case/junting_comparison_report.json", ["reflection_vs_model",
                                         "mean_relative_complex_error"],
      0.0129, 0.002),
-    (JUN + "/results/junting_case/junting_comparison_report.json", ["convergence", "observed_order"],
+    (JUN_R + "/junting_case/junting_comparison_report.json", ["convergence", "observed_order"],
      3.06, 0.10),
-    (VIC + "/results/victor_case/victor_comparison_report.json", ["B_reflection",
+    (VIC_R + "/victor_case/victor_comparison_report.json", ["B_reflection",
                                        "mean_relative_complex_error"],
      0.0162, 0.003),
-    (VIC + "/results/victor_case/victor_comparison_report.json", ["C_headtohead",
+    (VIC_R + "/victor_case/victor_comparison_report.json", ["C_headtohead",
                                        "corrected_b0_equals_dsdt",
                                        "correlation"], 0.977, 0.02),
 ]
