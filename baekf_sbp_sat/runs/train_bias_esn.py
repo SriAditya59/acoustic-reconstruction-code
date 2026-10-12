@@ -50,6 +50,15 @@ DUCTS = ((1.0, 0.0, 101), (1.1, -0.2, 102), (1.3, -0.6, 103), (1.4, -0.3, 104),
 VAL = ((1.15, -0.5, 105),)
 
 
+def duct_forcing(args, seed):
+    """A training duct's forcing, by registry key: its own broadband seed, or
+    Victor's record shared by every duct (each keeps its own c(x) and noise seed)."""
+    from common.src.forcing_registry import key_broadband, record
+    key = "victor_wave600" if args["forcing"] == "victor_wave600" else key_broadband(seed, 0.2)
+    tg, sg = record(key, args["t_train"])
+    return tg, sg, key
+
+
 def make_case(job):
     """One training duct: truth, then the fixed-parameter M = 0 filter."""
     os.environ.setdefault("OMP_NUM_THREADS", "2")
@@ -62,7 +71,7 @@ def make_case(job):
         return path
     cfg = MachConfig(nx=args["truth_nx"], c_profile="linear", c_a=a, c_b=b,
                      mach=mach, outlet="impedance", T=args["t_train"])
-    tg, sg = E.default_forcing(args["t_train"], seed=seed)
+    tg, sg, key = duct_forcing(args, seed)
     mics = args["mics"]
     truth = E.generate_truth(cfg, tg, sg, save_x=mics)
     obs = E.observations(truth, args["assim_dt"], std_obs=args["std_obs"],
@@ -83,7 +92,7 @@ def make_case(job):
         raise RuntimeError("parameters moved to %r in a fixed-parameter run" % (f.ab,))
     np.savez(path, t=obs["t_obs"], y_model=y_model, y_obs=obs["y_obs"],
              y_true=obs["y_true"], sigma=obs["sigma"], a=a, b=b, seed=seed,
-             mach=mach, mic_x=np.array(mics), truth_nx=args["truth_nx"])
+             mach=mach, mic_x=np.array(mics), truth_nx=args["truth_nx"], forcing_key=key)
     return path
 
 
@@ -108,7 +117,7 @@ def closed_loop(job):
     keep = t_obs <= args["t_closed"] + 1e-9
     cfg = MachConfig(nx=args["nx"], c_profile="linear", c_a=a, c_b=b, mach=0.0,
                      outlet="impedance", T=args["t_train"])
-    tg, sg = E.default_forcing(args["t_train"], seed=seed)
+    tg, sg, _ = duct_forcing(args, seed)
     model = E.ForecastModel(cfg, ForcingInterpolator(tg, sg))
     mics = args["mics"]
     H = E.observation_matrix(model.x_grid, mics, model.n)
@@ -168,7 +177,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                 esn.cfg = replace(cfg, tikh=tikh)
                 nmse = float(np.mean((A_va @ esn.W_out - T_va) ** 2) / np.mean(T_va ** 2))
                 p = cand_dir / ("rho%g_sin%g_tikh%g.npz" % (rho, s_in, tikh))
-                esn.to_npz(p, mach=mach, mic_x=np.array(args["mics"]))
+                esn.to_npz(p, mach=mach, mic_x=np.array(args["mics"]), forcing=args["forcing"])
                 grid.append(dict(rho=rho, sigma_in=s_in, tikh=tikh,
                                  teacher_forced_val_nmse=nmse, esn=str(p)))
                 jobs.append((str(p), paths_val[0], args, args["prior"]))
@@ -187,7 +196,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
     esn = ESN.from_npz(best["esn"])
     cfg = esn.cfg
     out = outdir / ("esn_M%g.npz" % mach)
-    esn.to_npz(out, mach=mach, mic_x=np.array(args["mics"]))
+    esn.to_npz(out, mach=mach, mic_x=np.array(args["mics"]), forcing=args["forcing"])
     A, T = esn.design(U_tr, Y_tr)
     fit_nmse = float(np.mean((A @ esn.W_out - T) ** 2) / np.mean(T ** 2))
     summary = dict(mach=mach, best=best, closed_loop_bias_off=baseline,
@@ -197,7 +206,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                    val_bias_rms=float(np.sqrt(var_va)),
                    val_sigma_obs=float(np.mean(sig_va)),
                    train_cases=[list(c) for c in train_cases], val_cases=[list(c) for c in VAL],
-                   mic_x=list(args["mics"]), truth_nx=args["truth_nx"],
+                   mic_x=list(args["mics"]), truth_nx=args["truth_nx"], forcing=args["forcing"],
                    mu=mu.tolist(), scale=scale.tolist(), config=cfg.__dict__,
                    grid=grid, path=str(out))
     (outdir / ("esn_M%g.json" % mach)).write_text(json.dumps(summary, indent=2))
@@ -213,6 +222,7 @@ def main():
     p.add_argument("--nx", type=int, default=51)
     p.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)
     p.add_argument("--std-obs", dest="std_obs", type=float, default=0.02)
+    p.add_argument("--forcing", default="broadband", choices=["broadband", "victor_wave600"], help="training ducts: own broadband seed each, or Victor's record for all")
     p.add_argument("--convention", default="baekf", choices=["baekf", "thesis"],
                    help="mic set on the 51-point grid; thesis = Victor's eq. 6.10")
     p.add_argument("--mic-x", dest="mic_x", default=None,
@@ -255,6 +265,7 @@ def main():
         "_mthesis" if args["mics"] == MICS_THESIS else
         "_m" + "-".join("%g" % v for v in args["mics"]))
     tag += "" if a.truth_nx == 201 else "_nx%d" % a.truth_nx
+    tag += "" if a.forcing == "broadband" else "_fvictor"
 
     def path(m, c):
         return str(data_dir / ("M%g_a%g_b%g_s%d_T%g%s.npz"
