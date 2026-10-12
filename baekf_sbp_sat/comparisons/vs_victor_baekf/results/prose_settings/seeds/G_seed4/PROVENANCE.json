@@ -52,5 +52,11 @@
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
   "wall_seconds": 96.26,
-  "resumed_from_chunk": 0
+  "resumed_from_chunk": 0,
+  "forcing_key": "bb_s2026_r0.2",
+  "forcing_key_how": "verified: truth forcing samples equal the registry record bit for bit",
+  "prior": {
+    "a0": 1.0,
+    "b0": 0.0
+  }
 }

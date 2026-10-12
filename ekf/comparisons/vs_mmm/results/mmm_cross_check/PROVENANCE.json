@@ -9,5 +9,13 @@
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 204.55
+  "wall_seconds": 204.55,
+  "forcing_key": {
+    "J": "bb_s2026_r5 (synthetic-equivalent)",
+    "V": "victor_wave600",
+    "S1": "bb_s2026_r0.2",
+    "V63": "bb_s2026_r0.2",
+    "S1_T20": "bb_s2026_r0.2",
+    "V63_T20": "bb_s2026_r0.2"
+  }
 }

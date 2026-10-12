@@ -350,5 +350,7 @@
       ]
     }
   },
-  "published_gap_pct": 5.8384475037319605
+  "published_gap_pct": 5.8384475037319605,
+  "forcing_key": "bb_s2026_r0.2",
+  "forcing_key_how": "every run in the folder; each run's own key is verified in its report.json"
 }

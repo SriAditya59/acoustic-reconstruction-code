@@ -51,7 +51,7 @@ rms = lambda a: float(np.sqrt(np.mean(np.asarray(a) ** 2)))
 # helpers
 # ---------------------------------------------------------------------------
 def load_victor_forcing(T):
-    """His broadband record, or a synthetic stand-in if the CSV is absent."""
+    """His broadband record (registry key victor_wave600); missing means an error."""
     for name in ("wave_forcing600_1.csv", "wave_forcing600 1.csv"):
         path = ROOT / "references" / "forcing" / name
         if path.exists():
@@ -62,8 +62,9 @@ def load_victor_forcing(T):
                 t_gen, s_gen = t_gen[keep], s_gen[keep]
             print(f"  forcing: {path.name} ({len(t_gen)} samples)")
             return ForcingInterpolator(t_gen, s_gen), True
-    print("  forcing: references/forcing/wave_forcing600_1.csv NOT FOUND -> synthetic signal")
-    return ForcingInterpolator(*broadband_forcing(T + 1.0, seed=600)), False
+    # no synthetic stand-in: it would be a forcing outside the registry
+    raise FileNotFoundError("references/forcing/wave_forcing600_1.csv (registry key "
+                            "victor_wave600) is missing")
 
 
 def on_grid(field, t_src, t_dst):

@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 from solver_new.src.acoustic_solver_variable_c_mach import MachConfig
 from common.src.forcing_plotting import ForcingInterpolator
 from ekf.src import ekf as E
+from common.src.forcing_registry import check as check_forcing, key_broadband, record as forcing_record
 from baekf_sbp_sat.src.bias_esn import ESN, ESNBias, assert_bias_live
 from common.src.provenance import git_state, write_provenance
 
@@ -65,27 +66,43 @@ def mic_list(args):
     return [float(v) for v in args.mic_x.split(",")] if args.mic_x else None
 
 
+def forcing_key(args):
+    """Registry key of the truth's forcing (references/FORCING_REGISTRY.md)."""
+    key = (args.forcing if args.forcing != "broadband"
+           else key_broadband(args.forcing_seed, args.t_ramp))
+    check_forcing(key)
+    return key
+
+
 def make_or_load_truth(args, path):
+    key = forcing_key(args)
     if path.exists():
         d = np.load(path, allow_pickle=False)
         truth = {k: d[k] for k in d.files}
         truth["dt"] = float(truth["dt"])
         truth["config"] = json.loads(str(truth["config_json"]))
+        # truths from before the registry carry no key; they were all broadband
+        stored = (str(d["forcing_key"]) if "forcing_key" in d.files
+                  else key_broadband(args.forcing_seed, args.t_ramp))
+        if stored != key:
+            raise ValueError("truth at %s was made with forcing %s, this run asks for %s"
+                             % (path, stored, key))
+        truth["forcing_key"] = stored
         if truth["t"][-1] < args.t_stop - 1e-9:
             raise ValueError("truth at %s ends at t = %g, before --t-stop %g"
                              % (path, truth["t"][-1], args.t_stop))
         return truth, False
     cfg = truth_config(args)
-    tg, sg = E.default_forcing(args.t_stop, t_ramp=args.t_ramp,
-                               seed=args.forcing_seed)
+    tg, sg = forcing_record(key, args.t_stop)
     # with explicit mics only those rows are kept; a T = 200 fine-grid field
     # would not fit in memory
     truth = E.generate_truth(cfg, tg, sg, save_x=mic_list(args))
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, t=truth["t"], x=truth["x"], p=truth["p"], u=truth["u"],
              dt=truth["dt"], forcing_t=truth["forcing_t"],
-             forcing_s=truth["forcing_s"],
+             forcing_s=truth["forcing_s"], forcing_key=key,
              config_json=json.dumps(truth["config"]))
+    truth["forcing_key"] = key
     return truth, True
 
 
@@ -216,7 +233,8 @@ def run(args):
                     a_true=a_true, b_true=b_true), indent=2))
                 resumed = start > 0 and (outdir / "PROVENANCE.json").exists()
                 write_provenance(outdir, sys.argv, t_start=t_launch, git=git0,
-                                 extra=dict(resumed_from_chunk=start, diverged=True),
+                                 extra=dict(forcing_key=truth["forcing_key"], prior=dict(a0=args.a0, b0=args.b0),
+                                    resumed_from_chunk=start, diverged=True),
                                  name="PROVENANCE_resume.json" if resumed else "PROVENANCE.json")
                 raise
             a, b = ekf.ab
@@ -280,6 +298,7 @@ def run(args):
              if float(s) <= hist["t"][-1] + 1e-9]
     op0 = model.operator(args.a0, args.b0)
     report = dict(
+        forcing_key=truth["forcing_key"], prior=dict(a0=args.a0, b0=args.b0),
         truth=dict(path=_rel(truth_path), generated_now=made, a=a_true, b=b_true,
                    nx=tcfg["nx"], mach=tcfg["mach"], outlet=tcfg["outlet"],
                    dt=truth["dt"], t_end=float(truth["t"][-1])),
@@ -307,7 +326,8 @@ def run(args):
     # a resume keeps the record of the run that made the chunks
     resumed = start > 0 and (outdir / "PROVENANCE.json").exists()
     write_provenance(outdir, sys.argv, t_start=t_launch, git=git0,
-                     extra=dict(resumed_from_chunk=start),
+                     extra=dict(forcing_key=truth["forcing_key"], prior=dict(a0=args.a0, b0=args.b0),
+                                    resumed_from_chunk=start),
                      name="PROVENANCE_resume.json" if resumed else "PROVENANCE.json")
     if bias is not None:
         assert_bias_live(bias)
@@ -348,6 +368,8 @@ def main():
     g.add_argument("--outlet", default="impedance", choices=["impedance", "anechoic"])
     g.add_argument("--t-ramp", dest="t_ramp", type=float, default=0.2)
     g.add_argument("--forcing-seed", dest="forcing_seed", type=int, default=2026)
+    g.add_argument("--forcing", default="broadband", choices=["broadband", "victor_wave600"],
+                   help="broadband: generated, key bb_s<seed>_r<t-ramp>; victor_wave600: his record")
 
     g = p.add_argument_group("observations")
     g.add_argument("--n-mic", dest="n_mic", type=int, default=10)

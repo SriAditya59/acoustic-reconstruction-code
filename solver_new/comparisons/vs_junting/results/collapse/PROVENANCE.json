@@ -1,13 +1,14 @@
 {
-  "git_sha": "75c8097ebcdb7272ba08aeb6eb06aca8789fda0f",
+  "git_sha": "282c1c25ded7be326ca8ca8c72e529bdbf740dc3",
   "git_dirty": false,
-  "command": "python.exe scripts/validation/solver_collapse.py",
+  "command": "python.exe solver_new/comparisons/vs_junting/code/solver_collapse.py",
   "argv": [
-    "scripts/validation/solver_collapse.py"
+    "solver_new/comparisons/vs_junting/code/solver_collapse.py"
   ],
-  "utc": "2026-10-11T21:47:26+00:00",
+  "utc": "2026-10-12T01:05:58+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 6.86
+  "wall_seconds": 3.86,
+  "forcing_key": "bb_s2026_r5"
 }

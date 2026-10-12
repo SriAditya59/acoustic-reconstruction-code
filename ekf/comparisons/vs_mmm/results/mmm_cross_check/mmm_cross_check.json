@@ -322,5 +322,14 @@
     "a_err_pct",
     "b_err_pct"
   ],
-  "why": "MMM takes c as a given constant and estimates no c(x)"
+  "why": "MMM takes c as a given constant and estimates no c(x)",
+  "forcing_key": {
+    "J": "bb_s2026_r5 (synthetic-equivalent)",
+    "V": "victor_wave600",
+    "S1": "bb_s2026_r0.2",
+    "V63": "bb_s2026_r0.2",
+    "S1_T20": "bb_s2026_r0.2",
+    "V63_T20": "bb_s2026_r0.2"
+  },
+  "forcing_key_how": "mmm_cross_check.py: case_junting broadband_forcing seed 2026; case V his CSV; S1/V63 E.default_forcing; *_T20 the EKF truth files"
 }

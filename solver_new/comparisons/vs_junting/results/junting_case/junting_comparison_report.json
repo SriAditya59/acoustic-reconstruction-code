@@ -83,5 +83,7 @@
     "mean_relative_complex_error": 0.012932653241188927,
     "mean_coherence_in_band": 0.9971050861726848,
     "passed": true
-  }
+  },
+  "forcing_key": "bb_s2026_r5",
+  "forcing_key_how": "compare_junting_reference.py: broadband_forcing(cfg.T, seed=cfg.seed = 2026), default ramp 5; SYNTHETIC-EQUIVALENT of Junting's record (junting_forcing_intense1 unavailable)"
 }

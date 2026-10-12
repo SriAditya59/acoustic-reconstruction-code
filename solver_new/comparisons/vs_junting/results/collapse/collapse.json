@@ -22,5 +22,7 @@
       "rel_rms_u": 1.4501907217710946e-15,
       "max_abs_p_diff": 2.6194324487249787e-16
     }
-  }
+  },
+  "forcing_key": "bb_s2026_r5",
+  "forcing_key_how": "solver_collapse.py: broadband_forcing(T, amplitude=0.1, seed=2026); synthetic-equivalent"
 }

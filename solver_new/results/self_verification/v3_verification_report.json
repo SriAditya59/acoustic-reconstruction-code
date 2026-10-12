@@ -271,5 +271,7 @@
       }
     ],
     "passed": true
-  }
+  },
+  "forcing_key": "bb_s2026_r5",
+  "forcing_key_how": "run_v3_verification.py: broadband_forcing(T + 5, amplitude=0.1, seed=2026)"
 }

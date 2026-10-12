@@ -44,5 +44,11 @@
     "local_M_min": 0.16666666666666669,
     "local_M_max": 0.3750000000000001,
     "energy_finite": true
-  }
+  },
+  "forcing_key": {
+    "junting_panel": "bb_s2026_r5",
+    "victor_panels": "victor_wave600",
+    "new_case_panel": "bb_s2026_r5"
+  },
+  "forcing_key_how": "compare_field_plots.py: broadband_forcing (Junting, new case), load_victor_forcing (Victor)"
 }

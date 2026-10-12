@@ -1091,5 +1091,7 @@
       "max_abs_J": 2.086842339986906
     }
   ],
-  "path": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results\\bias_esn_n20\\esn_M0.1.npz"
+  "path": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results\\bias_esn_n20\\esn_M0.1.npz",
+  "forcing_key": "bb_s<duct seed>_r0.2 per duct (family bb_s101-216_r0.2; validation duct bb_s105_r0.2)",
+  "forcing_key_how": "train_bias_esn.py: E.default_forcing(t_train, seed=duct seed)"
 }

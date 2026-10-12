@@ -9,5 +9,10 @@
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 546.11
+  "wall_seconds": 546.11,
+  "forcing_key": {
+    "junting_panel": "bb_s2026_r5",
+    "victor_panels": "victor_wave600",
+    "new_case_panel": "bb_s2026_r5"
+  }
 }

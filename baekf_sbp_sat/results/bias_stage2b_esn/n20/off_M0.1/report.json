@@ -120,5 +120,7 @@
   "seconds": {
     "truth": 0.03162527084350586,
     "loop": 196.67954230308533
-  }
+  },
+  "forcing_key": "bb_s2026_r0.2",
+  "forcing_key_how": "verified: truth forcing samples equal the registry record bit for bit"
 }

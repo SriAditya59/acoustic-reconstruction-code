@@ -42,5 +42,7 @@
     "source": "WHY_VICTOR_BAEKF_FAILS.pdf section 6",
     "victor_inlet": 0.19327,
     "victor_sat_inlet": 0.19336
-  }
+  },
+  "forcing_key": "none",
+  "forcing_key_how": "victor_scheme_stability.py: eigenvalues of the operators, no forcing"
 }

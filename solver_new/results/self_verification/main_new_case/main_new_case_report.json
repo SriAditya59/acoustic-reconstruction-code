@@ -59,5 +59,7 @@
     "mean_coherence_in_band": 0.9967801871840665,
     "deviation_from_no_flow_model": 0.017253059257361668,
     "passed": true
-  }
+  },
+  "forcing_key": "bb_s2026_r5",
+  "forcing_key_how": "run_main_new_case.py: broadband_forcing(T, amplitude=0.1, seed=2026)"
 }

@@ -25,5 +25,6 @@
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 767.42
+  "wall_seconds": 767.42,
+  "forcing_key": "bb_s<duct seed>_r0.2 per duct (family bb_s101-216_r0.2; validation duct bb_s105_r0.2)"
 }

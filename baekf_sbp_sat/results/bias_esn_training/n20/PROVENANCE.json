@@ -424,5 +424,6 @@
       ],
       "mic_x": "not stored: baekf-51 set (train_bias_esn.py MICS at the time)"
     }
-  }
+  },
+  "forcing_key": "bb_s<duct seed>_r0.2 per duct (family bb_s101-216_r0.2; validation duct bb_s105_r0.2)"
 }

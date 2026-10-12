@@ -45,5 +45,11 @@
     "dt": 0.0007142857142857143,
     "t_end": 100.0
   },
-  "wall_seconds": 121.58091449737549
+  "wall_seconds": 121.58091449737549,
+  "forcing_key": "bb_s2026_r0.2",
+  "forcing_key_how": "verified: truth forcing samples equal the registry record bit for bit",
+  "prior": {
+    "a0": 1.0,
+    "b0": 0.0
+  }
 }

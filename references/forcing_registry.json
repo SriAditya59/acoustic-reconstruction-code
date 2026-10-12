@@ -1,0 +1,154 @@
+{
+  "victor_wave600": {
+    "kind": "file",
+    "file": "references/forcing/wave_forcing600_1.csv",
+    "sha256_file": "b42a7f2351734d4e1dc95473b93fcab2b3abb601d87de785405c9b492e850152",
+    "source": "Victor's handover; his notebooks load it as ../data_forcing/wave_forcing600 1.csv (same sha256); columns t, f",
+    "how_used": "truth: his b[0] = f(t) (np.interp); ours: SAT inlet target f(0,t) = f(t) (compare_victor_reference.py; his scheme driven with 2 (gamma/c0) df/dt there)",
+    "n": 20000,
+    "dt": 0.034300000000001774,
+    "t_span": [
+      0.0343,
+      686.0
+    ],
+    "max_abs": 1.228888923,
+    "rms": 0.3109485193099671,
+    "band_he_5pct_of_peak": [
+      0.1,
+      0.6255520971159829
+    ],
+    "he_99pct_power": 0.6384839650145443,
+    "sha256_samples": "aa760cf77672c9baa790c9d76fbc68a9bef95681f8fb3a56cee321a393534eda",
+    "belongs_to": [
+      "Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted)",
+      "solver_new/comparisons/vs_victor (victor_case, field_plots Victor panel)",
+      "ekf/comparisons/vs_mmm case V",
+      "Phase 4 runs on his conditions (baekf_sbp_sat/comparisons/vs_victor_baekf, ekf/comparisons/vs_victor_ekf)"
+    ]
+  },
+  "bb_s2026_r5": {
+    "kind": "generated",
+    "generator": "common/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=5, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
+    "seed": 2026,
+    "t_ramp": 5.0,
+    "belongs_to": [
+      "solver_new/comparisons/vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record",
+      "solver_new/results/self_verification (v3, main_new_case)",
+      "solver_new/comparisons/vs_victor/results/victor_case/field_plots (Junting and new-case panels)",
+      "ekf/comparisons/vs_mmm case J (synthetic-equivalent)"
+    ],
+    "at_horizon": {
+      "T=20": {
+        "n": 2002,
+        "dt": 0.009999999999999787,
+        "t_span": [
+          0.0,
+          20.01
+        ],
+        "max_abs": 0.06693143979955384,
+        "rms": 0.023313651219578586,
+        "band_he_5pct_of_peak": [
+          0.3246753246753316,
+          2.597402597402653
+        ],
+        "he_99pct_power": 2.6473526473527036,
+        "sha256_samples": "061f631fa7279f899e210dab1e3e1cd7273d6440341b87f8838dc267b7af9dcd"
+      },
+      "T=200": {
+        "n": 20002,
+        "dt": 0.00999999999999801,
+        "t_span": [
+          0.0,
+          200.01
+        ],
+        "max_abs": 0.08749813775914544,
+        "rms": 0.02447851555122931,
+        "band_he_5pct_of_peak": [
+          0.1,
+          2.664933376666114
+        ],
+        "he_99pct_power": 2.5897410258979257,
+        "sha256_samples": "ed91e2440cb6633a55d2780ab576dd8d0a5fdbe3457a1c57ac96453fe07eb4f8"
+      }
+    }
+  },
+  "bb_s2026_r0.2": {
+    "kind": "generated",
+    "generator": "common/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
+    "seed": 2026,
+    "t_ramp": 0.2,
+    "belongs_to": [
+      "ekf/results/* (Stage 1, sweeps, ablation, Stage 2A)",
+      "baekf_sbp_sat/results/bias_stage2b_esn/*",
+      "baekf_sbp_sat/comparisons/vs_victor_baekf/results/prose_settings/*",
+      "ekf/comparisons/vs_mmm cases S1, V63"
+    ],
+    "at_horizon": {
+      "T=20": {
+        "n": 2002,
+        "dt": 0.009999999999999787,
+        "t_span": [
+          0.0,
+          20.01
+        ],
+        "max_abs": 0.06710899844306026,
+        "rms": 0.026074033451869795,
+        "band_he_5pct_of_peak": [
+          0.3246753246753316,
+          2.597402597402653
+        ],
+        "he_99pct_power": 2.6473526473527036,
+        "sha256_samples": "242a4213b8754745159d7a90c5f98d9dcb8a133aeb8aa5331d50557b3ffce46b"
+      },
+      "T=100": {
+        "n": 10002,
+        "dt": 0.009999999999999787,
+        "t_span": [
+          0.0,
+          100.01
+        ],
+        "max_abs": 0.08820507341242807,
+        "rms": 0.025276006433452115,
+        "band_he_5pct_of_peak": [
+          0.1,
+          2.6007802340702764
+        ],
+        "he_99pct_power": 2.6094781043791797,
+        "sha256_samples": "3536c6e3cc19a32edf9a29be37d61aa3652796db20e8ba3c75a0d9f9fbdd7a9a"
+      },
+      "T=200": {
+        "n": 20002,
+        "dt": 0.00999999999999801,
+        "t_span": [
+          0.0,
+          200.01
+        ],
+        "max_abs": 0.08749813775914544,
+        "rms": 0.024703314048300246,
+        "band_he_5pct_of_peak": [
+          0.1,
+          2.6324341891457954
+        ],
+        "he_99pct_power": 2.594740525947922,
+        "sha256_samples": "30f22e87d18335846931c4e4cc7647eb4796c17994b47bad967122f14e8c007f"
+      }
+    }
+  },
+  "bb_s101-216_r0.2": {
+    "kind": "generated family",
+    "generator": "as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20",
+    "belongs_to": [
+      "baekf_sbp_sat/results/bias_esn_training/data (ESN training and validation ducts)"
+    ]
+  },
+  "junting_forcing_intense1": {
+    "kind": "NOT AVAILABLE",
+    "source": "Junting's original solver loads '.\\data\\forcing_intense1.csv' and normalises it to max|f| = 1 (Mayneed/.../reference/junting_original_SBPSAT.py:101-103). The file was never handed over; a search of C:\\Projects and C:\\Users\\DELL found no copy.",
+    "published_description": "low-pass filtered white noise, He in [0, 2.33] <-> [0, 800] Hz at c_ref = 343 m/s ([J] section 4.1, p. 15); Fig. 4 shows it",
+    "consequence": "every Junting comparison here uses bb_s2026_r5 and is synthetic-equivalent: same class (low-pass white noise, He <= 2.33), not her realisation; amplitude 0.1 vs her max|f| = 1 (a linear problem, so relative metrics are unaffected)"
+  },
+  "victor_6_1_unconfirmed": {
+    "kind": "NOT CONFIRMED",
+    "source": "Victor's 6.1 EKF reads ../output/num_impedance/num_broadband/c_variable/50/1/; the notebook that wrote it is not in his drop, so its forcing cannot be read from code. Prose: 'broadband, non-periodic', Fig. 6.3. Most likely victor_wave600 (every other truth of his loads it), but this is not established."
+  }
+}

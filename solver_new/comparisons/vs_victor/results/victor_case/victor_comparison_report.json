@@ -277,5 +277,7 @@
       }
     ],
     "passed": true
-  }
+  },
+  "forcing_key": "victor_wave600",
+  "forcing_key_how": "compare_victor_reference.py: load_victor_forcing (CSV, no fallback)"
 }
