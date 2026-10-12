@@ -225,3 +225,41 @@ def test_mse_ab_is_victors_parameter_metric():
     # same pair, different metrics: 0.01 vs 0.01 * 101 / 300
     assert E.mse_ab(1.3, -0.5, 1.2, -0.4) != pytest.approx(
         E.mse_c(1.3, -0.5, 1.2, -0.4, np.linspace(0, 1, 51)))
+
+
+# --- run_ekf.py --log-fields
+
+# what a chunk held before --log-fields existed; the default must still write exactly this
+CHUNK_KEYS = {"x_end", "P_end", "t_end", "t", "a", "b", "var_a", "var_b", "cov_ab",
+              "innov_rms", "resid_rms", "bf_rms"}
+
+
+def _run_ekf(monkeypatch, outdir, *extra):
+    from parameter_ekf.runs import run_ekf
+    monkeypatch.setattr(sys, "argv", ["run_ekf.py", "--t-stop", "0.3", "--chunk-t", "0.1",
+                                      "--mach", "0.15", "--mach-filter", "0",
+                                      "--report-times", "0.3", "--outdir", str(outdir), *extra])
+    run_ekf.main()
+    return np.load(outdir / "ab_history.npz")
+
+
+def test_log_fields_off_by_default_and_changes_nothing(tmp_path, monkeypatch):
+    """The default run writes no fields and the chunks it always wrote; logging the fields
+    leaves every filter number bit-identical, and its last entry is the final analysis."""
+    off = _run_ekf(monkeypatch, tmp_path / "off")
+    on = _run_ekf(monkeypatch, tmp_path / "on", "--log-fields", "4",
+                  "--truth-path", str(tmp_path / "off" / "truth.npz"))
+    assert not (tmp_path / "off" / "fields.npz").exists()
+    for f in sorted((tmp_path / "off" / "chunks").glob("ekf_chunk_*.npz")):
+        assert set(np.load(f).files) == CHUNK_KEYS
+    for k in off.files:
+        assert np.array_equal(off[k], on[k]), k
+    fl = np.load(tmp_path / "on" / "fields.npz")
+    last = np.load(sorted((tmp_path / "on" / "chunks").glob("ekf_chunk_*.npz"))[-1])
+    nx = fl["x"].size
+    assert fl["t"][-1] == off["t"][-1]
+    assert np.array_equal(fl["p"][-1], last["x_end"][:nx])
+    assert np.array_equal(fl["u"][-1], last["x_end"][nx:2 * nx])
+    # every 4th analysis plus the last
+    n = off["t"].size
+    assert fl["t"].size == n // 4 + (n % 4 != 0)

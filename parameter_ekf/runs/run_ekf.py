@@ -10,6 +10,10 @@ The truth is generated on first use and saved to --truth-path; later runs
 reuse it. Each chunk writes its (a, b) log plus the filter's x, P at the end,
 so a killed run resumes from the last finished chunk. config.json pins the
 settings a chunk directory was made with; resuming with different ones raises.
+
+--log-fields STRIDE keeps the analysis p and u on the filter grid every STRIDE-th
+analysis and at the last one, in fields.npz. Off (0) by default, and then nothing
+it adds is computed or written.
 """
 
 import argparse
@@ -201,9 +205,11 @@ def run(args, load_bias=None, check_bias=None):
         print("resuming after chunk %d, t = %.4f" % (start - 1, ekf.t))
 
     t_loop0 = time.time()
+    nx_f = model.nx
     for ichunk in range(start, n_chunks):
         log = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
                                "innov_rms", "resid_rms", "bf_rms")}
+        fields = {k: [] for k in ("field_t", "field_p", "field_u")}
         for k in np.flatnonzero(chunk_of == ichunk):
             try:
                 innov = ekf.step(float(t_obs[k]), y_obs[k])
@@ -239,10 +245,15 @@ def run(args, load_bias=None, check_bias=None):
             # analysis fit against the clean signal
             log["resid_rms"].append(float(np.sqrt(np.mean(
                 (H @ ekf.x - obs["y_true"][k]) ** 2))))
+            if args.log_fields and ((k + 1) % args.log_fields == 0 or k == t_obs.size - 1):
+                fields["field_t"].append(ekf.t)
+                fields["field_p"].append(ekf.x[:nx_f].copy())
+                fields["field_u"].append(ekf.x[nx_f:2 * nx_f].copy())
         np.savez(chunkdir / ("ekf_chunk_%04d.npz" % ichunk),
                  x_end=ekf.x, P_end=ekf.P, t_end=ekf.t,
                  **({} if bias is None else bias.get_state()),
-                 **{k: np.array(v) for k, v in log.items()})
+                 **{k: np.array(v) for k, v in log.items()},
+                 **({k: np.array(v) for k, v in fields.items()} if args.log_fields else {}))
         print("chunk %d/%d  t = %.3f  a = %.5f  b = %.5f"
               % (ichunk + 1, n_chunks, ekf.t, *ekf.ab), flush=True)
     t_loop = time.time() - t_loop0
@@ -260,6 +271,15 @@ def run(args, load_bias=None, check_bias=None):
                 hist[k].append(d[k])
     hist = {k: np.concatenate(v) for k, v in hist.items()}
     np.savez(outdir / "ab_history.npz", **hist)
+    if args.log_fields:
+        # chunks written before a resume with --log-fields have no fields; the
+        # file's own t says which analyses it holds
+        ch = [np.load(chunkdir / ("ekf_chunk_%04d.npz" % i)) for i in range(n_chunks)]
+        ch = [d for d in ch if "field_t" in d.files and d["field_t"].size]
+        np.savez(outdir / "fields.npz", x=model.x_grid, stride=args.log_fields,
+                 t=np.concatenate([d["field_t"] for d in ch]),
+                 p=np.concatenate([d["field_p"] for d in ch]),
+                 u=np.concatenate([d["field_u"] for d in ch]))
 
     def at(tq):
         i = int(np.argmin(np.abs(hist["t"] - tq)))
@@ -410,6 +430,9 @@ def main(load_bias=None, check_bias=None):
     g.add_argument("--report", default="report.json")
     g.add_argument("--figure", default="ab.png")
     g.add_argument("--report-times", dest="report_times", default="1,2,3,5")
+    g.add_argument("--log-fields", dest="log_fields", type=int, default=0,
+                   help="keep the analysis p, u every STRIDE-th analysis and the last, "
+                        "in fields.npz (0: off)")
     args = p.parse_args()
     # r_scale keeps its old default (1) unless R is absolute, so configs of
     # earlier runs still match on resume
