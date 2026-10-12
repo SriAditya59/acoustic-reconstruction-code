@@ -1,41 +1,45 @@
 {
-  "git_sha": "58c0800da5dffb4d145f28a8cf108426c783828f",
-  "git_dirty": false,
-  "command": "python.exe scripts/validation/run_all.py --skip-tests",
+  "git_sha": "f2a060da303978bc4996d4655d18ebd59984859b",
+  "git_dirty": true,
+  "command": "python.exe new_solver/runs/run_all.py",
   "argv": [
-    "scripts/validation/run_all.py",
-    "--skip-tests"
+    "new_solver/runs/run_all.py"
   ],
-  "utc": "2026-10-11T22:59:11+00:00",
+  "utc": "2026-10-12T12:22:44+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 6726.54,
+  "wall_seconds": 3578.74,
   "steps": [
+    {
+      "name": "pytest",
+      "ok": true,
+      "seconds": 49.8
+    },
     {
       "name": "run_main_new_case",
       "ok": true,
-      "seconds": 101.5
+      "seconds": 29.8
     },
     {
       "name": "compare_junting_reference",
       "ok": true,
-      "seconds": 1368.6
+      "seconds": 623.3
     },
     {
       "name": "compare_victor_reference",
       "ok": true,
-      "seconds": 4235.3
+      "seconds": 2133.0
     },
     {
       "name": "compare_field_plots",
       "ok": true,
-      "seconds": 546.8
+      "seconds": 319.7
     },
     {
       "name": "run_v3_verification",
       "ok": true,
-      "seconds": 474.3
+      "seconds": 423.0
     }
   ],
   "quick": false

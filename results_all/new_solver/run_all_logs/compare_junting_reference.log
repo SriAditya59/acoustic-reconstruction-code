@@ -48,6 +48,6 @@ D.  ORIFICE IMPEDANCE OUTLET: MEASURED R(He) vs THE MODEL
 
 ======================================================================
 OVERALL: ALL CHECKS PASSED
-report  -> C:\Projects\Sem_Thesis\v5_valrun\validation\01_solver_vs_junting\junting_comparison_report.json
-figures -> C:\Projects\Sem_Thesis\v5_valrun\validation\01_solver_vs_junting\figures
+report  -> C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\results_all\solver_vs_junting\junting_case\junting_comparison_report.json
+figures -> C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\results_all\solver_vs_junting\junting_case\figures
 ======================================================================

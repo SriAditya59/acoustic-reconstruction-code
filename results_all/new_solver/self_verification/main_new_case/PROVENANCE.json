@@ -1,14 +1,14 @@
 {
-  "git_sha": "58c0800da5dffb4d145f28a8cf108426c783828f",
-  "git_dirty": false,
-  "command": "python.exe scripts/validation/run_main_new_case.py",
+  "git_sha": "f2a060da303978bc4996d4655d18ebd59984859b",
+  "git_dirty": true,
+  "command": "python.exe new_solver/runs/run_main_new_case.py",
   "argv": [
-    "scripts/validation/run_main_new_case.py"
+    "new_solver/runs/run_main_new_case.py"
   ],
-  "utc": "2026-10-11T21:08:46+00:00",
+  "utc": "2026-10-12T11:24:25+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 100.94,
+  "wall_seconds": 29.48,
   "forcing_key": "bb_s2026_r5"
 }

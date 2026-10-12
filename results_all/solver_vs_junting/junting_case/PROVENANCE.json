@@ -1,14 +1,14 @@
 {
-  "git_sha": "d7ef4eaa3f2a25d38c006fcea4efb40576779480",
+  "git_sha": "f2a060da303978bc4996d4655d18ebd59984859b",
   "git_dirty": true,
-  "command": "python.exe solver_new/comparisons/vs_junting/code/compare_junting_reference.py",
+  "command": "python.exe comparisons_codes_all/solver_vs_junting/compare_junting_reference.py",
   "argv": [
-    "solver_new/comparisons/vs_junting/code/compare_junting_reference.py"
+    "comparisons_codes_all/solver_vs_junting/compare_junting_reference.py"
   ],
-  "utc": "2026-10-12T01:23:21+00:00",
+  "utc": "2026-10-12T11:34:48+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 1035.21,
+  "wall_seconds": 623.01,
   "forcing_key": "bb_s2026_r5"
 }

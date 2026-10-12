@@ -75,6 +75,6 @@ VERIFICATION OF THE THIRD SOLVER (variable c + Mach + energy stable)
 
 ========================================================================
 OVERALL: ALL CHECKS PASSED
-report  -> C:\Projects\Sem_Thesis\v5_valrun\validation\03_solver_self_verification\v3_verification_report.json
-figures -> C:\Projects\Sem_Thesis\v5_valrun\validation\03_solver_self_verification\figures
+report  -> C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\results_all\new_solver\self_verification\v3_verification_report.json
+figures -> C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\results_all\new_solver\self_verification\figures
 ========================================================================
