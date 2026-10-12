@@ -47,7 +47,8 @@ def check(key):
         if (seed == 2026 and ramp in (0.2, 5.0)) or (seed in TRAINING_SEEDS and ramp == 0.2):
             return
     m = re.fullmatch(BW, key)
-    if m and float(m.group(1)) in SWEEP_HE and int(m.group(2)) == 2026 and float(m.group(3)) == 0.2:
+    # seed 2026: the sweep's truths; the training-duct seeds: the sweep's ESNs
+    if m and float(m.group(1)) in SWEEP_HE and float(m.group(3)) == 0.2 and             (int(m.group(2)) == 2026 or int(m.group(2)) in TRAINING_SEEDS):
         return
     raise KeyError("forcing %r is not in references/README.md" % key)
 

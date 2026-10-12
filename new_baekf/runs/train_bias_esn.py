@@ -51,10 +51,16 @@ VAL = ((1.15, -0.5, 105),)
 
 
 def duct_forcing(args, seed):
-    """A training duct's forcing, by registry key: its own broadband seed, or
-    Victor's record shared by every duct (each keeps its own c(x) and noise seed)."""
-    from new_solver.src.forcing_registry import key_broadband, record
-    key = "victor_wave600" if args["forcing"] == "victor_wave600" else key_broadband(seed, 0.2)
+    """A training duct's forcing, by registry key: its own broadband seed, the same seed
+    low-passed at --he-cut (the bandwidth sweep), or Victor's record shared by every duct
+    (each keeps its own c(x) and noise seed)."""
+    from new_solver.src.forcing_registry import key_bandlimited, key_broadband, record
+    if args["forcing"] == "victor_wave600":
+        key = "victor_wave600"
+    elif args["forcing"] == "bandlimited":
+        key = key_bandlimited(args["he_cut"], seed, 0.2)
+    else:
+        key = key_broadband(seed, 0.2)
     tg, sg = record(key, args["t_train"])
     return tg, sg, key
 
@@ -222,7 +228,11 @@ def main():
     p.add_argument("--nx", type=int, default=51)
     p.add_argument("--assim-dt", dest="assim_dt", type=float, default=0.01)
     p.add_argument("--std-obs", dest="std_obs", type=float, default=0.02)
-    p.add_argument("--forcing", default="broadband", choices=["broadband", "victor_wave600"], help="training ducts: own broadband seed each, or Victor's record for all")
+    p.add_argument("--forcing", default="broadband", choices=["broadband", "bandlimited", "victor_wave600"],
+                   help="training ducts: own broadband seed each, the same low-passed at --he-cut, "
+                        "or Victor's record for all")
+    p.add_argument("--he-cut", dest="he_cut", type=float, default=None,
+                   help="cut-off of --forcing bandlimited (a bandwidth-sweep value)")
     p.add_argument("--convention", default="baekf", choices=["baekf", "thesis"],
                    help="mic set on the 51-point grid; thesis = Victor's eq. 6.10")
     p.add_argument("--mic-x", dest="mic_x", default=None,
@@ -245,6 +255,8 @@ def main():
     p.add_argument("--data-dir", dest="data_dir", default="results_all/new_baekf/bias_esn_training/data",
                    help="cache of per-duct training data, shared between runs")
     a = p.parse_args()
+    if (a.forcing == "bandlimited") != (a.he_cut is not None):
+        p.error("--he-cut goes with --forcing bandlimited, and only with it")
     git0 = git_state()
     args = dict(vars(a))
     for k in ("rho", "sigma_in", "tikh", "prior"):
@@ -265,7 +277,7 @@ def main():
         "_mthesis" if args["mics"] == MICS_THESIS else
         "_m" + "-".join("%g" % v for v in args["mics"]))
     tag += "" if a.truth_nx == 201 else "_nx%d" % a.truth_nx
-    tag += "" if a.forcing == "broadband" else "_fvictor"
+    tag += {"broadband": "", "victor_wave600": "_fvictor"}.get(a.forcing, "_fbw%g" % (a.he_cut or 0))
 
     def path(m, c):
         return str(data_dir / ("M%g_a%g_b%g_s%d_T%g%s.npz"

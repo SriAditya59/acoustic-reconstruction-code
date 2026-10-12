@@ -114,6 +114,12 @@ def main():
                   welch=welch_he(sb, float(np.median(np.diff(tb)))))
         fam["at_horizon_T20"]["he_cut=%g" % cut] = st
     reg["bw_he<cut>_s2026_r0.2"] = fam
+    reg["bw_he<cut>_s101-216_r0.2"] = dict(
+        kind="generated family",
+        generator="as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), "
+                  "T = 20, each scaled to the rms of bb_s2026_r0.2",
+        belongs_to=["results_all/new_baekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of "
+                    "the bandwidth sweep's ESNs, results_all/new_baekf/bandwidth_sweep/esn/)"])
     reg["bb_s101-216_r0.2"] = dict(
         kind="generated family",
         generator="as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20",
@@ -172,6 +178,8 @@ def main():
            "| key | status | detail |", "|---|---|---|",
            "| `bb_s101-216_r0.2` | generated family | %s; %s |" % (reg["bb_s101-216_r0.2"]["generator"],
                                                               reg["bb_s101-216_r0.2"]["belongs_to"][0]),
+           "| `bw_he<cut>_s101-216_r0.2` | generated family | %s; %s |" % (
+               reg["bw_he<cut>_s101-216_r0.2"]["generator"], reg["bw_he<cut>_s101-216_r0.2"]["belongs_to"][0]),
            "| `junting_forcing_intense1` | **NOT AVAILABLE** | %s %s |" % (reg["junting_forcing_intense1"]["source"],
                                                                      reg["junting_forcing_intense1"]["consequence"]),
            "| `victor_6_1_unconfirmed` | **NOT CONFIRMED** | %s |" % reg["victor_6_1_unconfirmed"]["source"],
