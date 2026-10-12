@@ -28,17 +28,21 @@ cause not established), **NOT MEASURED**.
 
 ## Filter: Victor's §6.3 mismatch case on this filter
 
-Truth M = 0.15, filter M = 0, t = 20, his mics. Full table, the seed spread and the
-differences table are in `05_filter_vs_victor_published/COMPARISON.md`.
+**Corrected 2026-10-12.** His published §6.3 values are a parameter MSE,
+½[(a − 1.2)² + (b + 0.4)²], not an MSE over c(x) (`../references/victor_extracted/PROSE_VS_CODE_DIFF.md`
+#1). The runs in `05` use his thesis *prose* settings and prior (1, 0), which are not what his
+code ran; they are kept as filed and superseded by the per-filter comparison of the
+restructure. Full tables: `05_filter_vs_victor_published/COMPARISON.md`.
 
-| claim | our value | reference value | source of reference | our file | verdict |
+| claim | our value (his metric) | reference value | source of reference | our file | verdict |
 |---|---|---|---|---|---|
-| EKF MSE_c at t = 20 | 1.705·10⁻² (no bias model, Q = 0) | 6.029·10⁻⁴ | [V] §6.3.3, p. 71 | `05_.../summary.json` run A | **worse** (28×); mechanism in COMPARISON.md |
-| his Q on (a, b) alone reproduces his EKF (run B, the hypothesis test) | diverges, c(x) < 0 at t = 1.21 | 6.029·10⁻⁴ | [V] §6.3.3 | run B, `diverged.json` | **not reproduced** |
-| his full covariance set (P₀, R, Qx, Q_c) | 8.8·10⁻⁴; 6.8–8.8·10⁻⁴ over 6 noise seeds | 6.029·10⁻⁴ | [V] §6.3.3 | runs H + seeds | reproduced within 1.13–1.47×; σ_a = 0.60, i.e. (a, b) undetermined |
-| BaEKF MSE_c at t = 20 | 3.0·10⁻⁴; 2.4–4.0·10⁻⁴ over 6 seeds (ESN live: max\|b_f\| 0.159) | 5.677·10⁻⁴ | [V] §6.3.3 | run C + seeds | **better** |
-| his EKF/BaEKF gap is due to the bias dynamics | his update is the EKF term for term when b ≡ J ≡ 0, Q_b and γ included; seed spread 1.3× vs his 5.8 % gap | "solely attributable to … the learned bias dynamics" | [V] §6.3.2, p. 66 | `05_.../COMPARISON.md` | not supported by his code path |
-| his §6.3 runs themselves | truth files (`num_*.npz`, 40) absent from the handover | — | — | — | **unreproducible** |
+| EKF at t = 20, no bias model, Q = 0 | 6.39·10⁻² | 6.029·10⁻⁴ | [V] §6.3.3, p. 71; metric: his `comparison` cell 16 | `05_.../summary.json` run A | **worse** (106×) |
+| prose Q_c alone reproduces his EKF (run B) | diverges, c(x) < 0 at t = 1.21 | 6.029·10⁻⁴ | [V] §6.3.3 | run B, `diverged.json` | **not reproduced**; his EKF code used Q = 2.5·10⁻¹¹/step, not the prose value |
+| prose covariance set (P₀, R, Qx, Q_c) | 5.1·10⁻³; 4.9–5.9·10⁻³ over 6 seeds | 6.029·10⁻⁴ | [V] §6.3.3 | runs H + seeds | **worse** (8.5×); neither of his filters used these values |
+| bias-off with state noise 0.5/unit time (his BaEKF's Q) | 4.97·10⁻⁴; 4.8–5.4·10⁻⁴ over 6 seeds | 5.677·10⁻⁴ | [V] §6.3.3 | runs G + seeds | **better** (0.88×), at σ_a = 0.10 |
+| BaEKF (ESN), Q = 0 | 1.12·10⁻³; 0.87–1.46·10⁻³ over 6 seeds (ESN live) | 5.677·10⁻⁴ | [V] §6.3.3 | run C + seeds | **worse** (1.98×). The earlier verdict "better" compared MSE over c(x) against his parameter MSE and is withdrawn |
+| his EKF/BaEKF gap is due to the bias dynamics | update is the EKF term for term when b ≡ J ≡ 0, Q_b and γ included; but his two runs differed in Q, P₀, R, noise, mics and forecast forcing | "solely attributable to … the learned bias dynamics" | [V] §6.3.2, p. 66 | `05_.../COMPARISON.md`; PROSE_VS_CODE_DIFF #2–#6 | not supported: the bias term is inert, other differences are not |
+| his §6.3 runs themselves | field data absent, `output/` folders empty; scalar results and a/b logs recovered from notebook outputs | — | — | `../references/victor_extracted/` | **unreproducible** (fields); scalars recovered |
 
 ## Bias model and MMM
 

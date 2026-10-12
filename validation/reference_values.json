@@ -1,16 +1,17 @@
 {
   "_note": "Machine-readable mirror of validation/REFERENCE_VALUES.md, read by scripts/reporting/export_numbers.py. Each 'text' must appear verbatim in REFERENCE_VALUES.md; export_numbers.py checks it. Citations live in the .md.",
   "victor": {
-    "MSEc_EKF_6_3": {"value": 6.029e-4, "text": "6.029·10⁻⁴", "cite": "[V] §6.3.3, p. 71 (82)"},
-    "MSEc_BaEKF_6_3": {"value": 5.677e-4, "text": "5.677·10⁻⁴", "cite": "[V] §6.3.3, p. 71 (82)"},
-    "MSEc_6_1": {"value": 7.376e-8, "text": "7.376·10⁻⁸", "cite": "[V] §6.1.3, p. 46 (57)"},
+    "MSEab_EKF_6_3": {"value": 6.029e-4, "text": "6.029·10⁻⁴", "cite": "[V] §6.3.3, p. 71 (82); metric 0.5((a-1.2)^2+(b+0.4)^2), comparison/plot_comparison.ipynb cell 16"},
+    "MSEab_BaEKF_6_3": {"value": 5.677e-4, "text": "5.677·10⁻⁴", "cite": "[V] §6.3.3, p. 71 (82); metric as above"},
+    "MSEc_6_1": {"value": 7.376e-8, "text": "7.376·10⁻⁸", "cite": "[V] §6.1.3, p. 46 (57); metric mean over x of (c_est-c_true)^2, EKF/plots copy.ipynb cell 12"},
     "mach_6_3": {"value": 0.15, "text": "M = 0.15", "cite": "[V] §6.3, p. 64 (75)"},
     "T_6_3": {"value": 20, "text": "T_total = 20", "cite": "[V] §6.3.1, p. 64 (75)"},
     "dt_6_3": {"value": 1e-5, "text": "Δt = 10⁻⁵", "cite": "[V] §6.3.1, p. 64 (75)"},
     "P_6_3": {"value": 0.5, "text": "P = 5·10⁻¹", "cite": "[V] §6.3.3, p. 66 (77)"},
     "R_6_3": {"value": 5e-4, "text": "R = 5·10⁻⁴", "cite": "[V] §6.3.3, p. 66 (77)"},
     "Q_6_3": {"value": 5e-6, "text": "Q_c = 5·10⁻⁶", "cite": "[V] §6.3.3, p. 66 (77)"},
-    "Q_per_unit_time_6_3": {"value": 0.5, "text": "= 0.5 per unit time", "cite": "derived, REFERENCE_VALUES.md unit conversion"},
+    "Q_per_unit_time_BaEKF_6_3": {"value": 0.5, "text": "5·10⁻⁶ / 10⁻⁵ = **0.5**", "cite": "his BaEKF code, REFERENCE_VALUES.md unit conversion"},
+    "Q_per_unit_time_EKF_6_3": {"value": 2.5e-6, "text": "2.5·10⁻¹¹ / 10⁻⁵ = **2.5·10⁻⁶ per unit", "cite": "his EKF code, REFERENCE_VALUES.md unit conversion"},
     "noise_sigma": {"value": 0.02, "text": "σ = 0.02 absolute", "cite": "[V] §6.2.2, p. 51 (62)"},
     "esn_units": {"value": 50, "text": "N_units = 50", "cite": "[V] §6.2.2, p. 52 (63)"}
   },

@@ -346,3 +346,12 @@ def mse_c(a: float, b: float, a_true: float, b_true: float, x) -> float:
     """
     x = np.asarray(x, float)
     return float(np.mean(((a - a_true) + (b - b_true) * x) ** 2))
+
+
+def mse_ab(a: float, b: float, a_true: float, b_true: float) -> float:
+    """Victor's "MSE_c" of thesis section 6.3: the mean squared error of the two
+    parameters, 0.5 ((a - a_true)^2 + (b - b_true)^2)
+    (his comparison/plot_comparison.ipynb, cell 16). Not an MSE over c(x);
+    his 6.029e-4 / 5.677e-4 are in this metric, his 6.1 value 7.376e-8 in mse_c's.
+    """
+    return 0.5 * ((a - a_true) ** 2 + (b - b_true) ** 2)

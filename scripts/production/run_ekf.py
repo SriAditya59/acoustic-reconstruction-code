@@ -269,6 +269,8 @@ def run(args):
                     a_err_sigma=float((a - a_true) / sd_a),
                     b_err_sigma=float((b - b_true) / sd_b),
                     mse_c=mse, rms_c=float(np.sqrt(mse)),
+                    # Victor's section 6.3 "MSE_c" is this parameter MSE
+                    mse_ab=E.mse_ab(a, b, a_true, b_true),
                     mse_c_mics=mse_m, rms_c_mics=float(np.sqrt(mse_m)),
                     innov_rms_window=float(np.sqrt(np.mean(hist["innov_rms"][w] ** 2))))
 

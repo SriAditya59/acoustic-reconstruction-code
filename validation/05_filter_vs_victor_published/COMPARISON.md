@@ -1,152 +1,130 @@
 # Filter-level comparison against Victor's §6.3 (EKF vs BaEKF under mean-flow mismatch)
 
-Reference values and page citations: `validation/REFERENCE_VALUES.md` ([V] p. 71 (82)).
-Every number below is from `summary.json` / `summary.md` in this folder (written by
-`scripts/validation/victor63_summary.py` from each run's `report.json` or `diverged.json`);
-each run directory has its `PROVENANCE.json`.
+## Correction, 2026-10-12: the first version of this file compared the wrong metric
 
-**Run B verdict: no.** Victor's Q_c (0.5 per unit time) on this filter does not reproduce his
-MSE_c = 6.029·10⁻⁴. It diverges: c(x) < 0 at t = 1.209. With *all* of his covariances
-(run H: his P₀, R, Qx and Q_c together) the filter does land near his number:
-MSE_c(20) = 8.8·10⁻⁴ for seed 0 and 6.8–8.8·10⁻⁴ over six noise seeds, 1.13–1.47× his value.
-The ingredient that matters is his *state* process noise Qx (run G), not Q_c.
+His §6.3 numbers 6.029·10⁻⁴ (EKF) and 5.677·10⁻⁴ (BaEKF) are **not** an MSE over c(x), as
+his prose says. The code that printed them computes `0.5·((a − 1.2)² + (b + 0.4)²)`, the
+MSE of the two parameters (`references/victor_extracted/comparison_plot_comparison/cells/cell_16.py`;
+`references/victor_extracted/PROSE_VS_CODE_DIFF.md` #1). The first version (commit cb6cdc4)
+set our MSE over c(x) against his parameter MSE and concluded that our bias-aware run C
+"beats both published numbers" (0.50× his EKF). **On his metric run C is 1.98× his BaEKF,
+worse, not better.** That conclusion is withdrawn. The tables below give both metrics; only
+`MSE(a,b)` may be compared with his values.
+
+His code also shows (PROSE_VS_CODE_DIFF #2–#6) that his prose covariances (P 0.5,
+R 5·10⁻⁴, Q 5·10⁻⁶) were not what either of his filters ran with, that his EKF was
+noise-free and unforced in its forecast, that his BaEKF observed a different mic set, and
+that both started from (a, b) = (4, −2). The runs here use the prose values and the prior
+(1, 0), so **none of them is "his conditions"**. They stay as filed, labelled "prose", and are
+superseded by the per-filter comparison in the restructure (Phase 4,
+`baekf_sbp_sat/comparisons/vs_victor_baekf/`).
+
+Numbers: `summary.json` / `summary.md` (`scripts/validation/victor63_summary.py`); each run
+directory has `PROVENANCE.json`.
 
 ## Setup common to all runs
 
 Truth: this repo's solver, c(x) = 1.2 − 0.4x, M = 0.15, impedance outlet (Junting's z), 51
-nodes, T = 20, broadband forcing (seed 2026). Filter: M = 0 (`--mach-filter 0`), 51 nodes,
-prior (a, b) = (1.0, 0.0), mics = Victor's eq. (6.10) set (`--convention thesis`), noise
-σ = 0.02·max|y| = 3.302·10⁻³ (seed 0), assimilation every 0.00889 (the requested 0.01
-rounded to whole truth samples). MSE_c is the mean over the filter's 51 nodes on [0, 1] at
-t = 20; `mse_c_mics` (over the 10 mics) is in each report and differs by < 6 %.
+nodes, T = 20, broadband forcing (seed 2026; **not** his forcing record). Filter: M = 0,
+51 nodes, prior (a, b) = (1.0, 0.0), mics = eq. (6.10), noise σ = 0.02·max|y| = 3.302·10⁻³
+(seed 0), assimilation every 0.00889.
 
-## Results
+## Results at t = 20
 
-| run | setting | a(20) | b(20) | MSE_c(20) | RMS_c(20) | MSE_c / Victor EKF | innov RMS / σ | loop s |
-|---|---|---|---|---|---|---|---|---|
-| A | bias off, Q = 0, P₀ ours (0, 0.25, 0.25) | 1.43775 | −0.66697 | 1.705e-02 | 1.306e-01 | 28.28 | 6.72 | 125 |
-| B | bias off, his Q_c = 0.5/unit time | diverged: c(x) < 0 at t = 1.209 (a = 1.298, b = −1.332) | | — | — | — | — | — |
-| C | ESN M = 0.15, Q = 0 | 1.23153 | −0.43542 | **2.996e-04** | 1.731e-02 | **0.50** | 2.59 | 69 |
-| D | ESN M = 0.15, his Q_c | diverged: c(x) < 0 at t = 1.111 (a = −0.207, b = 0.609) | | — | — | — | — | — |
-| E | bias off, his P₀ = 0.5 (state and a, b) | diverged: c(x) < 0 at t = 0.053 (a = 0.253, b = −0.284) | | — | — | — | — | — |
-| E2 | bias off, P₀ = 0.5 on a, b only | 1.43771 | −0.66688 | 1.704e-02 | 1.306e-01 | 28.27 | 6.72 | 79 |
-| F | A + his R = 5·10⁻⁴ absolute | 1.43775 | −0.66537 | 1.714e-02 | 1.309e-01 | 28.43 | 6.73 | 111 |
-| G | A + his state noise Qx = 0.5/unit time | 1.23116 | −0.40485 | 8.275e-04 | 2.877e-02 | 1.37 | 2.36 | 69 |
-| H | his P₀, R, Qx, Q_c together | 1.23676 | −0.49448 | 8.835e-04 | 2.972e-02 | 1.47 | 2.24 | 68 |
-| **Victor EKF** | **published, not reproduced here** | | | **6.029e-04** | 2.455e-02 | 1.00 | | |
-| **Victor BaEKF** | **published, not reproduced here** | | | **5.677e-04** | 2.383e-02 | 0.94 | | |
+| run | setting | a(20) | b(20) | MSE(a,b), his metric | / his BaEKF | MSE over c(x) | innov RMS / σ |
+|---|---|---|---|---|---|---|---|
+| A | bias off, Q = 0, P₀ ours | 1.43775 | −0.66697 | 6.390e-02 | 112.56 | 1.705e-02 | 6.72 |
+| B | bias off, Q_c = 0.5/unit time (prose) | diverged: c(x) < 0 at t = 1.209 (a = 1.298, b = −1.332) | | — | — | — | — |
+| C | ESN M = 0.15, Q = 0 | 1.23153 | −0.43542 | 1.124e-03 | 1.98 | 2.996e-04 | 2.59 |
+| D | ESN M = 0.15, Q_c = 0.5/unit time | diverged: c(x) < 0 at t = 1.111 (a = −0.207, b = 0.609) | | — | — | — | — |
+| E | bias off, P₀ = 0.5 (prose) on state and a, b | diverged: c(x) < 0 at t = 0.053 (a = 0.253, b = −0.284) | | — | — | — | — |
+| E2 | bias off, P₀ = 0.5 on a, b only | 1.43771 | −0.66688 | 6.386e-02 | 112.50 | 1.704e-02 | 6.72 |
+| F | A + R = 5·10⁻⁴ absolute (prose) | 1.43775 | −0.66537 | 6.347e-02 | 111.81 | 1.714e-02 | 6.73 |
+| G | A + state noise Qx = 0.5/unit time | 1.23116 | −0.40485 | **4.971e-04** | **0.88** | 8.275e-04 | 2.36 |
+| H | prose P₀, R, Qx, Q_c together | 1.23676 | −0.49448 | 5.139e-03 | 9.05 | 8.835e-04 | 2.24 |
+| Victor EKF | published, not reproduced here | | | 6.029e-04 | 1.06 | not published | |
+| Victor BaEKF | published, not reproduced here | | | 5.677e-04 | 1.00 | not published | |
 
-Noise-seed spread (seed 0 is the row above; seeds 1–5 in `seeds/`):
+Noise-seed spread (seed 0 above, 1–5 in `seeds/`):
 
-| config | seeds | MSE_c(20) per seed 0..5 | median | min | max | max/min |
+| config | metric | per seed 0..5 | median | min | max | max/min |
 |---|---|---|---|---|---|---|
-| C | 6, none diverged | 3.00e-04, 3.09e-04, 4.03e-04, 2.43e-04, 3.44e-04, 3.65e-04 | 3.26e-04 | 2.43e-04 | 4.03e-04 | 1.7 |
-| G | 6, none diverged | 8.27e-04, 8.26e-04, 8.71e-04, 8.78e-04, 8.93e-04, 8.46e-04 | 8.58e-04 | 8.26e-04 | 8.93e-04 | 1.1 |
-| H | 6, none diverged | 8.83e-04, 8.10e-04, 7.20e-04, 7.19e-04, 7.00e-04, 6.81e-04 | 7.20e-04 | 6.81e-04 | 8.83e-04 | 1.3 |
+| C | MSE(a,b) | 1.12e-03, 1.11e-03, 8.75e-04, 1.19e-03, 1.42e-03, 1.46e-03 | 1.157e-03 | 8.746e-04 | 1.459e-03 | 1.67 |
+| G | MSE(a,b) | 4.97e-04, 4.83e-04, 5.28e-04, 4.77e-04, 5.41e-04, 4.76e-04 | 4.902e-04 | 4.758e-04 | 5.405e-04 | 1.14 |
+| H | MSE(a,b) | 5.14e-03, 5.89e-03, 5.26e-03, 4.88e-03, 4.95e-03, 4.86e-03 | 5.047e-03 | 4.860e-03 | 5.889e-03 | 1.21 |
+| C | over c(x) | 3.00e-04, 3.09e-04, 4.03e-04, 2.43e-04, 3.44e-04, 3.65e-04 | 3.261e-04 | 2.426e-04 | 4.030e-04 | 1.66 |
+| G | over c(x) | 8.27e-04, 8.26e-04, 8.71e-04, 8.78e-04, 8.93e-04, 8.46e-04 | 8.584e-04 | 8.264e-04 | 8.933e-04 | 1.08 |
+| H | over c(x) | 8.83e-04, 8.10e-04, 7.20e-04, 7.19e-04, 7.00e-04, 6.81e-04 | 7.195e-04 | 6.812e-04 | 8.835e-04 | 1.30 |
 
-What the runs separate:
+## What the runs show, on his metric
 
-- **A vs G: his state noise is what brings MSE_c to his level.** Adding Qx = 0.5/unit time,
-  and nothing else, takes MSE_c from 1.7·10⁻² to 8.3·10⁻⁴ (20× lower). The innovation drops
-  from 6.7σ to 2.4σ. The state correction now absorbs most of the missing convection, so
-  (a, b) no longer have to.
-- **B, D, E: his other settings make this filter diverge.** Q_c = 0.5/unit time on (a, b)
-  without state noise lets the mean-flow misfit drive the parameters through c = 0 within
-  1.2 time units, with or without the ESN. P₀ = 0.5 on the state sends a to 0.25 at the
-  first large innovations (t ≈ 0.04). E2 shows that the parameter part of his P₀ is
-  harmless (= A); the state part is not.
-- **F: his absolute R changes nothing.** MSE_c moves by 0.5 %.
-- **H: his full covariance set is stable here and lands within 1.1–1.5× of his number.**
-  The price is the one the project notes records for his filter: σ_a = 0.60 at t = 20 (vs
-  1.2·10⁻⁴ in C), and MSE_c(t) wanders (1.6·10⁻³ at t = 5, 2.0·10⁻³ at t = 10,
-  8.8·10⁻⁴ at t = 20). The filter itself reports (a, b) as essentially undetermined. A
-  low final MSE_c here is a sample from a random walk, not a converged identification.
-- **C: the bias-aware filter without state noise beats both published numbers.**
-  MSE_c = 3.0·10⁻⁴ (median over 6 seeds 3.3·10⁻⁴, all below 4.1·10⁻⁴) with σ_a = 1.2·10⁻⁴.
-  The ESN was live: max|b_f| = 0.159, max|J| = 1.47 (`assert_bias_live` passed). This is
-  the honest like-for-like with his BaEKF: our 0.50× his EKF value, against his 0.94×.
+- **The two metrics rank the runs differently.** The parameter MSE weighs an error in b as
+  much as an error in a; the MSE over c(x) lets a and b errors cancel along the duct
+  (c(x) errors of +0.032 at x = 0 and −0.004 at x = 1 for run C). Run C has a small c(x)
+  error but b off by −8.9 %, so it ranks first of the converged runs on c(x) and second,
+  behind G, on (a, b).
+- **G is the only configuration below both his published values** (median 4.90·10⁻⁴ over
+  six seeds, all ≤ 5.41·10⁻⁴). G is the bias-off filter with state noise 0.5 per unit time,
+  which is the Q his BaEKF code used.
+- **C, the ESN bias model with Q = 0, is 1.5–2.6× his BaEKF value** (seeds 8.7·10⁻⁴ to
+  1.46·10⁻³).
+- **His prose covariance set (H) is 9× his value**; his prose Q_c alone (B, D) and his prose
+  P₀ (E) diverge. None of these is what his code ran.
+- **A single-seed difference of 5.8 % is not resolvable on either metric:** the
+  smallest seed spread here is 1.14×.
 
-## Hypothesis test: did the Q ablation predict his result?
+## The bias term cannot explain his EKF/BaEKF gap; other differences can
 
-The ablation (`results/ablation_Q/ablation.md`, the project notes §"Stage results") found that Q on
-(a, b) governs this filter's behaviour, and that his 0.5/unit time already costs +4.8 % in a
-at M = 0 (run C2 there: MSE_c = 9.75·10⁻⁴). Run B tests whether that Q alone reproduces his
-§6.3 number under mismatch. **It does not: B diverges.** The ablation alone did not predict
-his result. Runs G and H show what does: his Q only works because his Qx lets the state
-soak up the mismatch. Candidate causes for the remaining 1.1–1.5× gap between H and his
-value, none tested here:
-
-- time integration: his Δt = 10⁻⁵ explicit Euler with a correction every step (2·10⁶ updates)
-  vs RK4 at the CFL step with an update every 0.00889 (2250 updates); Qx enters per step in
-  his, per unit time here;
-- spatial scheme: his sixth-order FD (unstable on its own, max Re λ = +0.193, the project notes) vs
-  SBP(4,2)-SAT;
-- noise: his σ = 0.02 absolute ([V] §6.2.2, p. 51 (62)) vs 0.02·max|y| = 3.3·10⁻³ here, and
-  a different realisation;
-- forcing: his recorded signal vs this repo's broadband forcing (seed 2026);
-- his augmented state carries ξ and the bias; impedance fixed in both.
-
-## The EKF and BaEKF updates are identical when the bias is dead
-
-His update (`externals/victor_baekf/EKF_adaptive_bias_aware_VdP.py:212-231`) is
+His BaEKF update (`EKF_adaptive_bias_aware_VdP.py:212-231`) is
 
     y = z − (H x + b)
     S = R + (I + J) H P Hᵀ (I + J)ᵀ + k·RiT·J H P Hᵀ Jᵀ,   RiT = R T⁻¹ (I if R = T)
     K = P Hᵀ S⁻¹,   x⁺ = x + K [ (I + J) y − k·RiT·Jᵀ b ]
 
-With b ≡ 0 and J ≡ 0, which is the audited state of his ESN in every run (the project notes
-§"Verified findings"; WHY_VICTOR_BAEKF_FAILS.pdf §1), every term carrying J or b vanishes:
+With b ≡ 0 and J ≡ 0 (the audited state of his ESN in every run; the project notes §"Verified
+findings"; WHY_VICTOR_BAEKF_FAILS.pdf §1; his own log prints `wash_len=1`), every term with J
+or b vanishes, including the bias covariance T (his Q_b) and the penalty k (his γ):
 S = R + H P Hᵀ, K = P Hᵀ S⁻¹, x⁺ = x + K (z − H x). That is the EKF update, term for term.
-The bias covariance T (his Q_b) and the penalty k (his γ = 1.0) enter only through `RiT`,
-and every `RiT` term carries J or b, so they drop out too. His §6.3.3 lists P, R, Qx, Q_c
-as identical for both filters. **Under the audited code path his two §6.3 runs are therefore
-the same filter.** The 5.8 % difference between 6.029·10⁻⁴ and 5.677·10⁻⁴ cannot come from
-the bias dynamics. He attributes it to them in §6.3.2: *"This ensures that differences observed
-between EKF and BaEKF performance are solely attributable to the inclusion of the learned
-bias dynamics."*
+**So the 5.8 % gap cannot originate in the bias term.** His §6.3.2 attributes it there: *"This
+ensures that differences observed between EKF and BaEKF performance are solely attributable
+to the inclusion of the learned bias dynamics."*
 
-What could produce it: a different noise realisation or code state between his two runs
-(not recoverable: the 40 `num_*.npz` truth files are absent from the handover). The
-size is plausible from noise alone: run H, i.e. his covariance set on this filter, varies by
-max/min = 1.3 across six noise seeds, five times his 5.8 % gap. **A single-seed 5.8 %
-difference in MSE_c is not resolvable in this setting.**
+The first version of this file went on to call his two runs "the same filter". His code
+shows they were not. Besides the dead bias, they differed in (PROSE_VS_CODE_DIFF #2–#6):
+Q (2.5·10⁻¹¹ vs 5·10⁻⁶ per step), P₀, R (2.5·10⁻³ vs 0.04), the data (noise-free vs
+0.02·max|y| noise), the mic set (ending at 0.98 vs 1.00), and the forecast (unforced vs
+forced). Any of these can produce a 5.8 % difference. The published BaEKF value also does
+not equal the last state of the BaEKF log that survives (5.599·10⁻⁴ vs 5.677·10⁻⁴, a gap
+larger than the log's rounding), so it came from another execution.
 
 ## The unfavourable direction, stated plainly
 
-Our default filter (run A: no bias model, no state noise) is **28× worse** than his
-published EKF on his case: MSE_c 1.7·10⁻² against 6.0·10⁻⁴. The mechanism is the design
-choice of this thesis. His per-step full-state correction absorbs the mean-flow mismatch into
-p, u, which keeps c(x) near truth by not asking (a, b) to explain the data (run G
-reproduces this). Removing that correction is what makes (a, b) identifiable at all
-(the project notes: his closed loop fits the mics equally well for a = 0.17 to 1.27, and the
-identical twin ends at a = 0.032), and it exposes model error as parameter bias. The
-bias-aware filter (run C) is the fix, and with it the comparison favours this repo.
+On his metric, this repo's default filter (A) is 113× his BaEKF value and its bias-aware
+filter (C) is 2× it, under prose settings and prior (1, 0) that are not his conditions.
+The filter that beats his number here (G) is the one with the per-step state noise this
+thesis removes for identifiability. Its σ_a at t = 20 is 0.10, against 1.2·10⁻⁴ for C.
+Whether the bias-aware filter beats 5.677·10⁻⁴ on his conditions, his forcing and his prior
+is the question of Phase 4; it is not answered here.
 
-Caveats on his side of the table:
-
-- His §6.3 runs are **unreproducible**: the truth files (`num_*.npz`, 40 of them) are not in
-  the handover, so the 6.029·10⁻⁴ / 5.677·10⁻⁴ rest on his printed numbers alone.
-- His code, executed here, does not show the convergence his §6 figures show: the identical
-  twin ends at a = 0.032 at t = 20 (the project notes §"Verified findings";
-  `archive/results/tuesday/twin_t20/`).
+His side: his §6.3 truth files are absent, and every `output/` folder in his drop is empty.
+His *scalar results and a/b trajectories* are recoverable from the notebook outputs
+(`references/victor_extracted/victor_ab_trajectory.csv`); his field data is not.
 
 ## Differences between his setup and this one
 
-| | Victor §6.3 | here |
+| | Victor §6.3, from his code | here |
 |---|---|---|
-| truth solver | his LEE, sixth-order central FD + explicit Euler | SBP(4,2)-SAT + RK4, energy-stable |
-| truth Δt | 10⁻⁵ | RK4 at the CFL step of the truth grid |
-| filter model | his non-convective LEE, same scheme | this solver at M = 0 |
-| filter time step | 10⁻⁵ explicit Euler | RK4, CFL step of the current c(x) |
-| assimilation | every step (2·10⁶ updates over T = 20) | every 0.00889 (2250 updates) |
-| state | [P, U, ξ, a, b] (+ bias in BaEKF), 105 entries; impedance fixed | [p, u, s₁, s₂, a, b], 106 entries; impedance fixed |
-| state variables | P, U (his scaling) | physical p, u |
-| P₀ | 0.5 on everything | 0 on the state, 0.25 on a, b (A, C, F, G); his in E, H |
-| R | 5·10⁻⁴ absolute | (0.02·max\|y\|)² = 1.09·10⁻⁵ (A–E, G); his in F, H |
-| Qx (state) | 5·10⁻⁶ per step = 0.5 per unit time | 0 (A–F); his in G, H |
-| Q_c (a, b) | 5·10⁻⁶ per step = 0.5 per unit time | 0 (A, C, E, F, G); his in B, D, H |
-| measurement noise | σ = 0.02 absolute | σ = 0.02·max\|y\| = 3.302·10⁻³, seed 0 (1–5 in seeds/) |
-| mics | eq. (6.10) | eq. (6.10) (`--convention thesis`) |
-| forcing | his recorded broadband signal | broadband, seed 2026 |
-| bias model | ESN, 50 units, L = 10 auxiliary ensemble; in-filter output ≡ 0 | ESN, 200 units, 20 training ducts at M = 0.15 on these mics, closed-loop selected; live |
-| MSE_c | "at the final iteration", grid not stated | 51 filter nodes on [0, 1] at t = 20 (mics: `mse_c_mics`) |
+| truth solver | FD6 + explicit Euler, Δt 1.00001·10⁻⁵ | SBP(4,2)-SAT + RK4, CFL step |
+| forcing | `wave_forcing600 1.csv` (sha256 b42a7f… = `data/wave_forcing600_1.csv`) | broadband generator, seed 2026 |
+| filter forecast | EKF: F x, **no forcing**; BaEKF: forced RK4 | forced RK4 |
+| assimilation | every step (2·10⁶ updates) | every 0.00889 (2250 updates) |
+| state | [P, U, ξ, a, b], 105; impedance fixed | [p, u, s₁, s₂, a, b], 106; impedance fixed |
+| prior (a, b) | **(4, −2)** both filters | (1, 0) |
+| P₀ | EKF 0.25 all; BaEKF 5·10⁻³ state, 0.04 / 0.01 on a / b | 0 state, 0.25 on a, b (A, C, F, G); prose 0.5 in E, H |
+| R | EKF 2.5·10⁻³; BaEKF 0.04 (T = 4·10⁻⁴, k = 1) | (0.02·max\|y\|)² = 1.09·10⁻⁵; prose 5·10⁻⁴ in F, H |
+| Q state | EKF 2.5·10⁻¹¹/step (2.5·10⁻⁶/unit t); BaEKF 5·10⁻⁶/step (0.5/unit t) | 0 (A–F); 0.5 in G, H |
+| Q (a, b) | as Q state | 0 (A, C, E, F, G); 0.5 in B, D, H |
+| noise | EKF none; BaEKF 0.02·max\|y\| | 0.02·max\|y\|, seed 0 (1–5 in seeds/) |
+| mics | EKF eq. (6.10); BaEKF ends at x = 1.00 | eq. (6.10) |
+| bias model | ESN 50 units; in-filter output ≡ 0 | ESN 200 units, 20 training ducts, live |
+| published metric | 0.5((a−1.2)² + (b+0.4)²) at the final step | both, at t = 20 |

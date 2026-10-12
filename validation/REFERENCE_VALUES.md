@@ -76,18 +76,25 @@ accuracy even in the presence of measurement noise"; Table 2 gives 91.84 % for u
 | §6.2 convective BaEKF: time | T_total = 25, Nt = 10⁵ per unit, Δt = 10⁻⁵, M = 0.15 | §6.2 | 49–50 (60–61) |
 | §6.2 ESN training data | auxiliary ensemble of L = 10 non-convective realizations | §6.2.2 | 51 (62) |
 | §6.2 ESN size | N_units = 50 | §6.2.2 | 52 (63) |
-| measurement noise | σ = 0.02 absolute: y_raw = y_true + ε, ε ~ N(0, σ²); §6.3 reuses "the same … noise model" | §6.2.2; §6.3.2 | 51 (62); 65 (76) |
+| measurement noise (prose; **code**: §6.3 EKF noise-free, BaEKF σ = 0.02·max\|y\|) | σ = 0.02 absolute: y_raw = y_true + ε, ε ~ N(0, σ²); §6.3 reuses "the same … noise model" | §6.2.2; §6.3.2 | 51 (62); 65 (76) |
 | §6.2 covariances | R = 4·10⁻⁶; Qx = 5·10⁻⁶, Q_zi = 5·10⁻⁵, Q_c = 5·10⁻⁶; Q_b = 5·10⁻⁶ | §6.2 | 53 (64) |
 | Fig. 6.23 caption | "Bias estimation of the second microphone at x = 0.12" | §6.2 | 59 (70) |
 | §6.3 mismatch case | truth convective LEE at M = 0.15; both filters non-convective (M = 0) | §6.3, §6.3.3 | 64 (75), 66 (77) |
 | §6.3 time | T_total = 20 (20 units of T = 1), Nt = 10⁵ per unit, Δt = 10⁻⁵ | §6.3.1 | 64 (75) |
 | §6.3 grid | Nx = 51, Δx = 0.02, sixth-order central FD | §6.3.1 | 64 (75) |
 | §6.3 outlet | impedance z fixed at Junting's values, not estimated | §6.3.1 | 65 (76) |
-| §6.3 covariances | P = 5·10⁻¹, R = 5·10⁻⁴, Qx = 5·10⁻⁶, Q_c = 5·10⁻⁶, Q_b = 5·10⁻⁶, γ = 1.0 | §6.3.3 | 66 (77) |
+| §6.3 covariances (prose; **his code differs**, see below) | P = 5·10⁻¹, R = 5·10⁻⁴, Qx = 5·10⁻⁶, Q_c = 5·10⁻⁶, Q_b = 5·10⁻⁶, γ = 1.0 | §6.3.3 | 66 (77) |
 | **§6.3 headline** | **MSE_c,BaEKF = 5.677·10⁻⁴, MSE_c,EKF = 6.029·10⁻⁴**, "at the final iteration" | §6.3.3 | 71 (82) |
 
-Derived from the headline (arithmetic, not printed in [V]): RMS_c = √MSE_c = 0.02383 (BaEKF),
-0.02455 (EKF); BaEKF lower by (6.029 − 5.677)/6.029 = 5.8 %.
+**What the §6.3 headline measures (from his code, 2026-10-12).** The thesis calls it the MSE
+of the reconstructed c(x). The code that printed both numbers computes
+`MSE_last(a,b) = 0.5·((a − 1.2)² + (b + 0.4)²)`, the mean squared error of the two
+parameters (`references/victor_extracted/comparison_plot_comparison/cells/cell_16.py`,
+printed output identical). Compare against it with `mse_ab`, never with `mse_c`. His §6.1
+value 7.376·10⁻⁸ *is* an MSE over c(x) (`EKF/plots copy.ipynb` cell 12). The prose uses one
+name for two metrics. Full prose-vs-code table: `references/victor_extracted/PROSE_VS_CODE_DIFF.md`.
+
+Derived (arithmetic, not printed in [V]): BaEKF lower by (6.029 − 5.677)/6.029 = 5.8 %.
 
 The §6.1 Δt (10⁻⁶) differs from §6.2/§6.3 (10⁻⁵).
 
@@ -109,20 +116,21 @@ The §6.1 Δt (10⁻⁶) differs from §6.2/§6.3 (10⁻⁵).
 
 ## Unit conversion: Victor's process noise vs `--q-param` / `--q-state`
 
-[V] prints Q_c = 5·10⁻⁶ and Qx = 5·10⁻⁶ without a unit. His code adds Q once per prediction
-step: `P = Φ P Φᵀ + Q` (`externals/victor_baekf/EKF_adaptive_bias_aware_VdP.py:206`), predict
-runs every model step, `Q_state = (5e-6) * np.eye(n_base)` (notebook
-`ab_acoustic_forcing_c_param_convective_test.ipynb`, cell 5), and the multi-step variant uses
-`ekf.Q = Nt * Q` (cell 6), i.e. Q is per base step. In §6.3 a base step is Δt = 10⁻⁵.
+[V] prints Q_c = 5·10⁻⁶ and Qx = 5·10⁻⁶ without a unit. **His two §6.3 filters used
+different Q** (`references/victor_extracted/victor_settings_extracted.json`):
 
-A random walk with variance q per step of Δt has variance q/Δt per unit time:
+- **BaEKF** (`BaEKF/ab_acoustic_forcing_c_param_convective_test.ipynb`, cell 5):
+  `Q_state = (5e-6) * np.eye(n_base)`, `Q_parm = diag(5e-6, 5e-6)`, added once per step
+  (`P = Φ P Φᵀ + Q`, `EKF_adaptive_bias_aware_VdP.py:206`; `ekf.Q = Nt * Q`, Nt = 1, cell 6).
+  Per unit time: 5·10⁻⁶ / 10⁻⁵ = **0.5**, i.e. `--q-param 0.5 --q-state 0.5`.
+- **EKF** (`EKF/acoustic_forcing_c_param copy.ipynb`, cell 6): `sigma_process = 5e-6`,
+  `Q = sigma_process**2` → **2.5·10⁻¹¹ per step** = 2.5·10⁻¹¹ / 10⁻⁵ = **2.5·10⁻⁶ per unit
+  time** (`--q-param 2.5e-6 --q-state 2.5e-6`), 2·10⁵ times smaller than the BaEKF's.
 
-    5·10⁻⁶ per step / 10⁻⁵ per step = 0.5 per unit time
+A random walk with variance q per step of Δt has variance q/Δt per unit time. `run_ekf.py
+--q-param` and `--q-state` are per unit time. `validation/05` runs B, D, G, H used 0.5 for
+"his" Q; that is his BaEKF's value, not his EKF's.
 
-`run_ekf.py --q-param` and `--q-state` are per unit time. **Victor's setting is
-`--q-param 0.5` (and `--q-state 0.5`), not `5e-6`.** `5e-6` per unit time is 10⁵ times
-smaller and indistinguishable from 0 (`results/ablation_Q/ablation.md`, runs C/D).
-
-Victor's R = 5·10⁻⁴ is absolute (`--r-abs 5e-4`). On the §6.3 truth here
-(σ_obs = 3.302·10⁻³) it equals `--r-scale` 45.9
-(`05_filter_vs_victor_published/F_biasoff_Q0_Rvictor/report.json`, `r_scale_equivalent`).
+His R is likewise not the prose's 5·10⁻⁴: EKF R = (5·10⁻²)² = 2.5·10⁻³; BaEKF
+R = 100·(0.02)² = 4·10⁻² (with T = 4·10⁻⁴). `--r-abs 5e-4` (run F) reproduces the prose,
+which neither filter used.

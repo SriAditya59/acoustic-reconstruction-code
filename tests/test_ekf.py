@@ -215,3 +215,13 @@ def test_mse_c_by_hand():
     mics = [0.02, 0.12, 0.22, 0.34, 0.44, 0.54, 0.66, 0.76, 0.86, 0.98]
     assert E.mse_c(1.3, -0.5, 1.2, -0.4, mics) != pytest.approx(
         E.mse_c(1.3, -0.5, 1.2, -0.4, x51), rel=1e-3)
+
+
+def test_mse_ab_is_victors_parameter_metric():
+    """mse_ab is 0.5 (da^2 + db^2): (1.3, -0.5) against (1.2, -0.4) gives 0.01.
+    His published 5.677e-4 comes from this formula, not from mse_c."""
+    assert E.mse_ab(1.3, -0.5, 1.2, -0.4) == pytest.approx(0.01, rel=1e-12)
+    assert E.mse_ab(1.2, -0.4, 1.2, -0.4) == 0.0
+    # same pair, different metrics: 0.01 vs 0.01 * 101 / 300
+    assert E.mse_ab(1.3, -0.5, 1.2, -0.4) != pytest.approx(
+        E.mse_c(1.3, -0.5, 1.2, -0.4, np.linspace(0, 1, 51)))

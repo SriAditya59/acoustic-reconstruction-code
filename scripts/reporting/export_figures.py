@@ -163,22 +163,24 @@ V = "validation/05_filter_vs_victor_published"
 def fig_victor_comparison():
     runs = (("A_biasoff_Q0_P0ours", "A: Q = 0, no bias model"),
             ("G_biasoff_Q0_Qxvictor", "G: + Victor's state noise"),
-            ("H_biasoff_allvictor", "H: all Victor's covariances"),
+            ("H_biasoff_allvictor", "H: covariances from his thesis prose"),
             ("C_biason_Q0", "C: ESN bias model, Q = 0"))
     def draw(plt):
         pub = json.loads((ROOT / V / "summary.json").read_text())["published"]
         fig, ax = plt.subplots(figsize=(TEXTWIDTH, 3.0))
+        # his metric, 0.5((a - 1.2)^2 + (b + 0.4)^2), the one his published values are in
         for i, (r, lab) in enumerate(runs):
-            t, m = mse_t("%s/%s" % (V, r))
-            ax.semilogy(t, m, color=SERIES[i], ls=STYLES[i], label=lab)
-        ax.axhline(pub["MSEc_EKF"], color=INK2, ls=(0, (6, 3)), lw=0.8,
+            h = hist("%s/%s" % (V, r))
+            m = 0.5 * ((h["a"] - 1.2) ** 2 + (h["b"] + 0.4) ** 2)
+            ax.semilogy(h["t"], m, color=SERIES[i], ls=STYLES[i], label=lab)
+        ax.axhline(pub["MSEab_EKF"], color=INK2, ls=(0, (6, 3)), lw=0.8,
                    label="Victor EKF, published (t = 20)")
-        ax.axhline(pub["MSEc_BaEKF"], color=INK2, ls=(0, (2, 2)), lw=0.8,
+        ax.axhline(pub["MSEab_BaEKF"], color=INK2, ls=(0, (2, 2)), lw=0.8,
                    label="Victor BaEKF, published (t = 20)")
         ax.set_xlim(0, 20)
         ax.set_ylim(1e-5, 1e-1)
         ax.set_xlabel("t")
-        ax.set_ylabel(r"MSE$_c$")
+        ax.set_ylabel(r"$\frac{1}{2}[(a-a_t)^2 + (b-b_t)^2]$")
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
         return fig
     srcs = ["%s/%s/ab_history.npz" % (V, r) for r, _ in runs] + [V + "/summary.json"]
@@ -189,18 +191,18 @@ def fig_victor_seeds():
     def draw(plt):
         s = json.loads((ROOT / V / "summary.json").read_text())
         fig, ax = plt.subplots(figsize=(TEXTWIDTH, 2.4))
-        order = (("C", "C: ESN, Q = 0", 3), ("G", "G: + state noise", 1), ("H", "H: all Victor's", 2))
+        order = (("C", "C: ESN, Q = 0", 3), ("G", "G: + state noise", 1), ("H", "H: prose covariances", 2))
         for i, (k, lab, slot) in enumerate(order):
-            v = np.array(s["seeds"][k]["mse_c"])
+            v = np.array(s["seeds"][k]["mse_ab"]["values"])
             ax.plot(v, np.full(v.size, i), "o", ms=5, color=SERIES[slot], mec="white", mew=0.8)
-        for k, ls, lab in (("MSEc_EKF", (0, (6, 3)), "Victor EKF (published)"),
-                           ("MSEc_BaEKF", (0, (2, 2)), "Victor BaEKF (published)")):
+        for k, ls, lab in (("MSEab_EKF", (0, (6, 3)), "Victor EKF (published)"),
+                           ("MSEab_BaEKF", (0, (2, 2)), "Victor BaEKF (published)")):
             ax.axvline(s["published"][k], color=INK2, ls=ls, lw=0.8, label=lab)
         ax.set_yticks(range(3), [o[1] for o in order])
         ax.set_ylim(-0.6, 2.6)
         ax.set_xscale("log")
-        ax.set_xlabel(r"MSE$_c$ at t = 20, six noise seeds each")
-        ax.legend(loc="upper left")
+        ax.legend(loc="lower right")
+        ax.set_xlabel(r"$\frac{1}{2}[(a-a_t)^2 + (b-b_t)^2]$ at t = 20 (Victor's metric), six noise seeds each")
         return fig
     return [V + "/summary.json"], draw
 

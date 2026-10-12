@@ -3,7 +3,7 @@
     python scripts/reporting/export_numbers.py           # write report/generated/numbers.tex
     python scripts/reporting/export_numbers.py --check   # fail if it is stale or a source is missing
 
-The thesis text writes \\MSEcVictorEKFpub, never 6.029e-4. Rules:
+The thesis text writes \\MSEabVictorEKFpub, never 6.029e-4. Rules:
 - every macro comes from a file under results/ or validation/; a missing file
   or key raises, so a stale value can never be emitted;
 - names say where the number is from: ...pub = published by someone else
@@ -136,20 +136,22 @@ def entries():
         E.append((name, fmt, sources, fn))
 
     # published, Victor
-    for name, key, fmt in (("MSEcVictorEKFpub", "MSEc_EKF_6_3", "sci4"),
-                           ("MSEcVictorBaEKFpub", "MSEc_BaEKF_6_3", "sci4"),
+    # his 6.3 headline is a parameter MSE, 0.5(da^2 + db^2): MSEab; his 6.1 one is over c(x)
+    for name, key, fmt in (("MSEabVictorEKFpub", "MSEab_EKF_6_3", "sci4"),
+                           ("MSEabVictorBaEKFpub", "MSEab_BaEKF_6_3", "sci4"),
                            ("MSEcVictorSixOnepub", "MSEc_6_1", "sci4"),
                            ("MachVictorSixThreepub", "mach_6_3", "fix2"),
                            ("DtVictorSixThreepub", "dt_6_3", "sci2"),
                            ("RVictorSixThreepub", "R_6_3", "sci2"),
                            ("PVictorSixThreepub", "P_6_3", "fix2"),
                            ("QVictorSixThreepub", "Q_6_3", "sci2"),
-                           ("QVictorPerUnitTimepub", "Q_per_unit_time_6_3", "fix2"),
+                           ("QVictorBaEKFPerUnitTimepub", "Q_per_unit_time_BaEKF_6_3", "fix2"),
+                           ("QVictorEKFPerUnitTimepub", "Q_per_unit_time_EKF_6_3", "sci2"),
                            ("NoiseVictorpub", "noise_sigma", "fix2"),
                            ("EsnUnitsVictorpub", "esn_units", "int")):
         add(name, fmt, [REF_JSON], lambda k=key: pub("victor", k))
-    add("GapVictorpub", "pct1", [REF_JSON], lambda: 100 * (pub("victor", "MSEc_EKF_6_3")
-        - pub("victor", "MSEc_BaEKF_6_3")) / pub("victor", "MSEc_EKF_6_3"))
+    add("GapVictorpub", "pct1", [REF_JSON], lambda: 100 * (pub("victor", "MSEab_EKF_6_3")
+        - pub("victor", "MSEab_BaEKF_6_3")) / pub("victor", "MSEab_EKF_6_3"))
     # published, Junting
     for f, fl in (("p", "P"), ("u", "U")):
         for n, nl in (("clean", "Clean"), ("noisy", "Noisy")):
@@ -206,16 +208,20 @@ def entries():
 
     # Victor 6.3 on this filter
     for r in ("A", "C", "E2", "F", "G", "H"):
-        add("MSEcSixThree%sOurs" % r.replace("2", "two"), "sci4", [V05],
-            lambda r=r: dig(V05, "runs", r, "mse_c"))
-        add("RatioSixThree%sOurs" % r.replace("2", "two"), "fix2", [V05],
-            lambda r=r: dig(V05, "runs", r, "mse_c") / dig(V05, "published", "MSEc_EKF"))
+        rn = r.replace("2", "two")
+        add("MSEcSixThree%sOurs" % rn, "sci4", [V05], lambda r=r: dig(V05, "runs", r, "mse_c"))
+        add("MSEabSixThree%sOurs" % rn, "sci4", [V05], lambda r=r: dig(V05, "runs", r, "mse_ab"))
+        # on his metric, against his BaEKF
+        add("RatioSixThree%sOurs" % rn, "fix2", [V05],
+            lambda r=r: dig(V05, "runs", r, "mse_ab") / dig(V05, "published", "MSEab_BaEKF"))
     for r in ("B", "D", "E"):
         add("tDivSixThree%sOurs" % r, "fix3", [V05], lambda r=r: dig(V05, "runs", r, "t_fail"))
     for r in ("C", "G", "H"):
-        for stat, sl, f in (("median", "Median", "sci3"), ("min", "Min", "sci3"),
-                            ("max", "Max", "sci3"), ("max_over_min", "Spread", "fix2")):
-            add("Seeds%s%sOurs" % (r, sl), f, [V05], lambda r=r, s=stat: dig(V05, "seeds", r, s))
+        for metric, ml in (("mse_ab", "Ab"), ("mse_c", "C")):
+            for stat, sl, f in (("median", "Median", "sci3"), ("min", "Min", "sci3"),
+                                ("max", "Max", "sci3"), ("max_over_min", "Spread", "fix2")):
+                add("Seeds%s%s%sOurs" % (ml, r, sl), f, [V05],
+                    lambda r=r, m=metric, s=stat: dig(V05, "seeds", r, m, s))
     add("aSixThreeCOurs", "fix5", [V05], lambda: dig(V05, "runs", "C", "a"))
     add("bSixThreeCOurs", "fix5", [V05], lambda: dig(V05, "runs", "C", "b"))
     add("sdaSixThreeHOurs", "fix2", [V05], lambda: dig(V05, "runs", "H", "sd_a"))
