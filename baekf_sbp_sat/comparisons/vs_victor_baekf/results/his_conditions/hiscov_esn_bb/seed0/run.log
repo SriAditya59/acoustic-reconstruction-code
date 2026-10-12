@@ -1,0 +1,34 @@
+chunk 1/20  t = 0.996  a = 3.08420  b = -2.71134
+chunk 2/20  t = 2.000  a = 4.09072  b = -0.59807
+chunk 3/20  t = 2.996  a = 3.87066  b = 0.09874
+chunk 4/20  t = 4.000  a = 3.81754  b = 0.05727
+chunk 5/20  t = 4.996  a = 6.85509  b = -3.01777
+chunk 6/20  t = 6.000  a = 6.65287  b = -2.88731
+chunk 7/20  t = 6.996  a = 4.53164  b = -2.37594
+chunk 8/20  t = 8.000  a = 3.89663  b = -1.38814
+chunk 9/20  t = 8.996  a = 4.05140  b = -1.73680
+chunk 10/20  t = 10.000  a = 4.69638  b = -2.66702
+chunk 11/20  t = 10.996  a = 4.67894  b = -2.43274
+chunk 12/20  t = 12.000  a = 3.53982  b = -3.41211
+Traceback (most recent call last):
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 430, in <module>
+    main()
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 426, in main
+    run(args)
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 221, in run
+    innov = ekf.step(float(t_obs[k]), y_obs[k])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 238, in step
+    self.forecast(t1)
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 199, in forecast
+    self.x, F = self.model.interval(self.x, self.t, gap, self.eps_fd)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 110, in interval
+    op = self.operator(a, b)
+         ^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 79, in operator
+    return build_operator(cfg, self.forcing_fn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\solver_new\src\acoustic_solver_variable_c_mach.py", line 297, in build_operator
+    raise ValueError("c(x) must be positive on the grid; min c = %g"
+ValueError: c(x) must be positive on the grid; min c = -0.0350674

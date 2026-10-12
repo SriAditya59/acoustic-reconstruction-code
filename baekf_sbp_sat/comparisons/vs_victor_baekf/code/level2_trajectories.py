@@ -5,7 +5,7 @@
 His trajectories are data, not pixels: references/victor_extracted/victor_ab_trajectory.csv
 (his 6.3 BaEKF log, every 2500 steps, 4 decimals; his 6.3 EKF log, start of each unit).
 Ours: ab_history.npz of the runs on his conditions (vs_victor_ekf: his EKF's; his_conditions:
-his BaEKF's, noise seed 0). For each trajectory: first time a crosses 1.2 and b crosses -0.4
+his BaEKF's, noise seed 1, since seed 0 diverges before the ESN washout). For each trajectory: first time a crosses 1.2 and b crosses -0.4
 (both start on the far side), the largest excursion past truth after that crossing, and the
 final values with his metric 0.5(da^2 + db^2) and the MSE over c(x).
 

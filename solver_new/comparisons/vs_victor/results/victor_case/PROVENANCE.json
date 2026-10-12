@@ -1,14 +1,14 @@
 {
-  "git_sha": "58c0800da5dffb4d145f28a8cf108426c783828f",
-  "git_dirty": false,
-  "command": "python.exe scripts/validation/compare_victor_reference.py",
+  "git_sha": "32d71e91aa5c701377db3792ecc92ca859f99634",
+  "git_dirty": true,
+  "command": "python.exe solver_new/comparisons/vs_victor/code/compare_victor_reference.py",
   "argv": [
-    "scripts/validation/compare_victor_reference.py"
+    "solver_new/comparisons/vs_victor/code/compare_victor_reference.py"
   ],
-  "utc": "2026-10-11T22:42:10+00:00",
+  "utc": "2026-10-12T02:00:47+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 4234.89,
+  "wall_seconds": 3281.34,
   "forcing_key": "victor_wave600"
 }

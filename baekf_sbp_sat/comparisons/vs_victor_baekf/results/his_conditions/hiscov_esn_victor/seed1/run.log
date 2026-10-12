@@ -1,0 +1,23 @@
+chunk 1/20  t = 0.996  a = 3.28527  b = -2.53123
+Traceback (most recent call last):
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 430, in <module>
+    main()
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 426, in main
+    run(args)
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\runs\run_ekf.py", line 221, in run
+    innov = ekf.step(float(t_obs[k]), y_obs[k])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 238, in step
+    self.forecast(t1)
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 199, in forecast
+    self.x, F = self.model.interval(self.x, self.t, gap, self.eps_fd)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 110, in interval
+    op = self.operator(a, b)
+         ^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\ekf\src\ekf.py", line 79, in operator
+    return build_operator(cfg, self.forcing_fn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\solver_new\src\acoustic_solver_variable_c_mach.py", line 297, in build_operator
+    raise ValueError("c(x) must be positive on the grid; min c = %g"
+ValueError: c(x) must be positive on the grid; min c = -0.104677
