@@ -1,11 +1,11 @@
-"""Build Report.pdf: the Makefile's steps, for machines without make.
+"""Build report/ThesisTemplate/Report.pdf.
 
     python report/build.py          # check figures, regenerate numbers, compile
     python report/build.py --clean  # remove LaTeX build products
 
-1. report/tools/export_figures.py --check  (fails if a figure is missing or stale)
-2. report/tools/export_numbers.py          (report/generated/numbers.tex)
-3. latexmk -pdf Report.tex                      (pdflatex + bibtex)
+1. env/tools/export_figures.py --check  (fails if a figure is missing or stale; report/media/)
+2. env/tools/export_numbers.py          (report/generated/numbers.tex)
+3. latexmk -pdf Report.tex              (in report/ThesisTemplate/: pdflatex + bibtex)
 4. makeindex Report.nlo -s nomencl.ist -o Report.nls
 5. latexmk -pdf -g Report.tex                   (recompile with the nomenclature)
 Prints the page count at the end.
@@ -17,8 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPORT = Path(__file__).resolve().parent
-ROOT = REPORT.parent
+# the TFD template the user dropped in on 2026-10-12; media/ and generated/ stay one level up
+REPORT = Path(__file__).resolve().parent / "ThesisTemplate"
+ROOT = REPORT.parents[1]
 
 
 def run(cmd, cwd):
@@ -47,14 +48,14 @@ def main():
             (REPORT / f).unlink(missing_ok=True)
         return
     py = sys.executable
-    run([py, "report/tools/export_figures.py", "--check"], ROOT)
-    run([py, "report/tools/export_numbers.py"], ROOT)
+    run([py, "env/tools/export_figures.py", "--check"], ROOT)
+    run([py, "env/tools/export_numbers.py"], ROOT)
     tex = ["-pdf", "-interaction=nonstopmode", "-halt-on-error", "Report.tex"]
     run(["latexmk"] + tex, REPORT)
     run(["makeindex", "Report.nlo", "-s", "nomencl.ist", "-o", "Report.nls"], REPORT)
     run(["latexmk", "-g"] + tex, REPORT)
     n = pages(REPORT / "Report.pdf")
-    print("report/Report.pdf: %s pages" % n)
+    print("report/ThesisTemplate/Report.pdf: %s pages" % n)
 
 
 if __name__ == "__main__":

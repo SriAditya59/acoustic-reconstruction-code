@@ -1,0 +1,32 @@
+{
+  "open_loop_vs_twin_truth": {
+    "a=1.2, b=-0.4 (truth)": {
+      "mic_mse": 3.2907192920004875e-31,
+      "max_abs": 0.46027353870136767
+    },
+    "a=0.032, b=-0.090 (filter's t=20 answer)": {
+      "mic_mse": 2.4579933180580222,
+      "max_abs": 13.32737952341118
+    },
+    "a=0, b=0": {
+      "mic_mse": NaN,
+      "max_abs": NaN
+    }
+  },
+  "growth": {
+    "victor_inlet": {
+      "max_growth_rate": 0.19327215407543363,
+      "e_fold_time": 5.1740510927906485,
+      "amplification_at_t20": 47.72441355388087,
+      "amplification_at_t40": 2277.619649061848,
+      "n_unstable_modes": 22
+    },
+    "sat_inlet": {
+      "max_growth_rate": 0.19336215017810687,
+      "e_fold_time": 5.171642946041378,
+      "amplification_at_t20": 47.81039113158234,
+      "amplification_at_t40": 2285.8335001548876,
+      "n_unstable_modes": 16
+    }
+  }
+}

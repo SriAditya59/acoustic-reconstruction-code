@@ -1,0 +1,18 @@
+{
+  "kind": "group directory",
+  "children": [
+    "R_default",
+    "R_x0.0909",
+    "R_x0.909",
+    "R_x9.09",
+    "R_x90.9",
+    "R_x909"
+  ],
+  "files": [
+    "launch.sh",
+    "r_sweep_ab.png",
+    "r_trust_report.json"
+  ],
+  "written_by": "backfill_provenance.py (now env/tools/)",
+  "note": "an index; each child directory has its own PROVENANCE.json."
+}

@@ -1,0 +1,2 @@
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\external\victor_baekf\src\create.py:485: RuntimeWarning: invalid value encountered in divide
+  _RS = [CR(_y_raw_corr, yy[lag:N_corr + lag] / np.max(yy[lag:N_corr + lag]))[1] for lag in lags]

@@ -3,13 +3,46 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .vscode/
+.DS_Store
 
 # raw fields and filter state: large, regenerable
 *.npz
 chunks/
 truth*.npz
 
-# every area's results/ and every comparison's results/: only summaries are tracked
+# results_all/: only summaries are tracked
+results_all/**
+!results_all/**/
+!results_all/**/*.json
+!results_all/**/*.md
+!results_all/**/*.log
+!results_all/**/*.csv
+!results_all/new_baekf/bandwidth_sweep/*.pdf
+results_all/**/chunks/**
+
+# LaTeX build products
+report/ThesisTemplate/*.aux
+report/ThesisTemplate/*.log
+report/ThesisTemplate/*.out
+report/ThesisTemplate/*.toc
+report/ThesisTemplate/*.lof
+report/ThesisTemplate/*.lot
+report/ThesisTemplate/*.nlo
+report/ThesisTemplate/*.nls
+report/ThesisTemplate/*.ilg
+report/ThesisTemplate/*.bbl
+report/ThesisTemplate/*.blg
+report/ThesisTemplate/*.fls
+report/ThesisTemplate/*.fdb_latexmk
+report/ThesisTemplate/*.synctex.gz
+report/ThesisTemplate/Chapters/*.aux
+report/ThesisTemplate/Report.pdf
+
+# archive/: untracked raw material there was never in git
+archive/results/
+archive/externals_victor_baekf/
+archive/pycache_*/
+# the old pattern for per-area results/ folders, kept for anything still under archive/
 **/results/**
 !**/results/**/
 !**/results/**/*.json
@@ -17,29 +50,8 @@ truth*.npz
 !**/results/**/*.log
 !**/results/**/*.csv
 **/results/**/chunks/**
-
-# LaTeX build products
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.lof
-report/*.lot
-report/*.nlo
-report/*.nls
-report/*.ilg
-report/*.bbl
-report/*.blg
-report/*.fls
-report/*.fdb_latexmk
-report/*.synctex.gz
-report/Chapters/*.aux
-report/Report.pdf
-
-# kept last so nothing above re-includes them
 archive/results/
-archive/externals_victor_baekf/
-archive/pycache_*/
+
 # third-party material: on disk for reference, not redistributed
 references/victor_original/
 references/pdfs/Master_Thesis_Barrero.pdf

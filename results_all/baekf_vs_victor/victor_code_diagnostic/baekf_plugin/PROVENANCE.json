@@ -1,0 +1,12 @@
+{
+  "kind": "group directory",
+  "children": [],
+  "files": [
+    "PLUGIN_REPORT.md",
+    "full_run_report.json",
+    "short_run_report.json",
+    "truth_amplitude_report.json"
+  ],
+  "written_by": "backfill_provenance.py (now env/tools/)",
+  "note": "an index; each child directory has its own PROVENANCE.json."
+}

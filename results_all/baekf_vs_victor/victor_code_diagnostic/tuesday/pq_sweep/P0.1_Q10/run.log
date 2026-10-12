@@ -1,0 +1,113 @@
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\external\victor_baekf\src\create.py:485: RuntimeWarning: invalid value encountered in divide
+  _RS = [CR(_y_raw_corr, yy[lag:N_corr + lag] / np.max(yy[lag:N_corr + lag]))[1] for lag in lags]
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\external\victor_baekf\src\ML_models\EchoStateNetwork.py:1046: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\.venv_baekf\Lib\site-packages\scipy\interpolate\_interpolate.py:712: RuntimeWarning: invalid value encountered in divide
+  slope = (y_hi - y_lo) / (x_hi - x_lo)[:, None]
+Rerun training data
+There are 7/10 fixed points
+Yes correlation_based_training
+
+ ----------------- HYPERPARAMETER SEARCH ------------------
+ 4x4 grid and 4 points with Bayesian Optimization
+		 rho	 sigma_in	 tikh	 MSE val 
+1	 4.000e-01	 1.000e-07	 1.000e-16	 -3.8075
+2	 4.000e-01	 2.154e-06	 1.000e-16	 -3.8210
+3	 4.000e-01	 4.642e-05	 1.000e-16	 -3.8471
+4	 4.000e-01	 1.000e-03	 1.000e-16	 -3.6044
+5	 5.667e-01	 1.000e-07	 1.000e-16	 -3.8613
+6	 5.667e-01	 2.154e-06	 1.000e-16	 -3.8575
+7	 5.667e-01	 4.642e-05	 1.000e-16	 -3.8808
+8	 5.667e-01	 1.000e-03	 1.000e-16	 -3.6757
+9	 7.333e-01	 1.000e-07	 1.000e-16	 -3.8970
+10	 7.333e-01	 2.154e-06	 1.000e-16	 -3.8957
+11	 7.333e-01	 4.642e-05	 1.000e-16	 -3.9050
+12	 7.333e-01	 1.000e-03	 1.000e-16	 -3.9006
+13	 9.000e-01	 1.000e-07	 1.000e-16	 -3.3672
+14	 9.000e-01	 2.154e-06	 1.000e-16	 -3.5629
+15	 9.000e-01	 4.642e-05	 1.000e-16	 -3.5704
+16	 9.000e-01	 1.000e-03	 1.000e-16	 -3.5689
+17	 7.292e-01	 1.121e-04	 1.000e-16	 -3.9691
+18	 7.195e-01	 1.091e-04	 1.000e-16	 -3.9984
+19	 6.842e-01	 1.457e-04	 1.000e-16	 -4.0017
+20	 7.064e-01	 1.264e-04	 1.000e-16	 -3.9974
+seed 0 	 Optimal hyperparameters: [0.684185748131318, -3.836477600300954], 1e-16, MSE: -4.001716505205843
+{
+  "t_stop": 20.0,
+  "dt": 1e-05,
+  "dimX": 51,
+  "steps": 2000001,
+  "truth_source": "ours",
+  "r_scale": null,
+  "r_diag": null,
+  "R0_diag": [
+    0.04,
+    0.04,
+    0.04,
+    0.044630005893497825,
+    0.051520998885080674,
+    0.06329562964065197,
+    0.07102998746651333,
+    0.07243158894605574,
+    0.06243847158397617,
+    0.04
+  ],
+  "convention": "baekf",
+  "jacobian": "batched",
+  "forcing_in_filter": false,
+  "inlet": "sat",
+  "p0_scale": 0.1,
+  "q_scale": 10.0,
+  "P0_ab": [
+    0.004000000000000001,
+    0.0010000000000000002
+  ],
+  "Q_ab": [
+    5e-05,
+    5e-05
+  ],
+  "chunks": 3,
+  "chunk_t": 1.0,
+  "save_every": 10,
+  "resumed_from_chunk": 0,
+  "a_final": 0.16718476885611355,
+  "b_final": -0.40217864841518974,
+  "a_err_pct": -86.0679359286572,
+  "b_err_pct": -0.5446621037974303,
+  "a_t_within_5pct": 0.25920000000000004,
+  "b_t_within_5pct": 2.9920000000000004,
+  "a_ref": 1.169,
+  "b_ref": -0.387,
+  "a_minus_ref": -1.0018152311438864,
+  "b_minus_ref": -0.015178648415189733,
+  "a_last_unit_min": 0.16219426162174838,
+  "a_last_unit_max": 0.9142745555776121,
+  "b_last_unit_min": -1.7120513212429085,
+  "b_last_unit_max": -0.3917638810269928,
+  "max_abs_bias": 0.0,
+  "max_abs_J": 0.0,
+  "jacobian_absdiff": 1.397779669787269e-10,
+  "jacobian_reldiff": 1.3977796695918903e-10,
+  "esn_warmup_error": "IndexError: index 0 is out of bounds for axis 0 with size 0",
+  "esn_jacobian_error": "ValueError: operands could not be broadcast together with shapes (20,1) (10,1) ",
+  "innov_rms_final": 0.025797972906302525,
+  "mic_pressure_mse": 4.564362178924068e-06,
+  "mic_amp": [
+    0.8166050546048282,
+    0.819953914438703,
+    0.9307287147028167,
+    1.056290749432866,
+    1.1349118785734058,
+    1.2579311352440161,
+    1.3325725821368355,
+    1.3456558711837858,
+    1.2493845643353387,
+    0.968811914360936
+  ],
+  "peak_memory_mb": 1912.41015625,
+  "seconds": {
+    "solver": 0.0,
+    "esn": 88.82414698600769,
+    "loop": 848.2760891914368
+  }
+}

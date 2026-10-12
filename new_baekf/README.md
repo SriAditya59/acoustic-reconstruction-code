@@ -1,0 +1,29 @@
+# new_baekf/: the bias-aware EKF (ESN bias model)
+
+An echo state network learns the model error of a filter that ignores the mean flow (truth
+M > 0, filter M = 0) and corrects the forecast at the mics inside the EKF of `new_ekf/`.
+Imports from `new_solver/` and `new_ekf/`; nothing imports from here.
+
+| file | what |
+|---|---|
+| `src/bias_esn.py` | `ESN`, `ESNBias` (the filter's bias slot), `assert_bias_live` (a dead bias is an error, not a result) |
+| `runs/train_bias_esn.py` | trains one ESN per Mach number on generated ducts; hyperparameters picked in closed loop on a held-out duct. `--forcing {broadband, victor_wave600}`, `--convention` |
+| `runs/run_baekf.py` | `new_ekf/runs/run_ekf.py` with the ESN plugged in; same arguments plus `--bias-esn PATH`, `--allow-esn-mach-mismatch` (recorded); checks the ESN's mics and Mach against the run |
+| `tests/test_bias_esn.py` | ESN, bias slot, dead-bias guard |
+
+Results (`results_all/new_baekf/`; numbers in `report/generated/numbers.tex`):
+
+- Stage 2B, 20 training ducts: the a-gap of the M = 0 filter 87–95 % closed; b 89 % at
+  M = 0.1 / 0.2; at M = 0.3 b overshoots to +25 %.
+- On Victor's §6.3 conditions, his forcing and his prior the bias-aware filter does not beat
+  his 5.677·10⁻⁴: `comparisons_codes_all/baekf_vs_victor/README.md`.
+- ESNs for his conditions: `results_all/new_baekf/bias_esn_training/n20_M0.15_baekfmics_{bb,victor}`;
+  hyperparameters selected from prior (1, 0) because from (4, −2) every candidate diverged.
+
+```bash
+.venv_baekf/Scripts/python.exe new_baekf/runs/train_bias_esn.py --mach 0.1,0.2,0.3
+```
+
+```bash
+.venv_baekf/Scripts/python.exe new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --bias-esn results_all/new_baekf/bias_esn_training/n20_M0.15/esn_M0.15.npz --outdir results_all/new_baekf/<name>
+```

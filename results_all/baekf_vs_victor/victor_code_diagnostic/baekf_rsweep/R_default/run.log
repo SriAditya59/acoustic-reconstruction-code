@@ -1,0 +1,102 @@
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\external\victor_baekf\src\create.py:485: RuntimeWarning: invalid value encountered in divide
+  _RS = [CR(_y_raw_corr, yy[lag:N_corr + lag] / np.max(yy[lag:N_corr + lag]))[1] for lag in lags]
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\external\victor_baekf\src\ML_models\EchoStateNetwork.py:1046: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+C:\Projects\Sem_Thesis\acoustic_reconstruction_benchmark_v5_extended\.venv_baekf\Lib\site-packages\scipy\interpolate\_interpolate.py:712: RuntimeWarning: invalid value encountered in divide
+  slope = (y_hi - y_lo) / (x_hi - x_lo)[:, None]
+Rerun training data
+There are 7/10 fixed points
+Yes correlation_based_training
+
+ ----------------- HYPERPARAMETER SEARCH ------------------
+ 4x4 grid and 4 points with Bayesian Optimization
+		 rho	 sigma_in	 tikh	 MSE val 
+1	 4.000e-01	 1.000e-07	 1.000e-16	 -3.8306
+2	 4.000e-01	 2.154e-06	 1.000e-16	 -3.8574
+3	 4.000e-01	 4.642e-05	 1.000e-16	 -3.8863
+4	 4.000e-01	 1.000e-03	 1.000e-16	 -3.6449
+5	 5.667e-01	 1.000e-07	 1.000e-16	 -3.8916
+6	 5.667e-01	 2.154e-06	 1.000e-16	 -3.8980
+7	 5.667e-01	 4.642e-05	 1.000e-16	 -3.9229
+8	 5.667e-01	 1.000e-03	 1.000e-16	 -3.7162
+9	 7.333e-01	 1.000e-07	 1.000e-16	 -3.9366
+10	 7.333e-01	 2.154e-06	 1.000e-16	 -3.9403
+11	 7.333e-01	 4.642e-05	 1.000e-16	 -3.9499
+12	 7.333e-01	 1.000e-03	 1.000e-16	 -3.9453
+13	 9.000e-01	 1.000e-07	 1.000e-16	 -3.4520
+14	 9.000e-01	 2.154e-06	 1.000e-16	 -3.6376
+15	 9.000e-01	 4.642e-05	 1.000e-16	 -3.6447
+16	 9.000e-01	 1.000e-03	 1.000e-16	 -3.6430
+17	 7.379e-01	 1.264e-04	 1.000e-16	 -4.0145
+18	 7.476e-01	 1.200e-04	 1.000e-16	 -4.0461
+19	 7.702e-01	 3.147e-04	 1.000e-16	 -4.0016
+20	 7.526e-01	 1.737e-04	 1.000e-16	 -4.0248
+seed 0 	 Optimal hyperparameters: [0.7475761775299575, -3.9208617451957433], 1e-16, MSE: -4.046142871659162
+{
+  "t_stop": 20.0,
+  "dt": 1e-05,
+  "dimX": 51,
+  "steps": 2000001,
+  "truth_source": "ours",
+  "r_scale": null,
+  "r_diag": null,
+  "R0_diag": [
+    0.04,
+    0.04,
+    0.04,
+    0.04,
+    0.04552592864217802,
+    0.05594709085648429,
+    0.06294002965568729,
+    0.06481121595214445,
+    0.056539728044035564,
+    0.04
+  ],
+  "convention": "baekf",
+  "jacobian": "batched",
+  "forcing_in_filter": false,
+  "chunks": 3,
+  "chunk_t": 1.0,
+  "save_every": 1,
+  "resumed_from_chunk": 0,
+  "a_final": 0.9105598249738934,
+  "b_final": -0.9533174918367442,
+  "a_err_pct": -24.120014585508876,
+  "b_err_pct": -138.32937295918603,
+  "a_t_within_5pct": 2.5108300000000003,
+  "b_t_within_5pct": null,
+  "a_ref": 1.169,
+  "b_ref": -0.387,
+  "a_minus_ref": -0.2584401750261066,
+  "b_minus_ref": -0.5663174918367442,
+  "a_last_unit_min": 0.910405473615408,
+  "a_last_unit_max": 1.6411048108275248,
+  "b_last_unit_min": -1.6962688788839013,
+  "b_last_unit_max": -0.948552511610874,
+  "max_abs_bias": 0.0,
+  "max_abs_J": 0.0,
+  "jacobian_absdiff": 1.397779669787269e-10,
+  "jacobian_reldiff": 1.3977796695918903e-10,
+  "esn_warmup_error": "IndexError: index 0 is out of bounds for axis 0 with size 0",
+  "esn_jacobian_error": "ValueError: operands could not be broadcast together with shapes (20,1) (10,1) ",
+  "innov_rms_final": 0.02466181697919638,
+  "mic_pressure_mse": 4.769249884294733e-06,
+  "mic_amp": [
+    0.7766706849088831,
+    0.7586496195213426,
+    0.8601283796534407,
+    0.9852929309520128,
+    1.0668402954774676,
+    1.1826568696845705,
+    1.2543925786579664,
+    1.2729023524228444,
+    1.1889042018181655,
+    0.9138916571718896
+  ],
+  "peak_memory_mb": 1910.56640625,
+  "seconds": {
+    "solver": 0.0,
+    "esn": 61.61792302131653,
+    "loop": 478.0283749103546
+  }
+}
