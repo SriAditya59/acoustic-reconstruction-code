@@ -48,6 +48,7 @@ FMT = {
     "sci3": lambda v: _sci(v, 3),       # spreads, residuals, round-off
     "sci2": lambda v: _sci(v, 2),
     "fix5": lambda v: "%.5f" % v,       # a, b
+    "fix4": lambda v: "%.4f" % v,       # a, b from Victor's logs (printed to 4 decimals)
     "fix3": lambda v: "%.3f" % v,       # NMSE, correlation, t
     "fix2": lambda v: "%.2f" % v,       # convergence order, ratios
     "pct1": lambda v: "%.1f" % v,       # percent, value already in %
@@ -118,6 +119,8 @@ V06 = "baekf_sbp_sat/comparisons/vs_victor_baekf/results/openloop_fig623/openloo
 V07 = "ekf/comparisons/vs_mmm/results/mmm_cross_check/mmm_cross_check.json"
 S1 = "ekf/results/stage1_baseline"
 S2B = "baekf_sbp_sat/results/bias_stage2b_esn/n20"
+HC = "baekf_sbp_sat/comparisons/vs_victor_baekf/results/his_conditions/summary.json"
+L2 = "baekf_sbp_sat/comparisons/vs_victor_baekf/results/level2/level2.json"
 
 
 def mmm_case(name):
@@ -226,6 +229,26 @@ def entries():
     add("bSixThreeCOurs", "fix5", [V05], lambda: dig(V05, "runs", "C", "b"))
     add("sdaSixThreeHOurs", "fix2", [V05], lambda: dig(V05, "runs", "H", "sd_a"))
     add("sdaSixThreeCOurs", "sci2", [V05], lambda: dig(V05, "runs", "C", "sd_a"))
+
+    # Victor's 6.3 conditions, forcing and prior (his metric, medians over six seeds)
+    for c, cl in (("off_ours_prior", "OffOursPrior"), ("esn_bb_ours_prior", "ESNBbOursPrior"),
+                  ("esn_victor_ours_prior", "ESNVictorOursPrior"), ("off", "OffHisPrior"),
+                  ("esn_victor", "ESNVictorHisPrior"), ("hiscov_off", "HisCovOff")):
+        add("MSEabHisCond%sOurs" % cl, "sci3", [HC], lambda c=c: dig(HC, "baekf", c, "mse_ab", "median"))
+        add("RatioHisCond%sOurs" % cl, "fix2", [HC],
+            lambda c=c: dig(HC, "baekf", c, "mse_ab", "median") / dig(HC, "published", "BaEKF"))
+        add("DivergedHisCond%sOurs" % cl, "int", [HC], lambda c=c: dig(HC, "baekf", c, "n_diverged"))
+    for c, cl in (("hiscov_esn_bb", "HisCovESNBb"), ("hiscov_esn_victor", "HisCovESNVictor")):
+        add("DivergedHisCond%sOurs" % cl, "int", [HC], lambda c=c: dig(HC, "baekf", c, "n_diverged"))
+    for r, rl in (("EKF_ours_prior", "OursPrior"), ("EKF_his_prior", "HisPrior"), ("EKF_his_cov", "HisCov")):
+        add("MSEabHisCondEKF%sOurs" % rl, "sci3", [HC], lambda r=r: dig(HC, "ekf", r, "mse_ab"))
+    # his own logs (extracted from his notebooks), parsed in level2.json
+    add("aVictorBaEKFlog", "fix4", [L2], lambda: dig(L2, "his_BaEKF", "a_end"))
+    add("bVictorBaEKFlog", "fix4", [L2], lambda: dig(L2, "his_BaEKF", "b_end"))
+    add("MSEabVictorBaEKFlog", "sci3", [L2], lambda: dig(L2, "his_BaEKF", "mse_ab_end"))
+    add("tCrossVictorBaEKFlog", "fix3", [L2], lambda: dig(L2, "his_BaEKF", "a_crosses_truth_at"))
+    add("aVictorEKFlogTnineteen", "fix5", [L2], lambda: dig(L2, "his_EKF", "a_end"))
+    add("tCrossHisCovOurs", "fix3", [L2], lambda: dig(L2, "ours, his BaEKF cov., bias off", "a_crosses_truth_at"))
 
     # open-loop bias
     for m, ml in ((0.1, "One"), (0.15, "OneFive"), (0.2, "Two"), (0.3, "Three")):

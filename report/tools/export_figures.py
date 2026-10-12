@@ -251,7 +251,40 @@ def fig_mmm():
     return [D], draw
 
 
+def fig_victor_level2():
+    """His a(t), b(t) from his notebook logs against ours on his conditions, his prior."""
+    import csv
+    csvp = "references/victor_extracted/victor_ab_trajectory.csv"
+    BA = "baekf_sbp_sat/comparisons/vs_victor_baekf/results/his_conditions"
+    runs = (("ekf/comparisons/vs_victor_ekf/results/EKF_his_cov", "ours: his EKF conditions and covariances"),
+            (BA + "/hiscov_off/seed1", "ours: his BaEKF conditions and covariances, bias off"),
+            (BA + "/esn_victor/seed1", "ours: his BaEKF conditions, our covariances, ESN"))
+    def draw(plt):
+        rows = list(csv.DictReader(open(ROOT / csvp)))
+        fig, ax = plt.subplots(2, 1, figsize=(TEXTWIDTH, 4.0), sharex=True)
+        for src, ls, lab in (("BaEKF_ab_acoustic_forcing_c_param_convective_test", "-", "Victor BaEKF (his log)"),
+                             ("EKF_acoustic_forcing_c_param_copy", "--", "Victor EKF (his log)")):
+            r = [x for x in rows if x["source"] == src]
+            t = np.array([float(x["t"]) for x in r])
+            for k, axi in (("a", ax[0]), ("b", ax[1])):
+                axi.plot(t, [float(x[k]) for x in r], color=INK, ls=ls, lw=1.2, label=lab)
+        for i, (run, lab) in enumerate(runs):
+            h = hist(run)
+            prior = json.loads((ROOT / run / "report.json").read_text())["prior"]
+            t = np.concatenate([[0.0], h["t"]])
+            ax[0].plot(t, np.concatenate([[prior["a0"]], h["a"]]), color=SERIES[i], lw=0.9, label=lab)
+            ax[1].plot(t, np.concatenate([[prior["b0"]], h["b"]]), color=SERIES[i], lw=0.9)
+        for axi, v, k in ((ax[0], 1.2, "a"), (ax[1], -0.4, "b")):
+            axi.axhline(v, color=INK2, ls=":", lw=0.8)
+            axi.set_ylabel(k)
+        ax[1].set_xlabel("t")
+        ax[0].legend(loc="upper center", bbox_to_anchor=(0.5, -1.55), ncol=2, fontsize=7)
+        return fig
+    return [csvp] + [r + "/ab_history.npz" for r, _ in runs], draw
+
+
 FIGURES = {
+    "fig_victor_level2": fig_victor_level2,
     "fig_stage1_ab": fig_stage1_ab,
     "fig_mach_sweep": fig_mach_sweep,
     "fig_ablation_q": fig_ablation_q,

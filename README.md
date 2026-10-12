@@ -1,51 +1,55 @@
 # Speed-of-sound estimation in a duct: EKF on an energy-stable LEE solver
 
 Semester thesis, Chair of Thermofluid Dynamics, TU Munich. 1D linearised Euler equations
-with c(x) = a + b x and mean flow, SBP(4,2) + SAT boundaries + RK4, energy-stable. An
-extended Kalman filter estimates (a, b) from microphone pressures; an echo state network
-learns the model error left by a filter that ignores the mean flow. The work is compared
-against Yao et al. (SSRN 5847090) and Barrero (master's thesis, TUM 2026).
+with c(x) = a + b x and mean flow, SBP(4,2) + SAT + RK4, energy-stable. An extended Kalman
+filter estimates (a, b) from microphone pressures; an echo state network learns the model
+error of a filter that ignores the mean flow. Compared against Yao et al. (SSRN 5847090) and
+Barrero (master's thesis, TUM 2026).
 
-## Layout
+## Layout: four work areas
 
-| folder | what it holds |
+| folder | contents |
 |---|---|
-| `src/` | the solver, the EKF (`ekf.py`), the ESN bias model (`bias_esn.py`), MMM (`mmm.py`), the predecessor solvers for comparison |
-| `scripts/production/` | `run_ekf.py` (filter driver), `train_bias_esn.py`, `compare_ekf_runs.py`; output lands in `results/` |
-| `scripts/validation/` | every comparison and verification driver; output lands in `validation/` |
-| `scripts/reporting/` | `export_figures.py`, `export_numbers.py`, `provenance.py`, `backfill_provenance.py`, `migrate_configs.py` |
-| `results/` | the thesis contribution, see `results/README.md` |
-| `validation/` | evidence that the code reproduces, or fails to reproduce, predecessor work; start at `validation/README.md` |
+| `solver_new/` | our SBP-SAT solver: `src/`, `runs/`, `results/`, `comparisons/vs_junting`, `comparisons/vs_victor` |
+| `ekf/` | our EKF (the bias-off baseline): `src/`, `runs/`, `results/`, `comparisons/vs_victor_ekf`, `comparisons/vs_mmm` |
+| `baekf_sbp_sat/` | our bias-aware EKF (ESN): `src/`, `runs/`, `results/`, `comparisons/vs_victor_baekf` |
+| `references/` | read-only inputs and what is extracted from them: PDFs, Victor's code (`victor_original/`, not in git), forcing records, `REFERENCE_VALUES.md`, `FORCING_REGISTRY.md`, `victor_extracted/` |
+| `common/` | shared code (`src/`) and repo tools (`tools/`) |
 | `report/` | the LaTeX thesis; figures and numbers are generated, never typed |
+| `env/` | environment files |
 | `tests/` | pytest suite |
-| `data/` | Victor's forcing record |
-| `externals/victor_baekf/` | Victor's code as received, read-only, gitignored |
-| `archive/` | the finished diagnostic of Victor's BaEKF (`archive/TUESDAY_22-09.md`) and superseded material, kept, not used |
+| `archive/` | everything superseded, never deleted (`archive/LAYOUT_MIGRATION.md` maps old paths) |
 
-`WHY_VICTOR_BAEKF_FAILS.pdf` is the write-up of the diagnostic.
+`<area>/results/` holds only that area's own output. Each comparison owns its `code/` and
+`results/` and a write-up.
+
+## Comparisons with predecessor work (start here)
+
+| comparison | write-up | headline |
+|---|---|---|
+| solver vs Junting | `solver_new/comparisons/vs_junting/COMPARISON.md` | collapse to her case at round-off (1.35e-15); reflection 1.29 %; forcing **synthetic-equivalent** (her record was never handed over) |
+| solver vs Victor | `solver_new/comparisons/vs_victor/COMPARISON.md` | reflection 1.62 %; head-to-head correlation 0.977; his operator unstable (+0.19327) |
+| our EKF vs Victor's EKF | `ekf/comparisons/vs_victor_ekf/results/` (in the BaEKF conclusion) | on his conditions and prior: 9.0e-3 from our prior, 3.44 from his (his 6.029e-4) |
+| our BaEKF vs Victor's BaEKF | `baekf_sbp_sat/comparisons/vs_victor_baekf/CONCLUSION.md` | **does not beat** his 5.677e-4 on his forcing, conditions and prior; ledger with D1–D9 |
+| MMM | `ekf/comparisons/vs_mmm/results/mmm_cross_check/FINDING.md` | 21 % and 51.5 % are both right, on different ducts |
+| his thesis vs his code | `references/victor_extracted/PROSE_VS_CODE_DIFF.md` | his §6.3 "MSE_c" is a parameter MSE; his two filters used different covariances, data and mics |
 
 ## Reproduce
 
-Victor's code needs numpy < 2: everything runs in `.venv_baekf` (`requirements-baekf.txt`).
+Everything runs in `.venv_baekf` (numpy < 2 for Victor's code; `env/README.md`).
 
 ```bash
 .venv_baekf/Scripts/python.exe -m pytest tests -q
 ```
 
 ```bash
-.venv_baekf/Scripts/python.exe scripts/validation/run_all.py
+.venv_baekf/Scripts/python.exe solver_new/runs/run_all.py
 ```
 
 ```bash
 .venv_baekf/Scripts/python.exe report/build.py
 ```
 
-`run_all.py` regenerates `validation/01-03` (~35 min alone). The other validation folders
-each have their driver named in `validation/README.md`. Every output directory carries a
-`PROVENANCE.json` (git SHA, dirty flag, command, time, versions, wall time); a directory
-without one is not citable. `report/build.py` (or `make` in `report/`) checks that every
-figure is newer than its data, regenerates `report/generated/numbers.tex` from the result
-JSONs, and compiles `report/Report.pdf`.
-
-A `run_ekf.py` run is chunked and resumes from its last finished chunk.
-`chunks/config.json` pins the settings, with paths stored relative to the repo root.
+Every output directory carries a `PROVENANCE.json` (git SHA, dirty flag, command, time,
+versions, wall time, and for filter runs the forcing registry key and the prior). Results
+from before provenance existed say so, with a reconstructed equivalent command.
