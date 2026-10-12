@@ -227,6 +227,14 @@ def fig_bias_openloop():
     return [D + "/openloop.json"] + [D + "/openloop_M%s.npz" % m for m in machs], draw
 
 
+def fig_bandwidth_identifiability():
+    src = "results_all/new_baekf/bandwidth_sweep/summary.json"
+    def draw(plt):
+        from new_baekf.runs.bandwidth_sweep import draw as sweep_draw
+        return sweep_draw(plt, json.loads((ROOT / src).read_text(encoding="utf-8")))
+    return [src], draw
+
+
 def fig_mmm():
     D = "results_all/mmm_cross_check/mmm_cross_check/mmm_cross_check.json"
     def draw(plt):
@@ -293,6 +301,7 @@ FIGURES = {
     "fig_victor_seeds": fig_victor_seeds,
     "fig_bias_openloop": fig_bias_openloop,
     "fig_mmm": fig_mmm,
+    "fig_bandwidth_identifiability": fig_bandwidth_identifiability,
 }
 
 

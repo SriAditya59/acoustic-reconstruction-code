@@ -55,6 +55,7 @@ c(x). Medians over six noise seeds where seeded. Full tables: `baekf_vs_victor/R
 | BaEKF at t = 20, his BaEKF conditions, his prior | our covariances, with or without ESN: 1 of 6 diverge, the rest end at b ≈ +1.8 … +3.2, his metric 1.96–6.53; his covariances + ESN: 11 of 12 diverge | 5.677·10⁻⁴ | [V] §6.3.3, p. 71 | `results_all/baekf_vs_victor/his_conditions/` | **worse** |
 | BaEKF from our prior (1, 0), his BaEKF conditions | 1.37·10⁻² (ESN his record), 2.60·10⁻² (ESN broadband) | 5.677·10⁻⁴ | [V] §6.3.3 | same | **worse** (24×, 46×) |
 | best of ours on his conditions: bias off | 9.5·10⁻³ (our prior), 1.04·10⁻² (his prior and BaEKF covariances) | 5.677·10⁻⁴ | [V] §6.3.3 | same | **worse** (17×, 18×) |
+| the gap is explained by his narrowband record (He ≤ 0.64) | bandwidth sweep, bias off, prior (1, 0): MSE(a,b) 8.5·10⁻³ at He_cut 0.3, 9.6·10⁻³ at 0.64, 5.4·10⁻² at 2.33; σ_b 5–7·10⁻⁴ throughout; from (4, −2) all seeds diverge below 2.33 | 5.677·10⁻⁴ | our hypothesis, stated before the sweep | `results_all/new_baekf/bandwidth_sweep/` | **not supported**: MSE rises with bandwidth; the error is bias (63–432 σ_b), not missing information |
 | his code on our solver's data | ends at a = −0.017, b = +0.032 (2.4 h run) | — | WHY_VICTOR_BAEKF_FAILS.pdf §2 | `results_all/baekf_vs_victor/victor_code_diagnostic/baekf_plugin/full_run_report.json` | (a, b) not identifiable as posed in his filter |
 
 ## Filter: Victor's §6.3 under his prose settings, our broadband forcing (earlier, superseded)

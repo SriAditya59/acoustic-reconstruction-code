@@ -184,6 +184,11 @@ His extracted outputs carry all three comparison levels here.
 - On his narrowband record (He ≤ 0.64) every filter of ours does worse than on the broadband
   forcing of `prose_settings` (G: 4.97·10⁻⁴ there, 1.04·10⁻² here with his covariances). The
   forcing's bandwidth sets how much the data say about (a, b).
+  **Contradicted 2026-10-12 by the bandwidth sweep** (`results_all/new_baekf/bandwidth_sweep/`):
+  with bandwidth as the only variable on his conditions (bias off, Q = 0, prior (1, 0)) the
+  parameter MSE rises with bandwidth (8.5·10⁻³ at He_cut 0.3 to 5.4·10⁻² at 2.33) and σ_b does
+  not fall. The G-against-hiscov comparison above changed the covariances as well as the
+  forcing; the bandwidth alone does not explain the gap.
 - From a prior 2.8σ away (P₀ σ = 0.5 vs |b₀ − b| = 1.6), our Q = 0 filter is not robust: it
   locks onto b ≈ +2. A far-prior guard (inflate P₀, or Q > 0 for an initial window) is the
   missing piece; it is in the optional list (restructure prompt §5, item 5).

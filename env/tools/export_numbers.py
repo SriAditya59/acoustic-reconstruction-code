@@ -121,6 +121,12 @@ S1 = "results_all/new_ekf/stage1_baseline"
 S2B = "results_all/new_baekf/bias_stage2b_esn/n20"
 HC = "results_all/baekf_vs_victor/his_conditions/summary.json"
 L2 = "results_all/baekf_vs_victor/level2/level2.json"
+BW = "results_all/new_baekf/bandwidth_sweep/summary.json"
+# macro names are letters only
+BW_CUT = {0.3: "ZeroThree", 0.5: "ZeroFive", 0.64: "ZeroSixFour", 1.0: "One", 1.5: "OneFive",
+          2.33: "TwoThreeThree"}
+BW_GROUP = {("1_0", "off"): "OffOursPrior", ("4_-2", "off"): "OffHisPrior",
+            ("1_0", "on"): "ESNOursPrior", ("4_-2", "on"): "ESNHisPrior"}
 
 
 def mmm_case(name):
@@ -255,6 +261,25 @@ def entries():
         add("NMSEOpenLoopM%sOurs" % ml, "fix3", [V06], lambda m=m: openloop(m)["nmse_fig_vs_bias"])
         add("CorrOpenLoopM%sOurs" % ml, "fix3", [V06], lambda m=m: openloop(m)["corr_fig_vs_bias"])
         add("MaxBfClosedM%sOurs" % ml, "fix3", [V06], lambda m=m: openloop(m)["closed_loop"]["max_abs_bf"])
+
+    # bandwidth sweep: every measured group; a group not measured has no macro
+    for name, g in load(BW)["groups"].items():
+        tag = BW_CUT[g["he_cut"]] + BW_GROUP[(g["prior"], g["bias"])]
+        add("DivergedBand%sOurs" % tag, "int", [BW], lambda name=name: dig(BW, "groups", name, "n_diverged"))
+        if "mse_ab" in g:
+            for k, kl, f in (("mse_ab", "MSEab", "sci3"), ("sd_b", "Sdb", "sci2"), ("sd_a", "Sda", "sci2"),
+                             ("b_err_sigma", "BerrSigma", "int"), ("innov_over_sigma", "Innov", "fix2")):
+                add("%sBand%sOurs" % (kl, tag), f, [BW], lambda name=name, k=k: dig(BW, "groups", name, k, "median"))
+                if k == "mse_ab":
+                    for s, sl in (("min", "Min"), ("max", "Max")):
+                        add("MSEabBand%s%sOurs" % (tag, sl), "sci3", [BW],
+                            lambda name=name, s=s: dig(BW, "groups", name, "mse_ab", s))
+            add("aBand%sOurs" % tag, "fix4", [BW], lambda name=name: dig(BW, "groups", name, "a", "median"))
+            add("bBand%sOurs" % tag, "fix4", [BW], lambda name=name: dig(BW, "groups", name, "b", "median"))
+    for c, cl in BW_CUT.items():
+        add("HeNinetyNineBand%sOurs" % cl, "fix2", [BW],
+            lambda n="He%g_prior1_0_off" % c: dig(BW, "groups", n, "record", "welch_he_99"))
+    add("RmsBandOurs", "sci3", [BW], lambda: dig(BW, "groups", "He2.33_prior1_0_off", "record", "rms"))
 
     # MMM
     for c, cl in (("J", "Junting"), ("V", "Victor"), ("S1", "StageOne"), ("V63", "SixThree")):

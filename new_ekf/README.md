@@ -15,8 +15,9 @@ plugs it into `runs/run_ekf.py` through `new_baekf/runs/run_baekf.py`.
 
 `run_ekf.py`:
 
-- `--forcing {broadband, victor_wave600}`: the truth's forcing by registry key; broadband is
-  `bb_s<--forcing-seed>_r<--t-ramp>`. Truth files store `forcing_key`; reports and
+- `--forcing {broadband, bandlimited, victor_wave600}`: the truth's forcing by registry key;
+  broadband is `bb_s<--forcing-seed>_r<--t-ramp>`, bandlimited (with `--he-cut`) the
+  bandwidth-sweep family `bw_he<cut>_s<seed>_r<ramp>`. Truth files store `forcing_key`; reports and
   PROVENANCE carry `forcing_key` and `prior`.
 - `--q-param`, `--q-state` are **per unit time**. Victor's BaEKF 5·10⁻⁶/step = 0.5; his EKF
   (5·10⁻⁶)² = 2.5·10⁻¹¹/step = 2.5·10⁻⁶.

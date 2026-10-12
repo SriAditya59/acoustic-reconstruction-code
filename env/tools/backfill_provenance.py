@@ -124,7 +124,10 @@ def record(d):
     group = dict(kind="group directory", children=children, files=files,
                  written_by="backfill_provenance.py (now env/tools/)",
                  note="an index; each child directory has its own PROVENANCE.json.")
-    if rel.startswith(("results_all/new_ekf", "results_all/new_baekf")):
+    # the note is about summary files written before provenance existed; a group holding
+    # only run directories has none
+    summaries = [f for f in files if not f.startswith("PROVENANCE")]
+    if summaries and rel.startswith(("results_all/new_ekf", "results_all/new_baekf")):
         group.update(first_reported_in=first_reported(rel),
                      summaries="*.md / *.json / *.png here were written by "
                      "new_ekf/runs/compare_ekf_runs.py or by hand before "
