@@ -25,8 +25,8 @@ PUB = dict(EKF=6.029e-4, BaEKF=5.677e-4)
 EKFR = ROOT / "ekf/comparisons/vs_victor_ekf/results"
 BAR = ROOT / "baekf_sbp_sat/comparisons/vs_victor_baekf/results/his_conditions"
 EKF_RUNS = ("EKF_ours_prior", "EKF_his_prior", "EKF_his_cov")
-BA_CONFIGS = ("off_ours_prior", "off", "esn_bb", "esn_victor", "hiscov_off", "hiscov_esn_bb",
-              "hiscov_esn_victor")
+BA_CONFIGS = ("off_ours_prior", "esn_bb_ours_prior", "esn_victor_ours_prior", "off", "esn_bb",
+              "esn_victor", "hiscov_off", "hiscov_esn_bb", "hiscov_esn_victor")
 
 
 def load(d):

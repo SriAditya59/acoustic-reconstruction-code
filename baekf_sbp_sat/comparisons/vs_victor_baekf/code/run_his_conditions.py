@@ -12,6 +12,7 @@ conditions, truth from our solver, noise seeds 0-5:
   off                bias off, Q = 0, P0 (0, 0.25, 0.25), prior (4, -2)
   esn_bb             + ESN trained on broadband ducts
   esn_victor         + ESN trained on ducts forced by his record
+  esn_*_ours_prior   the two ESN runs from prior (1, 0)
   hiscov_off         his BaEKF covariances: P0 5e-3 state / 0.04 a / 0.01 b, Q 5e-6 per
                      step = 0.5 per unit time on state and (a, b), R 0.04; bias off
   hiscov_esn_bb      + ESN broadband
@@ -43,6 +44,9 @@ CONFIGS = {
     "off": HISPRIOR + OURS,
     "esn_bb": HISPRIOR + OURS + ["--bias-esn", ESN % "bb"],
     "esn_victor": HISPRIOR + OURS + ["--bias-esn", ESN % "victor"],
+    # the bias model without his prior: separates a prior failure from a bias-model one
+    "esn_bb_ours_prior": ["--a0", "1.0", "--b0", "0.0"] + OURS + ["--bias-esn", ESN % "bb"],
+    "esn_victor_ours_prior": ["--a0", "1.0", "--b0", "0.0"] + OURS + ["--bias-esn", ESN % "victor"],
     "hiscov_off": HISPRIOR + HIS,
     "hiscov_esn_bb": HISPRIOR + HIS + ["--bias-esn", ESN % "bb"],
     "hiscov_esn_victor": HISPRIOR + HIS + ["--bias-esn", ESN % "victor"],
