@@ -227,7 +227,7 @@ def assert_bias_live(bias) -> None:
 
     Victor's BaEKF shipped with a bias that was identically zero: two
     swallowed exceptions kept get_current_bias from ever updating, so every
-    "bias-aware" run was a plain EKF (WHY_VICTOR_BAEKF_FAILS.pdf). This makes
+    "bias-aware" run was a plain EKF (the project notes, "Not pursued"). This makes
     that failure impossible to report silently: a run whose bias model gave
     max|b_f| = 0 or max|J| = 0 throughout is an error, not a result.
     """

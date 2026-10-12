@@ -1,11 +1,8 @@
 # MMM cross-check: 21 % or 48–51 %?
 
 Code: this folder (`mmm.py`, the decomposition; `mmm_cross_check.py`, the driver;
-`test_mmm.py`). Results: `results/mmm_cross_check/mmm_cross_check/`. Moved here from
-`ekf/comparisons/vs_mmm/results/mmm_cross_check/FINDING.md` (moved, not copied).
-
-Numbers from `mmm_cross_check.json` (driver `predecessor_benchmarks/mmm_cross_check/mmm_cross_check.py`, which
-runs `predecessor_benchmarks/mmm_cross_check/mmm.py` itself; `PROVENANCE.json`, `run.log`). Figure: `report/media/fig_mmm.pdf`.
+`test_mmm.py`). Numbers: `results/results.json`, key `studies/mmm_cross_check` (the driver's
+`mmm_cross_check.json`, harvested verbatim with its provenance).
 
 ## Verdict: both numbers are right, on different ducts; there was no contradiction
 
@@ -14,13 +11,13 @@ The two numbers were never "on the same data":
 | number | where it was recorded | duct | MMM's constant c | reproduced here |
 |---|---|---|---|---|
 | **21 %** | v1–v3 READMEs ("Junting's configuration"), from section D of v3's `compare_junting_reference.py` | Junting's: c = 1, M = 0, T = 200, broadband forcing, mics 0.02 … 0.92 | c = 1, **exact** | **21.0 %** (case J) |
-| **51.5 % / 48.1 %** | the 2026-09-22 note `TUESDAY_22-09.md` Phase 2 (now `archive/`; in git at 4999fee), from `phase2_mmm_benchmark.py`; its output is kept at `results/baekf_vs_victor/victor_code_diagnostic/tuesday/phase2/mmm_benchmark.json` | Victor's: c = 1.2 − 0.4x, M = 0, his forcing record, T = 200, baekf mics | c = mean c = 1.0, **wrong everywhere but x = 0.5** | **51.5 / 48.1 / 48.1 %** for 10 / 5 / 3 mics (case V) |
+| **51.5 % / 48.1 %** | the 2026-09-22 note `TUESDAY_22-09.md` Phase 2 (in git at 4999fee), from `phase2_mmm_benchmark.py` | Victor's: c = 1.2 − 0.4x, M = 0, his forcing record, T = 200, baekf mics | c = mean c = 1.0, **wrong everywhere but x = 0.5** | **51.5 / 48.1 / 48.1 %** for 10 / 5 / 3 mics (case V) |
 
 Same metric in both: mean|R_MMM − R_model| / mean|R_model| over the excited band, R_model =
 the orifice model (Yao & Silva eq. 28). The full-field anchor (R measured from f, g at the
 outlet node, same record, same band) reproduces the verified values: 1.29 % (J) and 1.62 %
-(V); see the project notes §"Verified findings". The archived note's open issue 2, "the 21 % was not
-reproduced", is closed: v3's `results/` never held `junting_comparison_report.json`, and this
+(V); see the project notes §"Verified findings". The note's open issue 2, "the 21 % was not
+reproduced", is closed: v3's result tree never held `junting_comparison_report.json`, and this
 repo's `compare_junting_reference.py` no longer runs the MMM section.
 
 Both numbers may be cited, each with its duct. The 21 % is MMM where its plane-wave,
@@ -55,8 +52,7 @@ last 12.5 % of the record (t = 175–200), all 51 nodes; "10 dB" adds white nois
 MMM takes c as a given constant (here the duct mean) and returns R_out and a two-wave field.
 It estimates no c(x), so there is no MSE_c, RMS_c or (a, b) error to report. These are
 **not applicable**, not unmeasured. The EKF numbers on the same configurations, for
-reference: Stage 1 t = 20 MSE_c = 4.48·10⁻⁸ (`results/parameter_ekf/stage1_baseline/t20`); §6.3
-1.7·10⁻² (no bias model) and 3.0·10⁻⁴ (ESN), `results/baekf_vs_victor/prose_settings/`.
+reference: Stage 1 t = 20 MSE_c = 4.48·10⁻⁸ (`results.json`, `filters/parameter_ekf/stage1_baseline/t20`).
 
 ## Structural caveat: the comparison favours the EKF
 

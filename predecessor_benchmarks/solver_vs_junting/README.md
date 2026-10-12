@@ -12,8 +12,9 @@ original code) was never handed over (`references/README.md`,
 than her max|f| = 1 (a linear problem: relative metrics are unaffected).
 
 Code: this folder (her reference scheme re-implemented in `junting_reference.py`,
-`compare_junting_reference.py`, `solver_collapse.py`). Results: `results/solver_vs_junting/junting_case/`,
-`results/solver_vs_junting/collapse/`. Each has `PROVENANCE.json`; reports carry `forcing_key`.
+`compare_junting_reference.py`, `solver_collapse.py`). Numbers: `results/results.json`, keys
+`solver_vs_junting/junting_case/…`, `solver_vs_junting/collapse/…` (harvested with their
+provenance), and `deliverables/solver/F1` (F1: both solvers to t = 200, rel. RMS p 2.73·10⁻¹⁵).
 
 | claim | our value | her value | source | forcing key | verdict |
 |---|---|---|---|---|---|
@@ -23,12 +24,11 @@ Code: this folder (her reference scheme re-implemented in `junting_reference.py`
 | outlet reflection vs her orifice model | 1.29 % mean relative complex error, coherence 0.997 | her eq. (28) model | [J] Table 1, p. 17 | `bb_s2026_r5` | reproduced |
 | anechoic outlet residual | mean \|R\| 3.5·10⁻¹⁷ in band | 0 | — | `bb_s2026_r5` | reproduced |
 | her orifice coefficients are marginally active near DC | \|R(0)\| = 1.037 | — | [J] Table 1 values | none | finding (not claimed by her) |
-| her field accuracies η (Table 2), EKF / PINN | — | p 97.39/95.65 %, u 97.92/91.84 % (EKF); p 93.61/83.58 %, u 83.59/49.27 % (PINN) | [J] Table 2, p. 38 | — | **NOT MEASURED**: this repo's EKF does not log fields per step; PINN out of scope |
+| her field accuracies η (Table 2), EKF / PINN | — | p 97.39/95.65 %, u 97.92/91.84 % (EKF); p 93.61/83.58 %, u 83.59/49.27 % (PINN) | [J] Table 2, p. 38 | — | **NOT MEASURED**: the EKF can log fields (`--log-fields`) but was not run on her case; PINN out of scope |
 | her MMM field accuracies η (Table 2) | p 90.2/89.9 %, u 87.8/77.3 % | p 88.07/15.18 %, u 17.44/15.84 % | [J] Table 2 | `bb_s2026_r5` | **not reproduced**; cause open (`predecessor_benchmarks/mmm_cross_check/README.md`) |
 | stiffness ratio of her scheme | — | ≈ 118522 | [J] eq. (31), p. 17 | none | **NOT MEASURED**: her FD6 + Euler operator is not in this repo |
 
-To measure the two NOT MEASURED rows: an EKF field log (store `x` every k-th analysis in
-`parameter_ekf/runs/run_ekf.py`) and a run on her case, `parameter_ekf/runs/run_ekf.py --mach 0 --a-true 1
+To measure the two NOT MEASURED rows: a run on her case with `--log-fields 1`, `parameter_ekf/runs/run_ekf.py --mach 0 --a-true 1
 --b-true 0 --t-stop 200 --mic-x 0.02,0.12,0.22,0.32,0.42,0.52,0.62,0.72,0.82,0.92`, then
 η over t = 175–200. The stiffness ratio needs the operator behind her published value
 (sixth-order FD + explicit Euler, [J] §4.1), which is not in this repo; the two files named

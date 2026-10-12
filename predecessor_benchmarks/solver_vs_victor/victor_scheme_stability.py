@@ -7,8 +7,8 @@ condition, Junting's orifice outlet). Mode i grows at Re(-lambda_i(A)). This
 assembles his A with victor_operator.py at a = 1.2, b = -0.4, 51 nodes, with
 his inlet and with the SAT inlet override, and the operator of this repo's
 solver (SBP(4,2)-SAT, dQ/dt = A Q, growth Re(lambda)) for the same duct.
-Re-measures the +0.19327 of WHY_VICTOR_BAEKF_FAILS.pdf section 6 with
-provenance. Needs numpy < 2 (Victor's code): use .venv_baekf.
+Measures the +0.19327 (first found in the 2026-09 audit of his code) with
+provenance.
 
 Writes results/solver_vs_victor/scheme_stability/{stability.json, PROVENANCE.json}.
 """
@@ -61,7 +61,7 @@ def main():
     cfg15 = MachConfig(nx=DIMX, c_profile="linear", c_a=A_TRUE, c_b=B_TRUE, mach=0.15,
                        outlet="impedance", T=1.0)
     out["this_solver_M0.15"] = rates(np.linalg.eigvals(build_operator(cfg15).matrix()).real)
-    out["reference"] = dict(source="WHY_VICTOR_BAEKF_FAILS.pdf section 6",
+    out["reference"] = dict(source="the 2026-09 audit of his code (the project notes, Not pursued)",
                             victor_inlet=0.19327, victor_sat_inlet=0.19336)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "stability.json").write_text(json.dumps(out, indent=2))

@@ -7,26 +7,28 @@ Imports from `acoustic_solver/` and `parameter_ekf/`; nothing imports from here.
 | file | what |
 |---|---|
 | `src/bias_esn.py` | `ESN`, `ESNBias` (the filter's bias slot), `assert_bias_live` (a dead bias is an error, not a result) |
-| `runs/train_bias_esn.py` | trains one ESN per Mach number on generated ducts; hyperparameters picked in closed loop on a held-out duct. `--forcing {broadband, bandlimited, victor_wave600}` (`--he-cut` with bandlimited), `--convention` |
-| `runs/run_baekf.py` | `parameter_ekf/runs/run_ekf.py` with the ESN plugged in; same arguments plus `--bias-esn PATH`, `--allow-esn-mach-mismatch` (recorded); checks the ESN's mics and Mach against the run |
-| `runs/bandwidth_sweep.py` | the bandwidth sweep on Victor's §6.3 conditions: runs, `summary.json`, figure, README tables → `results/bias_aware_ekf/bandwidth_sweep/` |
-| `tests/test_bias_esn.py` | ESN, bias slot, dead-bias guard |
+| `runs/train_bias_esn.py` | trains one ESN per Mach number on generated ducts; hyperparameters picked in closed loop on a held-out duct. `--forcing {broadband, bandlimited, victor_wave600}` (`--he-cut` with bandlimited), `--convention`, `--mic-x` |
+| `runs/run_baekf.py` | `parameter_ekf/runs/run_ekf.py` with the ESN plugged in; same arguments plus `--bias-esn PATH`, `--allow-esn-mach-mismatch` (recorded); refuses an ESN whose `n_in`, `mic_x` or Mach do not fit the run |
+| `runs/bandwidth_sweep.py` | the bandwidth sweep: runs, `summary.json`, figure and tables (into a scratch folder under `results/`) |
+| `tests/test_bias_esn.py` | ESN, bias slot, dead-bias guard, every trained model alive |
 
-Results (`results/bias_aware_ekf/`; numbers in `report/generated/numbers.tex`):
+An ESN is tied to the mic layout and the Mach number it was trained on: every new layout or Mach
+needs its own (about 5 min for 20 ducts). The trained models are in `results/models/`, each
+listed with its `mic_x` and Mach in `results/README.md`.
 
-- Stage 2B, 20 training ducts: the a-gap of the M = 0 filter 87–95 % closed; b 89 % at
-  M = 0.1 / 0.2; at M = 0.3 b overshoots to +25 %.
-- On Victor's §6.3 conditions, his forcing and his prior the bias-aware filter does not beat
-  his 5.677·10⁻⁴: `predecessor_benchmarks/baekf_vs_victor/README.md`.
-- Bandwidth sweep (`results/bias_aware_ekf/bandwidth_sweep/README.md`): the forcing's bandwidth
-  does not explain the gap to his value; with bias off the parameter MSE rises with bandwidth.
-- ESNs for his conditions: `results/bias_aware_ekf/bias_esn_training/n20_M0.15_baekfmics_{bb,victor}`;
-  hyperparameters selected from prior (1, 0) because from (4, −2) every candidate diverged.
+Results (`results/results.json`; macros in `report/generated/numbers.tex`):
+
+- Stage 2B, 20 training ducts (`studies/stage2b`): the a-gap of the M = 0 filter 87–95 % closed;
+  b 89 % at M = 0.1 / 0.2; at M = 0.3 b overshoots to +25 %.
+- Bandwidth sweep (`studies/bandwidth_sweep`): with bias off the parameter MSE rises with
+  bandwidth (bias, not missing information); with the ESN it falls, 23× below bias off at He 2.33.
+- F8 (`deliverables/filter_runs`, M = 0.15, t = 20): 10 mics a +3.3 %, b −12 % (bias off +19 %,
+  −59 %); 5 mics a +4.4 %, b +31 %, innovation 11σ: the 5-mic model over-corrects b.
 
 ```bash
-.venv_baekf/Scripts/python.exe bias_aware_ekf/runs/train_bias_esn.py --mach 0.1,0.2,0.3
+.venv_baekf/Scripts/python.exe bias_aware_ekf/runs/train_bias_esn.py --mach 0.15 --n-train 20 --truth-nx 51 --mic-x 0.02,0.22,0.44,0.78,1.0 --outdir <dir>
 ```
 
 ```bash
-.venv_baekf/Scripts/python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --bias-esn results/bias_aware_ekf/bias_esn_training/n20_M0.15/esn_M0.15.npz --outdir results/bias_aware_ekf/<name>
+.venv_baekf/Scripts/python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz --outdir <dir>
 ```

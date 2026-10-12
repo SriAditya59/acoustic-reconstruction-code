@@ -47,3 +47,6 @@ archive/worktree_v5_valrun/
 references/victor_original/
 references/pdfs/Master_Thesis_Barrero.pdf
 references/pdfs/ssrn-5847090*.pdf
+
+# the last cleanup pass, moved out of the repo with the rest of archive/
+archive/final_cleanup_2026-10-13/

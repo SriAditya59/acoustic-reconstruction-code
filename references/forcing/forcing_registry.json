@@ -20,10 +20,9 @@
     "he_99pct_power": 0.6384839650145443,
     "sha256_samples": "aa760cf77672c9baa790c9d76fbc68a9bef95681f8fb3a56cee321a393534eda",
     "belongs_to": [
-      "Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted)",
-      "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel)",
-      "predecessor_benchmarks/mmm_cross_check case V",
-      "Phase 4 runs on his conditions (predecessor_benchmarks/baekf_vs_victor, predecessor_benchmarks/ekf_vs_victor)"
+      "Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his notebooks)",
+      "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; F2)",
+      "predecessor_benchmarks/mmm_cross_check case V"
     ]
   },
   "bb_s2026_r5": {
@@ -33,8 +32,9 @@
     "t_ramp": 5.0,
     "belongs_to": [
       "predecessor_benchmarks/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record",
-      "results/acoustic_solver/self_verification (v3, main_new_case)",
-      "results/solver_vs_victor/victor_case/field_plots (Junting and new-case panels)",
+      "results.json solver: self_verification (v3, main_new_case)",
+      "results.json solver: solver_vs_victor/victor_case/field_plots (Junting and new-case panels)",
+      "F1 (results.json deliverables/solver/F1)",
       "predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent)"
     ],
     "at_horizon": {
@@ -78,9 +78,9 @@
     "seed": 2026,
     "t_ramp": 0.2,
     "belongs_to": [
-      "results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
-      "results/bias_aware_ekf/bias_stage2b_esn/*",
-      "results/baekf_vs_victor/prose_settings/*",
+      "results.json filters/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
+      "results.json filters/bias_aware_ekf/bias_stage2b_esn/*",
+      "F3-F8 and X1 (results.json deliverables)",
       "predecessor_benchmarks/mmm_cross_check cases S1, V63"
     ],
     "at_horizon": {
@@ -149,7 +149,7 @@
     "t_ramp": 0.2,
     "rms_target_T20": 0.026074033451869795,
     "belongs_to": [
-      "results/bias_aware_ekf/bandwidth_sweep"
+      "results.json studies/bandwidth_sweep"
     ],
     "at_horizon_T20": {
       "he_cut=0.3": {
@@ -308,14 +308,14 @@
     "kind": "generated family",
     "generator": "as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20, each scaled to the rms of bb_s2026_r0.2",
     "belongs_to": [
-      "results/bias_aware_ekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of the bandwidth sweep's ESNs, results/bias_aware_ekf/bandwidth_sweep/esn/)"
+      "training ducts of the bandwidth sweep's ESNs (results/models/esn_bandwidth_He<cut>_M0.15.npz)"
     ]
   },
   "bb_s101-216_r0.2": {
     "kind": "generated family",
     "generator": "as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20",
     "belongs_to": [
-      "results/bias_aware_ekf/bias_esn_training/data (ESN training and validation ducts)"
+      "ESN training and validation ducts (results/models/)"
     ]
   },
   "junting_forcing_intense1": {

@@ -4,12 +4,12 @@
     python predecessor_benchmarks/mmm_cross_check/mmm_cross_check.py --quick    # T = 50, smoke only
 
 Two MMM numbers circulate: 21 % (v1-v3 README, "Junting's configuration") and
-48-51 % (the archived TUESDAY_22-09.md, in git at 4999fee; Victor's c(x) duct). This scores MMM on:
+48-51 % (the 2026-09-22 note TUESDAY_22-09.md, in git at 4999fee; Victor's c(x) duct). This scores MMM on:
 
   J    Junting's duct: c = 1, M = 0, orifice outlet, broadband forcing, T = 200,
        her 10 mics (0.02 .. 0.92). The v3 "21 %" case.
   V    Victor's duct at M = 0: c = 1.2 - 0.4x, his forcing record, T = 200,
-       baekf mics, 10 / 5 / 3 mics. The archived "51.5 / 48.1 %" case.
+       baekf mics, 10 / 5 / 3 mics. The noted "51.5 / 48.1 %" case.
   S1   the Stage-1 EKF configuration (c = 1.2 - 0.4x, M = 0, broadband seed 2026,
        baekf mics), at T = 200.
   V63  Victor's 6.3 configuration (same c, M = 0.15, thesis mics), at T = 200.
@@ -27,7 +27,7 @@ Metrics, for each case:
   MSE_c, RMS_c, a/b error: not defined. MMM takes c as a given constant (here
              the duct mean) and estimates no c(x); there is nothing to score.
 
-MMM uses c = mean c and no mean flow in every case, as in the archived benchmark.
+MMM uses c = mean c and no mean flow in every case, as in that benchmark.
 Writes results/mmm_cross_check/mmm_cross_check/{mmm_cross_check.json, PROVENANCE.json}.
 """
 
@@ -56,7 +56,7 @@ GAMMA = 1.4
 MICS_JUNTING = (0.02, 0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92)
 MICS_BAEKF = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 MICS_THESIS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.54, 0.66, 0.76, 0.86, 0.98)
-SUBSETS = {10: list(range(10)), 5: [0, 2, 4, 7, 9], 3: [0, 4, 9]}   # as archived
+SUBSETS = {10: list(range(10)), 5: [0, 2, 4, 7, 9], 3: [0, 4, 9]}   # as in the 2026-09-22 note
 
 
 def rel_complex_error(R, R_ref, m):
@@ -143,9 +143,21 @@ def case_cx(name, T, mach, mics, forcing, subsets=(10,)):
     return rec
 
 
+def filter_truth(mach):
+    """The T = 20 truth of the filter runs (51 nodes, orifice outlet, bb_s2026_r0.2), made by
+    run_ekf.py's own truth function: Stage 1 at M = 0, F7/F8 at M = 0.15. Kept in OUT."""
+    from argparse import Namespace
+    from parameter_ekf.runs import run_ekf
+    path = OUT / ("truth_M%g_T20.npz" % mach)
+    run_ekf.make_or_load_truth(Namespace(a_true=1.2, b_true=-0.4, mach=mach, truth_nx=51,
+                                         outlet="impedance", t_stop=20.0, forcing="broadband",
+                                         forcing_seed=2026, t_ramp=0.2, he_cut=None, mic_x=None), path)
+    return path
+
+
 def case_truth_file(name, path, mics):
     """The T = 20 truth the EKF used, scored the same way."""
-    d = np.load(ROOT / path)
+    d = np.load(path)
     cfgj = json.loads(str(d["config_json"]))
     x, t = d["x"], d["t"]
     c_x = cfgj["c_a"] + cfgj["c_b"] * x
@@ -154,7 +166,7 @@ def case_truth_file(name, path, mics):
     lo, hi = tools.forcing_band(forcing(t[k0:]), float(d["dt"]))
     rec = score(name, x, t, d["p"], d["u"], c_x, mics, k0,
                 lambda he: tools.band_mask(he, lo, hi))
-    rec.update(mach=cfgj["mach"], band=[float(lo), float(hi)], truth=path)
+    rec.update(mach=cfgj["mach"], band=[float(lo), float(hi)], truth=Path(path).name)
     return rec
 
 
@@ -177,9 +189,8 @@ def main():
              case_cx("V", T, 0.0, MICS_BAEKF, victor_forcing, subsets=(10, 5, 3)),
              case_cx("S1", T, 0.0, MICS_BAEKF, stage_forcing),
              case_cx("V63", T, 0.15, MICS_THESIS, stage_forcing),
-             case_truth_file("S1_T20", "results/parameter_ekf/stage1_baseline/t20/truth.npz", MICS_BAEKF),
-             case_truth_file("V63_T20", "results/baekf_vs_victor/prose_settings/"
-                             "truth_M0.15_T20.npz", MICS_THESIS)]
+             case_truth_file("S1_T20", filter_truth(0.0), MICS_BAEKF),
+             case_truth_file("V63_T20", filter_truth(0.15), MICS_THESIS)]
     out = dict(quick=args.quick, T=T, cases=cases,
                not_defined_for_mmm=["mse_c", "rms_c", "a_err_pct", "b_err_pct"],
                why="MMM takes c as a given constant and estimates no c(x)")

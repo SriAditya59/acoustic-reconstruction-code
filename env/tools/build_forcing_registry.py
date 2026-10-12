@@ -67,23 +67,22 @@ def main():
         how_used="truth: his b[0] = f(t) (np.interp); ours: SAT inlet target f(0,t) = f(t) "
                  "(compare_victor_reference.py; his scheme driven with 2 (gamma/c0) df/dt there)",
         **stats(d[:, 0], d[:, 1]),
-        belongs_to=["Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted)",
-                    "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel)",
-                    "predecessor_benchmarks/mmm_cross_check case V",
-                    "Phase 4 runs on his conditions (predecessor_benchmarks/baekf_vs_victor, "
-                    "predecessor_benchmarks/ekf_vs_victor)"])
+        belongs_to=["Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his notebooks)",
+                    "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; F2)",
+                    "predecessor_benchmarks/mmm_cross_check case V"])
     gens = {
         "bb_s2026_r5": dict(seed=2026, t_ramp=5.0, horizons=[20.0, 200.0],
                             belongs_to=["predecessor_benchmarks/solver_vs_junting (junting_case, collapse): "
                                         "LABELLED synthetic-equivalent of Junting's record",
-                                        "results/acoustic_solver/self_verification (v3, main_new_case)",
-                                        "results/solver_vs_victor/victor_case/field_plots "
+                                        "results.json solver: self_verification (v3, main_new_case)",
+                                        "results.json solver: solver_vs_victor/victor_case/field_plots "
                                         "(Junting and new-case panels)",
+                                        "F1 (results.json deliverables/solver/F1)",
                                         "predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent)"]),
         "bb_s2026_r0.2": dict(seed=2026, t_ramp=0.2, horizons=[20.0, 100.0, 200.0],
-                              belongs_to=["results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
-                                          "results/bias_aware_ekf/bias_stage2b_esn/*",
-                                          "results/baekf_vs_victor/prose_settings/*",
+                              belongs_to=["results.json filters/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
+                                          "results.json filters/bias_aware_ekf/bias_stage2b_esn/*",
+                                          "F3-F8 and X1 (results.json deliverables)",
                                           "predecessor_benchmarks/mmm_cross_check cases S1, V63"]),
     }
     for key, g in gens.items():
@@ -97,7 +96,7 @@ def main():
             t, s = broadband_forcing(T, t_ramp=g["t_ramp"], seed=g["seed"])
             entry["at_horizon"]["T=%g" % T] = stats(t, s)
         reg[key] = entry
-    # the bandwidth sweep (results/bias_aware_ekf/bandwidth_sweep): one generator, one rms
+    # the bandwidth sweep (results.json studies/bandwidth_sweep): one generator, one rms
     fam = dict(kind="generated family (bandwidth sweep)",
                generator="acoustic_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, "
                          "dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled "
@@ -105,7 +104,7 @@ def main():
                          "(acoustic_solver/src/forcing_registry.py::record); at cut 2.33 it is "
                          "bb_s2026_r0.2 bit for bit",
                cuts=list(SWEEP_HE), seed=2026, t_ramp=0.2, rms_target_T20=rms_reference(20.0),
-               belongs_to=["results/bias_aware_ekf/bandwidth_sweep"], at_horizon_T20={})
+               belongs_to=["results.json studies/bandwidth_sweep"], at_horizon_T20={})
     for cut in SWEEP_HE:
         key = key_bandlimited(cut, 2026, 0.2)
         tb, sb = record(key, 20.0)
@@ -118,12 +117,11 @@ def main():
         kind="generated family",
         generator="as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), "
                   "T = 20, each scaled to the rms of bb_s2026_r0.2",
-        belongs_to=["results/bias_aware_ekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of "
-                    "the bandwidth sweep's ESNs, results/bias_aware_ekf/bandwidth_sweep/esn/)"])
+        belongs_to=["training ducts of the bandwidth sweep's ESNs (results/models/esn_bandwidth_He<cut>_M0.15.npz)"])
     reg["bb_s101-216_r0.2"] = dict(
         kind="generated family",
         generator="as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20",
-        belongs_to=["results/bias_aware_ekf/bias_esn_training/data (ESN training and validation ducts)"])
+        belongs_to=["ESN training and validation ducts (results/models/)"])
     reg["junting_forcing_intense1"] = dict(
         kind="NOT AVAILABLE",
         source="Junting's original solver loads '.\\data\\forcing_intense1.csv' and normalises it to "
@@ -185,7 +183,7 @@ def main():
            "| `victor_6_1_unconfirmed` | **NOT CONFIRMED** | %s |" % reg["victor_6_1_unconfirmed"]["source"],
            "", "### Did Victor use one forcing across 6.1 / 6.2 / 6.3?", "",
            "6.2 and 6.3: **yes, one record**, `victor_wave600`. Every truth and BaEKF notebook of his loads",
-           "`wave_forcing600 1.csv` (`references/victor_extracted/victor_settings_extracted.json`), whose",
+           "`wave_forcing600 1.csv`, whose",
            "SHA-256 equals `references/forcing/wave_forcing600_1.csv`. His EKF notebooks load no forcing:",
            "their filter forecast is unforced, and their truth comes from the 6.3 truth notebook.",
            "6.1: **not established from code** (`victor_6_1_unconfirmed`).",

@@ -3,7 +3,7 @@
     python report/build.py          # check figures, regenerate numbers, compile
     python report/build.py --clean  # remove LaTeX build products
 
-1. env/tools/export_figures.py --check  (fails if a figure is missing or stale; report/media/)
+1. env/tools/export_figures.py --check  (fails if a figure, caption or the workbook is missing)
 2. env/tools/export_numbers.py          (report/generated/numbers.tex)
 3. latexmk -pdf Report.tex              (in report/ThesisTemplate/: pdflatex + bibtex)
 4. makeindex Report.nlo -s nomencl.ist -o Report.nls

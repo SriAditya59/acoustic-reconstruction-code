@@ -197,19 +197,15 @@ def test_liveness_bias_and_jacobian_are_nonzero_over_a_run(short_case):
 
 
 def test_trained_models_are_alive():
-    """Every ESN under results/bias_aware_ekf/bias_esn_training has non-zero readout weights
-    and gives a non-zero bias and Jacobian on its own training input."""
-    paths = sorted((ROOT / "results" / "bias_aware_ekf" / "bias_esn_training").glob("*/esn_M*.npz"))
-    if not paths:
-        pytest.skip("no trained ESNs; run bias_aware_ekf/runs/train_bias_esn.py")
+    """Every trained ESN in results/models has non-zero readout weights and gives a non-zero
+    bias and Jacobian on inputs drawn from its own input statistics (mu, scale)."""
+    paths = sorted((ROOT / "results" / "models").glob("esn_*.npz"))
+    assert len(paths) == 22, "results/models should hold the 22 trained ESNs"
+    rng = np.random.default_rng(0)
     for p in paths:
         bias = ESNBias(ESN.from_npz(p))
-        meta = np.load(p)
-        # training data of the same Mach and the same mic layout as this ESN
-        data = next(f for f in sorted((ROOT / "results" / "bias_aware_ekf" / "bias_esn_training"
-                                       / "data").glob("M%g_*.npz" % float(meta["mach"])))
-                    if np.load(f)["y_model"].shape[1] == bias.esn.n_in)
-        U = np.load(data)["y_model"][:bias.esn.cfg.n_wash + 20]
+        esn = bias.esn
+        U = esn.mu + esn.scale * rng.standard_normal((esn.cfg.n_wash + 20, esn.n_in))
         for k, u in enumerate(U):
             bias.forecast(u, 0.01 * (k + 1))
         assert bias.max_abs_bf > 0.0 and bias.max_abs_J > 0.0, p

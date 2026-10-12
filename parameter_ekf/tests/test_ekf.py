@@ -99,7 +99,7 @@ def test_jacobian_matches_full_finite_difference(truth_1):
     assert np.max(np.abs(F[:m.nq, m.i_b])) > 1e-4
 
 
-# --- identifiability (adapted from the pre-reorg scripts/identifiability_and_stability.py, archived; in git at 4999fee)
+# --- identifiability (adapted from the pre-reorg scripts/identifiability_and_stability.py, in git at 4999fee)
 
 def test_mics_separate_a_open_loop(truth_1):
     cfg, tg, sg, tr = truth_1

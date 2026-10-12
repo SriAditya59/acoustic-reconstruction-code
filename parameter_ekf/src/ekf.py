@@ -9,7 +9,7 @@ The forecast between two observations is the solver itself, open loop, with
 (a, b) held fixed. Assimilation is every `assim_dt`, not every solver step:
 Victor corrected the 102-DOF state at every dt = 1e-5 step, so the state
 absorbed whatever a wrong c(x) produced and (a, b) never had to explain
-anything (WHY_VICTOR_BAEKF_FAILS.pdf, section 4). Here a wrong c(x) runs
+anything. Here a wrong c(x) runs
 free for a whole interval and shows up in the prediction.
 
 Parameters are constants: their process noise defaults to 0.
