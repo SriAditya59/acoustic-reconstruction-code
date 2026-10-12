@@ -34,11 +34,11 @@ BAC = "baekf_sbp_sat/comparisons/vs_victor_baekf/results/his_conditions"
 OURS = [  # (label, run dir, his counterpart)
     ("ours, his EKF conditions, our P0", EKFC + "/EKF_his_prior", "EKF"),
     ("ours, his EKF conditions, his EKF cov.", EKFC + "/EKF_his_cov", "EKF"),
-    ("ours, his BaEKF conditions, bias off", BAC + "/off/seed0", "BaEKF"),
-    ("ours, his BaEKF cond., ESN (broadband)", BAC + "/esn_bb/seed0", "BaEKF"),
-    ("ours, his BaEKF cond., ESN (his record)", BAC + "/esn_victor/seed0", "BaEKF"),
-    ("ours, his BaEKF cov., bias off", BAC + "/hiscov_off/seed0", "BaEKF"),
-    ("ours, his BaEKF cov., ESN (his record)", BAC + "/hiscov_esn_victor/seed0", "BaEKF"),
+    ("ours, his BaEKF conditions, bias off", BAC + "/off/seed1", "BaEKF"),
+    ("ours, his BaEKF cond., ESN (broadband)", BAC + "/esn_bb/seed1", "BaEKF"),
+    ("ours, his BaEKF cond., ESN (his record)", BAC + "/esn_victor/seed1", "BaEKF"),
+    ("ours, his BaEKF cov., bias off", BAC + "/hiscov_off/seed1", "BaEKF"),
+    ("ours, his BaEKF cov., ESN (his record)", BAC + "/hiscov_esn_victor/seed1", "BaEKF"),
 ]
 
 

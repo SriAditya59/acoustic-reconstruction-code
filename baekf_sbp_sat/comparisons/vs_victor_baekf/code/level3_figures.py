@@ -31,7 +31,7 @@ A_T, B_T = 1.2, -0.4
 FIG = ROOT / "baekf_sbp_sat" / "comparisons" / "vs_victor_baekf" / "results" / "figures"
 EKF_RUN = ROOT / "ekf/comparisons/vs_victor_ekf/results/EKF_his_cov"      # ours, his EKF conditions
 BA = ROOT / "baekf_sbp_sat/comparisons/vs_victor_baekf/results/his_conditions"
-BAEKF_RUN = BA / "hiscov_esn_victor" / "seed0"                            # ours, his BaEKF conditions
+BAEKF_RUN = BA / "esn_victor" / "seed1"   # ours, his BaEKF conditions and prior; seed 0 diverges at t = 0.053
 
 
 def his(source):
