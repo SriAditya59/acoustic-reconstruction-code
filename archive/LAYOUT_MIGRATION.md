@@ -67,6 +67,7 @@ plain `mv` for untracked material). Resume keys in `chunks/config.json` were rew
 | `validation/README.md` | `archive/old_validation/README.md` | git mv |
 | `results/README.md` | `archive/old_results/README.md` | git mv |
 | `externals/victor_baekf` | `archive/externals_victor_baekf` | mv |
+| `scripts/reporting/migrate_configs.py` (move-1 version) | `archive/old_scripts/migrate_configs_move1.py` verbatim; rewritten as `common/tools/migrate_configs.py` | git records delete + add: the rewrite left too little for rename detection |
 | `validation/PROVENANCE.json` | `archive/old_validation/PROVENANCE.json` | git mv |
 | `results/PROVENANCE.json` | `archive/old_results/PROVENANCE.json` | git mv |
 
