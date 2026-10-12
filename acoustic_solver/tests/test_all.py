@@ -19,7 +19,7 @@ from acoustic_solver.src.forcing_plotting import (broadband_forcing, ForcingInte
 from predecessor_benchmarks.solver_vs_junting.junting_reference import SolverConfig, solve
 from acoustic_solver.src.acoustic_solver_variable_c_mach import (
     MachConfig, solve_mach, waves_mach, mean_velocity, local_mach,
-    c_linear, c_constant)
+    c_linear)
 from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
 
 ZERO = lambda t: np.zeros_like(np.asarray(t, dtype=float))

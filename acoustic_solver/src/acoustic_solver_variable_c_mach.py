@@ -431,15 +431,3 @@ def waves_mach(p, u, c, gamma: float = 1.4):
     f = 0.5 * ((c / gamma) * p + u)
     g = 0.5 * ((c / gamma) * p - u)
     return f, g
-
-
-def energy_of(p, u, c, H, gamma: float = 1.4, c2_placement: str = "inside"):
-    """Energy norm matching the c^2 placement. Both agree at c = 1.
-
-        inside :  E = 0.5 int (c^2 p^2/gamma + gamma u^2)     dx
-        outside:  E = 0.5 int (    p^2/gamma + gamma u^2/c^2) dx
-    """
-    hw = np.diag(H)
-    if c2_placement == "inside":
-        return 0.5 * float((c ** 2 * p ** 2 / gamma) @ hw + (gamma * u ** 2) @ hw)
-    return 0.5 * float((p ** 2 / gamma) @ hw + (gamma * u ** 2 / c ** 2) @ hw)

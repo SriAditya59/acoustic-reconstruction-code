@@ -87,11 +87,6 @@ def victor_to_yao(f_v, g_v, c=1.0):
     return f, g
 
 
-def acoustic_energy(p, u, H, gamma: float = 1.4, c: float = 1.0) -> float:
-    """E = 0.5 int ((c/gamma)^2 p^2 + u^2) dx."""
-    return 0.5 * float(p @ H @ p * (c / gamma) ** 2 + u @ H @ u)
-
-
 # --- orifice impedance ----------------------------------------------------
 # Yao & Silva Eq. 28 / Table 1. Z(0) = z2u/z2p < 0, so |R(0)| = 1.037: the
 # published fit is slightly ACTIVE near DC. Not a coding error, but it is why
@@ -113,12 +108,6 @@ def reflection(he, z1p=Z1P, z2p=Z2P, z1u=Z1U, z2u=Z2U):
     n1 = 2.0 * z1u
     n0 = 2.0 * z2u
     return -1.0 + (n1 * s + n0) / (s ** 2 + d1 * s + d0)
-
-
-def state_space(z1p=Z1P, z2p=Z2P, z1u=Z1U, z2u=Z2U):
-    """d1, d0, n1, n0 for x1' = x2, x2' = -d0 x1 - d1 x2 + f,
-    g = -f + n1 x2 + n0 x1."""
-    return z1p + z1u, z2p + z2u, 2.0 * z1u, 2.0 * z2u
 
 
 def passivity_report(he_max: float = 5.0, n: int = 20001):

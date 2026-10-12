@@ -53,10 +53,9 @@ def _rel(p):
         return None
     q = Path(str(p).replace("\\", "/"))
     if q.is_absolute():
-        try:
-            q = q.relative_to(ROOT)
-        except ValueError:
+        if not q.is_relative_to(ROOT):
             return q.as_posix()
+        q = q.relative_to(ROOT)
     return q.as_posix()
 
 

@@ -1,25 +1,11 @@
-"""Run Victor's BaEKF on our data. The notebook is not importable, so its setup lives here."""
+"""Victor's semi-discrete operator A, rebuilt from his notebook (it is not importable),
+for the eigenvalue stability analysis in victor_scheme_stability.py."""
 
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
-
-# his complete drop, read-only; BaEKF/ is the tree that used to be externals/victor_baekf
-VICTOR_ROOT = Path(__file__).resolve().parents[2] / "references" / "victor_original" / "BaEKF"
-
-
-def victor_on_path():
-    """Victor's modules import each other as src.* and models_LEE. Since the
-    restructure none of our packages is a top-level src, so putting his BaEKF
-    directory first on sys.path makes `import src` his, unmodified."""
-    p = str(VICTOR_ROOT)
-    if p not in sys.path:
-        sys.path.insert(0, p)
-    return VICTOR_ROOT
 
 
 @dataclass
@@ -83,50 +69,6 @@ def build_A_from_state_ab(x_ext, disc: Discretisation, dimX: int,
     A[-1, 2 * dimX - 1] = -gamma * z2u
     A[-1, -1] = z1p
     return A
-
-
-def rk4_propagator(A, dt: float):
-    """RK4 on dpsi/dt = b(t) - A psi is affine, so its Jacobian is this matrix."""
-    z = -dt * np.asarray(A, float)
-    n = z.shape[0]
-    M = np.eye(n)
-    term = np.eye(n)
-    for k in range(1, 5):
-        term = term @ z / k
-        M = M + term
-    return M
-
-
-def numerical_Phi(f_map, x, eps: float = 1e-6):
-    """Victor's column-by-column forward difference. Kept for cross-checking."""
-    x = np.asarray(x, float).reshape(-1)
-    f0 = np.asarray(f_map(x), float).reshape(-1)
-    n = x.size
-    Phi = np.zeros((n, n), float)
-    for j in range(n):
-        d = np.zeros(n, float)
-        d[j] = eps
-        Phi[:, j] = (np.asarray(f_map(x + d), float).reshape(-1) - f0) / eps
-    return Phi
-
-
-def batched_Phi(f_map, x, A, dt: float, n_base: int, eps: float = 1e-6, f0=None):
-    """Same Jacobian, but the psi block comes from the propagator instead of n_base
-    finite differences. Only a and b change A, so only they need differencing.
-    """
-    x = np.asarray(x, float).reshape(-1)
-    n = x.size
-    Phi = np.zeros((n, n), float)
-    Phi[0:n_base, 0:n_base] = rk4_propagator(A, dt)
-    Phi[n_base:, n_base:] = np.eye(n - n_base)
-
-    f0 = np.asarray(f_map(x) if f0 is None else f0, float).reshape(-1)
-    for j in range(n_base, n):
-        d = np.zeros(n, float)
-        d[j] = eps
-        Phi[0:n_base, j] = (np.asarray(f_map(x + d), float).reshape(-1)[0:n_base]
-                            - f0[0:n_base]) / eps
-    return Phi
 
 
 def sat_inlet(A, x_ext, disc: Discretisation, dimX: int):

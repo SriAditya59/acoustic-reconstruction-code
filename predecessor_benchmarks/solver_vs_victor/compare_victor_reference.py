@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from env.tools.provenance import write_provenance
 from acoustic_solver.src.acoustic_solver_variable_c_mach import (MachConfig, solve_mach,
                                                  waves_mach, local_mach)
-from acoustic_solver.src.forcing_plotting import ForcingInterpolator, broadband_forcing
+from acoustic_solver.src.forcing_plotting import ForcingInterpolator
 from acoustic_solver.src import forcing_plotting as pl
 from acoustic_solver.src import core_tools as tools
 from predecessor_benchmarks.solver_vs_victor import victor_reference as vic

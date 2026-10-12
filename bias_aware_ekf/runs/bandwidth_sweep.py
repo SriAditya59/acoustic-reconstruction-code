@@ -1,4 +1,4 @@
-"""Bandwidth sweep: is b identifiable on Victor's §6.3 conditions, as a function of the forcing's band?
+"""Bandwidth sweep: is b identifiable under mean-flow model error, as a function of the forcing's band?
 
     python bias_aware_ekf/runs/bandwidth_sweep.py run --prior 1_0 --bias off     # 6 cuts x 3 seeds
     python bias_aware_ekf/runs/bandwidth_sweep.py run --prior 4_-2 --bias off
@@ -7,10 +7,9 @@
 One forcing generator, the low-pass cut-off He_cut as the only variable: the registry family
 bw_he<cut>_s2026_r0.2 (references/README.md, "Bandwidth-sweep family"), every record scaled
 to the rms of bb_s2026_r0.2, so the He 2.33 member is our broadband record itself. Everything
-else is the §6.3 BaEKF data configuration of predecessor_benchmarks/baekf_vs_victor/
-run_his_conditions.py: truth M = 0.15 from our solver, filter M = 0, T = 20, Nx = 51, his mic set
-(--convention baekf, 0.02 ... 1.00), noise 0.02 max|y| (global), our covariances (P0 0 / 0.25 /
-0.25, Q = 0, R = noise variance). Noise seeds 0, 1, 2. One truth per cut, shared by all runs.
+else is fixed: truth M = 0.15 from our solver, filter M = 0, T = 20, Nx = 51, 10 mics
+(--convention baekf, 0.02 ... 1.00), noise 0.02 max|y| (global), P0 0 / 0.25 / 0.25, Q = 0,
+R = noise variance. Noise seeds 0, 1, 2. One truth per cut, shared by all runs.
 
 Writes results/bias_aware_ekf/bandwidth_sweep/He<cut>_prior<p>_<bias>/seed<k>/ (run_ekf.py
 output) and, from `summary`, summary.json, fig_bandwidth_identifiability.pdf and the tables of
@@ -42,10 +41,7 @@ COMMON = ["--mach", "0.15", "--mach-filter", "0", "--t-stop", "20", "--truth-nx"
           "--forcing", "bandlimited", "--std-obs", "0.02",
           "--report-times", "1,2,5,10,15,20",
           "--p0-state", "0", "--p0-a", "0.25", "--p0-b", "0.25", "--q-param", "0"]
-VICTOR_HE = 0.64            # 99 % of the power of his record lies below this
-# Victor's published §6.3 BaEKF parameter MSE (references/reference_values.json)
-REF = ROOT / "references" / "reference_values.json"
-HIS_COND = ROOT / "results" / "baekf_vs_victor" / "his_conditions" / "summary.json"
+VICTOR_HE = 0.64            # 99 % of the power of Victor's record (victor_wave600) lies below this
 
 
 def esn_path(cut):
@@ -121,9 +117,7 @@ def summary(args):
     git0, t0 = git_state(), time.time()
     reg = json.loads((ROOT / "references" / "forcing" / "forcing_registry.json").read_text())
     fam = reg["bw_he<cut>_s2026_r0.2"]["at_horizon_T20"]
-    out = dict(published_BaEKF_mse_ab=json.loads(REF.read_text(encoding="utf-8"))["victor"]
-               ["MSEab_BaEKF_6_3"]["value"],
-               victor_he_99=VICTOR_HE, seeds=list(SEEDS), groups={}, not_measured=[])
+    out = dict(victor_he_99=VICTOR_HE, seeds=list(SEEDS), groups={}, not_measured=[])
     for prior in PRIORS:
         for bias in ("off", "on"):
             for cut in SWEEP_HE:
@@ -145,12 +139,6 @@ def summary(args):
                     if ok:
                         g[k] = stat([r[k] for r in ok])
                 out["groups"]["He%g_prior%s_%s" % (cut, prior, bias)] = g
-    if HIS_COND.exists():
-        hc = json.loads(HIS_COND.read_text())["baekf"]
-        out["his_record_same_config"] = {k: dict(mse_ab_median=hc[k]["mse_ab"]["median"],
-                                                 n_diverged=hc[k]["n_diverged"],
-                                                 source="results/baekf_vs_victor/his_conditions/summary.json")
-                                         for k in ("off_ours_prior", "off") if k in hc}
     (ROOT / OUT / "summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     figure(out)
     readme = ROOT / OUT / "README.md"
@@ -176,7 +164,6 @@ END = "<!-- tables END -->"
 
 
 def tables(out, fam):
-    pub = out["published_BaEKF_mse_ab"]
     md = ["### The records (T = 20; `references/README.md`, Bandwidth-sweep family)", "",
           "| He_cut | key | rms | crest factor | He 90 % (Welch) | He 99 % (Welch) |",
           "|---|---|---|---|---|---|"]
@@ -191,17 +178,17 @@ def tables(out, fam):
                 continue
             md += ["", "### Prior (%s), bias %s (medians over seeds %s; [min, max])"
                    % (prior.replace("_", ", "), bias, ", ".join(map(str, SEEDS))), "",
-                   "| He_cut | diverged | MSE(a,b) | / 5.677·10⁻⁴ | σ_b | σ_a | a | b | (b − b_true) / σ_b | innovation / σ |",
-                   "|---|---|---|---|---|---|---|---|---|---|"]
+                   "| He_cut | diverged | MSE(a,b) | σ_b | σ_a | a | b | (b − b_true) / σ_b | innovation / σ |",
+                   "|---|---|---|---|---|---|---|---|---|"]
             for c, g in rows:
                 if g is None:
-                    md.append("| %g | NOT MEASURED | | | | | | | | |" % c)
+                    md.append("| %g | NOT MEASURED | | | | | | | |" % c)
                 elif "mse_ab" not in g:
-                    md.append("| %g | %d of %d | — | — | — | — | — | — | — | — |" % (c, g["n_diverged"], len(SEEDS)))
+                    md.append("| %g | %d of %d | — | — | — | — | — | — | — |" % (c, g["n_diverged"], len(SEEDS)))
                 else:
                     m = g["mse_ab"]
-                    md.append("| %g | %d of %d | %.3e [%.3e, %.3e] | %.1f | %.2e | %.2e | %.4f | %.4f | %.0f | %.2f |" % (
-                        c, g["n_diverged"], len(SEEDS), m["median"], m["min"], m["max"], m["median"] / pub,
+                    md.append("| %g | %d of %d | %.3e [%.3e, %.3e] | %.2e | %.2e | %.4f | %.4f | %.0f | %.2f |" % (
+                        c, g["n_diverged"], len(SEEDS), m["median"], m["min"], m["max"],
                         g["sd_b"]["median"], g["sd_a"]["median"], g["a"]["median"], g["b"]["median"],
                         g["b_err_sigma"]["median"], g["innov_over_sigma"]["median"]))
     div = [(k, s, r) for k, g in out["groups"].items() for s, r in g["per_seed"].items() if r["diverged"]]
@@ -209,13 +196,6 @@ def tables(out, fam):
         md += ["", "Diverged runs (c(x) < 0 after an analysis; `diverged.json`):", "",
                "| run | seed | forecast to t | a | b |", "|---|---|---|---|---|"]
         md += ["| `%s` | %s | %.3f | %.3f | %.3f |" % (k, s, r["t_failed"], r["a"], r["b"]) for k, s, r in div]
-    if "his_record_same_config" in out:
-        h = out["his_record_same_config"]
-        md += ["", "Same configuration on Victor's record (`victor_wave600`, six seeds, "
-               "`results/baekf_vs_victor/his_conditions/summary.json`): prior (1, 0) MSE(a,b) "
-               "median %.3e (%d diverged); prior (4, −2) %.3e (%d of 6 diverged)."
-               % (h["off_ours_prior"]["mse_ab_median"], h["off_ours_prior"]["n_diverged"],
-                  h["off"]["mse_ab_median"], h["off"]["n_diverged"])]
     if out["not_measured"]:
         md += ["", "NOT MEASURED, with the command that would measure each (k = 0, 1, 2):", ""]
         md += ["- He_cut %g, prior (%s), bias %s: `python %s`" % (
@@ -233,7 +213,7 @@ def figure(out):
 
 def draw(plt, out):
     """The figure from summary.json's content; env/tools/export_figures.py draws it for the thesis."""
-    from env.tools.export_figures import INK, INK2, SERIES, STYLES, TEXTWIDTH
+    from env.tools.export_figures import INK2, SERIES, STYLES, TEXTWIDTH
     from matplotlib.ticker import NullFormatter, NullLocator
     fig, ax = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.9), gridspec_kw=dict(wspace=0.38))
     series = [(p, b) for p in PRIORS for b in ("off", "on")]
@@ -256,12 +236,6 @@ def draw(plt, out):
             axi.plot(lost, [1.04 + 0.05 * i] * len(lost), ls="none", marker="x", ms=5,
                      color=SERIES[i], transform=axi.get_xaxis_transform(), clip_on=False,
                      label=("%s: all seeds diverged" % lab) if lost and axi is ax[0] else None)
-    pub = out["published_BaEKF_mse_ab"]
-    ax[0].axhline(pub, color=INK, ls="--", lw=0.8, label="Victor's BaEKF, published")
-    hrc = out.get("his_record_same_config", {}).get("off_ours_prior")
-    if hrc:
-        ax[0].plot([VICTOR_HE], [hrc["mse_ab_median"]], marker="s", ms=5, mfc="none", color=INK2,
-                   ls="none", label="his record, bias off, prior (1, 0)")
     for axi in ax:
         axi.axvline(VICTOR_HE, color=INK2, ls=":", lw=0.8)
         axi.set_yscale("log")

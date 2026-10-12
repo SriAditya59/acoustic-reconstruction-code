@@ -4,7 +4,7 @@
 
 Victor integrates dpsi/dt = b - A psi (sixth-order central FD, his row-0 inlet
 condition, Junting's orifice outlet). Mode i grows at Re(-lambda_i(A)). This
-assembles his A with src/baekf_driver.py at a = 1.2, b = -0.4, 51 nodes, with
+assembles his A with victor_operator.py at a = 1.2, b = -0.4, 51 nodes, with
 his inlet and with the SAT inlet override, and the operator of this repo's
 solver (SBP(4,2)-SAT, dQ/dt = A Q, growth Re(lambda)) for the same duct.
 Re-measures the +0.19327 of WHY_VICTOR_BAEKF_FAILS.pdf section 6 with
@@ -26,8 +26,8 @@ sys.path.insert(0, str(ROOT))
 
 from env.tools.provenance import git_state, write_provenance
 from acoustic_solver.src.acoustic_solver_variable_c_mach import MachConfig, build_operator
-from predecessor_benchmarks.solver_vs_victor.baekf_driver import (victor_on_path, build_discretisation,
-                              build_A_from_state_ab, sat_inlet)
+from predecessor_benchmarks.solver_vs_victor.victor_operator import (build_discretisation,
+                                                                    build_A_from_state_ab, sat_inlet)
 
 OUT = ROOT / "results" / "solver_vs_victor" / "scheme_stability"
 A_TRUE, B_TRUE, DIMX, GAMMA = 1.2, -0.4, 51, 1.4
@@ -47,7 +47,6 @@ def rates(growth):
 
 def main():
     git0 = git_state()
-    victor_on_path()
     disc = build_discretisation(DIMX, L=1.0, Rin=0.0, gamma=GAMMA)
     x = np.concatenate([np.zeros(2 * DIMX + 1), [A_TRUE, B_TRUE]])
     A_v = build_A_from_state_ab(x, disc, DIMX, Z["z_1p"], Z["z_2p"], Z["z_1u"], Z["z_2u"])
