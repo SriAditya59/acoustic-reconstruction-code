@@ -1,0 +1,92 @@
+===== cell 1 (display_data) =====
+<Figure size 600x300 with 1 Axes>
+===== cell 1 (stream) =====
+Microphone indices: [ 1  6 11 17 22 28 33 39 44 50]
+===== cell 2 (stream) =====
+Manual truth ready. shape=(2000001, 10), dt=1.000e-05
+===== cell 2 (display_data) =====
+<Figure size 1000x2000 with 50 Axes>
+===== cell 3 (stream) =====
+Full state dimension = 105
+baekf_chunk_0020.npz: kept 1 (every 100 steps), total=1
+===== cell 3 (stream) =====
+baekf_chunk_0019.npz: kept 1000 (every 100 steps), total=1001
+baekf_chunk_0018.npz: kept 1000 (every 100 steps), total=2001
+baekf_chunk_0017.npz: kept 1000 (every 100 steps), total=3001
+baekf_chunk_0016.npz: kept 1000 (every 100 steps), total=4001
+baekf_chunk_0015.npz: kept 1000 (every 100 steps), total=5001
+baekf_chunk_0014.npz: kept 1000 (every 100 steps), total=6001
+baekf_chunk_0013.npz: kept 1000 (every 100 steps), total=7001
+baekf_chunk_0012.npz: kept 1000 (every 100 steps), total=8001
+baekf_chunk_0011.npz: kept 1000 (every 100 steps), total=9001
+baekf_chunk_0010.npz: kept 1000 (every 100 steps), total=10001
+baekf_chunk_0009.npz: kept 1000 (every 100 steps), total=11001
+baekf_chunk_0008.npz: kept 1000 (every 100 steps), total=12001
+baekf_chunk_0007.npz: kept 1000 (every 100 steps), total=13001
+baekf_chunk_0006.npz: kept 1000 (every 100 steps), total=14001
+baekf_chunk_0005.npz: kept 1000 (every 100 steps), total=15001
+baekf_chunk_0004.npz: kept 1000 (every 100 steps), total=16001
+baekf_chunk_0003.npz: kept 1000 (every 100 steps), total=17001
+baekf_chunk_0002.npz: kept 1000 (every 100 steps), total=18001
+baekf_chunk_0001.npz: kept 1000 (every 100 steps), total=19001
+baekf_chunk_0000.npz: kept 1000 (every 100 steps), total=20001
+Loaded (after downsampling):
+   xs_post_all: (20001, 105, 1)
+   biases_all:  (20001, 10)
+   times_all:   (20001,)
+   innovs_all:  (20001, 10, 1)
+===== cell 5 (display_data) =====
+<Figure size 1000x500 with 3 Axes>
+===== cell 5 (display_data) =====
+<Figure size 1000x450 with 3 Axes>
+===== cell 5 (stream) =====
+shapes: (20001, 10) (20001, 10) (20001, 10)
+nonconv RMSE vs truth: 0.015154156479496758
+bias-corr  RMSE vs truth: 0.0009081649527298502
+===== cell 6 (stream) =====
+MSE (pressure, last 25.0 units) = 1.444920e-05
+MSE (velocity, last 25.0 units) = 1.366228e-01
+===== cell 6 (display_data) =====
+<Figure size 1000x400 with 4 Axes>
+===== cell 6 (display_data) =====
+<Figure size 1000x400 with 4 Axes>
+===== cell 6 (display_data) =====
+<Figure size 800x400 with 1 Axes>
+===== cell 7 (stream) =====
+[MSE P] BaEKF vs Numerical: 1.444920e-05
+[MSE P] Wrong vs Numerical: 2.368370e-04
+Relative improvement in P (BaEKF over Wrong): 93.90%
+[MSE U] BaEKF vs Numerical: 1.366228e-01
+[MSE U] Wrong vs Numerical: 6.077120e-04
+Relative improvement in U (BaEKF over Wrong): -22381.50%
+===== cell 7 (display_data) =====
+<Figure size 1000x400 with 4 Axes>
+===== cell 7 (display_data) =====
+<Figure size 1000x400 with 4 Axes>
+===== cell 7 (display_data) =====
+<Figure size 700x400 with 1 Axes>
+===== cell 8 (display_data) =====
+<Figure size 1000x600 with 4 Axes>
+===== cell 8 (display_data) =====
+<Figure size 1000x600 with 4 Axes>
+===== cell 8 (stream) =====
+Overall MSE for pressure at inlet:  1.493522e-05
+Overall MSE for velocity at inlet:  1.348518e-01
+Overall MSE for pressure at outlet: 7.164912e-07
+Overall MSE for velocity at outlet: 1.409339e-01
+===== cell 9 (display_data) =====
+<Figure size 800x800 with 4 Axes>
+===== cell 9 (display_data) =====
+<Figure size 800x500 with 2 Axes>
+===== cell 10 (stream) =====
+Final MSE between c_est(x) and c_true(x): 6.341e-04
+===== cell 10 (display_data) =====
+<Figure size 600x400 with 1 Axes>
+===== cell 10 (stream) =====
+Overall MSE for speed-of-sound reconstruction: 6.341e-04
+===== cell 10 (display_data) =====
+<Figure size 600x400 with 1 Axes>
+===== cell 12 (stream) =====
+Residuals shape: (20000, 103)
+===== cell 12 (display_data) =====
+<Figure size 700x400 with 1 Axes>

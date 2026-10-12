@@ -1,0 +1,52 @@
+# Plot S_kf and S_num along time
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_z_1p[0,:])
+plt.plot(range(1,num_files+1),np.tile(z_1p,(num_files,1)))
+plt.title("Prediction of z_1p")
+plt.xlabel("Divisions [-]")
+plt.ylabel("z_1p_kf [-]")
+plt.grid()
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_z_2p[0,:])
+plt.plot(range(1,num_files+1),np.tile(z_2p,(num_files,1)))
+plt.title("Prediction of z_2p")
+plt.xlabel("Divisions [-]")
+plt.ylabel("z_2p_kf [-]")
+plt.grid()
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_z_1u[0,:])
+plt.plot(range(1,num_files+1),np.tile(z_1u,(num_files,1)))
+plt.title("Prediction of z_1u")
+plt.xlabel("Divisions [-]")
+plt.ylabel("z_1u_kf [-]")
+plt.grid()
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_z_2u[0,:])
+plt.plot(range(1,num_files+1),np.tile(z_2u,(num_files,1)))
+plt.title("Prediction of z_2u")
+plt.xlabel("Divisions [-]")
+plt.ylabel("z_2u_kf [-]")
+plt.grid()
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_A[0,:])
+plt.plot(range(1,num_files+1),np.tile(a,(num_files,1)))
+plt.title("Prediction of A")
+plt.xlabel("Divisions [-]")
+plt.ylabel("A_kf [-]")
+plt.grid()
+
+plt.figure()
+plt.plot(range(1,num_files+1),initial_B[0,:])
+plt.plot(range(1,num_files+1),np.tile(b,(num_files,1)))
+plt.title("Prediction of B")
+plt.xlabel("Divisions [-]")
+plt.ylabel("B_kf [-]")
+plt.grid()
+
+plt.show()
+

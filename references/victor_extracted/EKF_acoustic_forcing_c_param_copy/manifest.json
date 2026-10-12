@@ -1,0 +1,154 @@
+{
+  "source": "EKF/acoustic_forcing_c_param copy.ipynb",
+  "sha256": "5ac20919a88cd9020482de37961ea39c10458291d72d7e1dc579125afb06927e",
+  "n_cells": 16,
+  "n_png": 12,
+  "text_chars": 2648,
+  "cells": [
+    {
+      "index": 0,
+      "type": "code",
+      "src_chars": 279,
+      "execution_count": 249,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 1,
+      "type": "code",
+      "src_chars": 731,
+      "execution_count": 250,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 2,
+      "type": "code",
+      "src_chars": 1684,
+      "execution_count": 251,
+      "text_chars": 89,
+      "pngs": [
+        "fig_cell02_0.png"
+      ]
+    },
+    {
+      "index": 3,
+      "type": "code",
+      "src_chars": 125,
+      "execution_count": 252,
+      "text_chars": 25,
+      "pngs": []
+    },
+    {
+      "index": 4,
+      "type": "code",
+      "src_chars": 195,
+      "execution_count": 253,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 5,
+      "type": "code",
+      "src_chars": 4175,
+      "execution_count": 254,
+      "text_chars": 52,
+      "pngs": []
+    },
+    {
+      "index": 6,
+      "type": "code",
+      "src_chars": 1286,
+      "execution_count": 255,
+      "text_chars": 20,
+      "pngs": []
+    },
+    {
+      "index": 7,
+      "type": "code",
+      "src_chars": 412,
+      "execution_count": 256,
+      "text_chars": 29,
+      "pngs": []
+    },
+    {
+      "index": 8,
+      "type": "code",
+      "src_chars": 1964,
+      "execution_count": 257,
+      "text_chars": 1632,
+      "pngs": []
+    },
+    {
+      "index": 9,
+      "type": "code",
+      "src_chars": 1129,
+      "execution_count": 258,
+      "text_chars": 192,
+      "pngs": []
+    },
+    {
+      "index": 10,
+      "type": "code",
+      "src_chars": 736,
+      "execution_count": 259,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 11,
+      "type": "code",
+      "src_chars": 1077,
+      "execution_count": 260,
+      "text_chars": 226,
+      "pngs": [
+        "fig_cell11_0.png",
+        "fig_cell11_1.png",
+        "fig_cell11_2.png",
+        "fig_cell11_3.png"
+      ]
+    },
+    {
+      "index": 12,
+      "type": "code",
+      "src_chars": 1526,
+      "execution_count": 261,
+      "text_chars": 216,
+      "pngs": [
+        "fig_cell12_0.png",
+        "fig_cell12_1.png",
+        "fig_cell12_2.png"
+      ]
+    },
+    {
+      "index": 13,
+      "type": "code",
+      "src_chars": 461,
+      "execution_count": 262,
+      "text_chars": 66,
+      "pngs": [
+        "fig_cell13_0.png",
+        "fig_cell13_1.png"
+      ]
+    },
+    {
+      "index": 14,
+      "type": "code",
+      "src_chars": 654,
+      "execution_count": 263,
+      "text_chars": 35,
+      "pngs": []
+    },
+    {
+      "index": 15,
+      "type": "code",
+      "src_chars": 267,
+      "execution_count": 264,
+      "text_chars": 66,
+      "pngs": [
+        "fig_cell15_0.png",
+        "fig_cell15_1.png"
+      ]
+    }
+  ]
+}

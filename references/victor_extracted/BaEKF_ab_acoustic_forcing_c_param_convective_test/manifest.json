@@ -1,0 +1,121 @@
+{
+  "source": "BaEKF/ab_acoustic_forcing_c_param_convective_test.ipynb",
+  "sha256": "626b261f44d77f7a27b9d1d15dfeea0ff122430603046f38659d21c067f5dfa9",
+  "n_cells": 13,
+  "n_png": 5,
+  "text_chars": 124908,
+  "cells": [
+    {
+      "index": 0,
+      "type": "code",
+      "src_chars": 809,
+      "execution_count": 11,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 1,
+      "type": "code",
+      "src_chars": 4013,
+      "execution_count": 12,
+      "text_chars": 219,
+      "pngs": [
+        "fig_cell01_0.png"
+      ]
+    },
+    {
+      "index": 2,
+      "type": "code",
+      "src_chars": 595,
+      "execution_count": 13,
+      "text_chars": 69,
+      "pngs": [
+        "fig_cell02_0.png",
+        "fig_cell02_1.png"
+      ]
+    },
+    {
+      "index": 3,
+      "type": "code",
+      "src_chars": 3983,
+      "execution_count": 14,
+      "text_chars": 1528,
+      "pngs": [
+        "fig_cell03_0.png",
+        "fig_cell03_1.png"
+      ]
+    },
+    {
+      "index": 4,
+      "type": "code",
+      "src_chars": 14760,
+      "execution_count": 15,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 5,
+      "type": "code",
+      "src_chars": 3343,
+      "execution_count": 16,
+      "text_chars": 336,
+      "pngs": []
+    },
+    {
+      "index": 6,
+      "type": "code",
+      "src_chars": 6044,
+      "execution_count": 17,
+      "text_chars": 120412,
+      "pngs": []
+    },
+    {
+      "index": 7,
+      "type": "code",
+      "src_chars": 9604,
+      "execution_count": 18,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 8,
+      "type": "code",
+      "src_chars": 1654,
+      "execution_count": null,
+      "text_chars": 2344,
+      "pngs": []
+    },
+    {
+      "index": 9,
+      "type": "code",
+      "src_chars": 1695,
+      "execution_count": null,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 10,
+      "type": "code",
+      "src_chars": 2236,
+      "execution_count": null,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 11,
+      "type": "code",
+      "src_chars": 1079,
+      "execution_count": null,
+      "text_chars": 0,
+      "pngs": []
+    },
+    {
+      "index": 12,
+      "type": "code",
+      "src_chars": 3302,
+      "execution_count": null,
+      "text_chars": 0,
+      "pngs": []
+    }
+  ]
+}
