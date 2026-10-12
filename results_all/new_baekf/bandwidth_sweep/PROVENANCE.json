@@ -1,16 +1,16 @@
 {
-  "git_sha": "cab5b9649bd16ecabf2a1c1cae749516ede6b519",
+  "git_sha": "533975bd0cbf2bb186737457100c1e9f91c4ee5d",
   "git_dirty": true,
   "command": "python.exe new_baekf/runs/bandwidth_sweep.py summary",
   "argv": [
     "new_baekf/runs/bandwidth_sweep.py",
     "summary"
   ],
-  "utc": "2026-10-12T10:39:06+00:00",
+  "utc": "2026-10-12T11:11:46+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 2.56,
+  "wall_seconds": 0.88,
   "kind": "group directory: the bandwidth sweep; each run directory has its own PROVENANCE.json",
   "forcing_key": "bw_he<cut>_s2026_r0.2 (per run in its report)"
 }

@@ -133,12 +133,26 @@ def main():
                                "E.default_forcing(t_train, seed=duct seed)")):
             print("%-70s %s" % (p.relative_to(ROOT).as_posix(), "bb_s101-216_r0.2"))
         update_json(p.parent / "PROVENANCE.json", dict(forcing_key=esn_key))
+    # the bandwidth sweep's ESNs: each duct its own seed, low-passed at the sweep's cut-off
+    for p in sorted((ROOT / "results_all" / "new_baekf" / "bandwidth_sweep" / "esn").glob("He*/esn_M*.json")):
+        cut = p.parent.name[2:]
+        key = ("bw_he%s_s<duct seed>_r0.2 per duct (family bw_he%s_s101-216_r0.2; validation duct "
+               "bw_he%s_s105_r0.2)" % (cut, cut, cut))
+        if args.check:
+            if "forcing_key" not in json.loads(p.read_text(encoding="utf-8")):
+                bad.append(p.relative_to(ROOT).as_posix())
+            continue
+        if update_json(p, dict(forcing_key=key, forcing_key_how="train_bias_esn.py --forcing "
+                               "bandlimited --he-cut %s: record(key_bandlimited(cut, duct seed, 0.2))" % cut)):
+            print("%-70s %s" % (p.relative_to(ROOT).as_posix(), "bw_he%s_s101-216_r0.2" % cut))
+        update_json(p.parent / "PROVENANCE.json", dict(forcing_key=key))
     ol = ROOT / "results_all" / "baekf_vs_victor" / "openloop_fig623"
     recs = json.loads((ol / "openloop.json").read_text(encoding="utf-8"))
     if args.check:
         if any("forcing_key" not in r for r in recs):
             bad.append((ol / "openloop.json").relative_to(ROOT).as_posix())
-    else:
+    elif any(r.get("forcing_key") != "bb_s105_r0.2" for r in recs):
+        # written only when it changes: a rewrite moves the mtime and marks its figure stale
         for r in recs:
             r["forcing_key"] = "bb_s105_r0.2"
         (ol / "openloop.json").write_text(json.dumps(recs, indent=2), encoding="utf-8")

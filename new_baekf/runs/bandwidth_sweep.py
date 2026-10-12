@@ -274,6 +274,15 @@ def draw(plt, out):
                              else "%g" % c for c in SWEEP_HE])
     ax[0].set_ylabel(r"$\frac{1}{2}[(a-1.2)^2 + (b+0.4)^2]$ at $t = 20$")
     ax[1].set_ylabel(r"$\sigma_b$ at $t = 20$")
+    # sigma_b spans about one decade: label 1, 2, 5 x 10^n so values can be read off
+    from matplotlib.ticker import FixedLocator, FuncFormatter
+    lo, hi = ax[1].get_ylim()
+    ticks = [m * 10.0 ** e for e in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
+             for m in (1, 2, 5) if lo <= m * 10.0 ** e <= hi]
+    ax[1].yaxis.set_major_locator(FixedLocator(ticks))
+    ax[1].yaxis.set_major_formatter(FuncFormatter(
+        lambda v, _: r"$%d\times10^{%d}$" % (round(v / 10 ** np.floor(np.log10(v))), np.floor(np.log10(v)))))
+    ax[1].yaxis.set_minor_formatter(NullFormatter())
     ax[0].legend(loc="upper center", bbox_to_anchor=(1.15, -0.24), ncol=2, fontsize=7)
     return fig
 

@@ -62,5 +62,6 @@
     "b0": -2.0
   },
   "resumed_from_chunk": 0,
-  "diverged": true
+  "diverged": true,
+  "forcing_key_how": "stored in the truth file"
 }

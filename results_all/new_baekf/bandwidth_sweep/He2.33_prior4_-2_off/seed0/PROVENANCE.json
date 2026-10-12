@@ -61,5 +61,6 @@
     "a0": 4.0,
     "b0": -2.0
   },
-  "resumed_from_chunk": 0
+  "resumed_from_chunk": 0,
+  "forcing_key_how": "stored in the truth file"
 }

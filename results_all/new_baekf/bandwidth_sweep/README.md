@@ -1,12 +1,23 @@
 # Bandwidth sweep: does the forcing's bandwidth explain the gap to Victor's §6.3?
 
-**No.** On Victor's §6.3 data conditions, with bandwidth as the only variable, the bias-off
-filter's parameter MSE **rises** with bandwidth (prior (1, 0): 8.5·10⁻³ at He_cut 0.3 to
-5.4·10⁻² at 2.33), σ_b does not fall (5–7·10⁻⁴ at every cut-off), and the final b sits 63 to
-432 σ_b from truth. The error is a bias, not a lack of information, and it grows with
-bandwidth. From his prior (4, −2) every cut-off up to 1.5 diverges in all three seeds within
-t ≈ 0.12; only 2.33 survives, and two of its three seeds end on wrong b (+0.76, +2.09). So
-neither the ~10⁻² floor on his record nor the gap to his 5.677·10⁻⁴ is explained by his
+**No.** No filter of ours on any bandwidth reaches his 5.677·10⁻⁴ on his §6.3 conditions,
+and on his record's bandwidth (He_cut 0.64) every configuration sits near 10⁻². Bandwidth
+matters only once the model error is handled:
+
+- **Bias off** (prior (1, 0)): the parameter MSE **rises** with bandwidth, 8.5·10⁻³ at He_cut
+  0.3 to 5.4·10⁻² at 2.33; σ_b does not fall (5–7·10⁻⁴ at every cut-off) and the final b sits
+  63 to 432 σ_b from truth. The error is a bias, not a lack of information, and it grows with
+  bandwidth.
+- **Bias on** (one ESN per cut-off, prior (1, 0)): the curve turns over above his record's
+  band, 1.2·10⁻² at 0.64, 5.3·10⁻³ at 1.0, 3.1·10⁻³ at 1.5, 2.4·10⁻³ at 2.33, the last 4.2× his
+  value (best seed 2.0·10⁻³). With the mean-flow error absorbed by the bias model, more
+  bandwidth does identify (a, b) better, by a factor of about 5 from 0.64 to 2.33; it does
+  not close the gap.
+- **From his prior (4, −2)**, bias off or on, every cut-off up to 1.5 diverges in all three
+  seeds by t ≈ 0.12, before the ESN's washout ends; at 2.33 all seeds survive but end on
+  wrong b (bias off −0.60, +0.76, +2.09; bias on +0.45, +1.44, +3.18).
+
+So neither the ~10⁻² floor on his record nor the gap to his 5.677·10⁻⁴ is explained by his
 record being narrowband. The numbers above are read from the tables below (generated from
 `summary.json`); the thesis takes them from `report/generated/numbers.tex` (`…Band…Ours`).
 
@@ -72,6 +83,17 @@ per-seed value; figure `fig_bandwidth_identifiability.pdf` (also `report/media/`
 | 1.5 | 0 of 3 | 3.162e-02 [3.140e-02, 3.257e-02] | 55.7 | 6.56e-04 | 4.04e-04 | 1.3930 | -0.5612 | -246 | 4.15 |
 | 2.33 | 0 of 3 | 5.449e-02 [5.352e-02, 5.471e-02] | 96.0 | 5.46e-04 | 3.38e-04 | 1.4313 | -0.6356 | -432 | 6.89 |
 
+### Prior (1, 0), bias on (medians over seeds 0, 1, 2; [min, max])
+
+| He_cut | diverged | MSE(a,b) | / 5.677·10⁻⁴ | σ_b | σ_a | a | b | (b − b_true) / σ_b | innovation / σ |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.3 | 0 of 3 | 5.620e-03 [4.365e-03, 7.698e-03] | 9.9 | 3.50e-04 | 2.25e-04 | 1.2354 | -0.4999 | -286 | 1.09 |
+| 0.5 | 0 of 3 | 8.259e-03 [6.171e-03, 1.123e-02] | 14.5 | 2.68e-04 | 1.75e-04 | 1.2443 | -0.5207 | -450 | 1.45 |
+| 0.64 | 0 of 3 | 1.174e-02 [9.211e-03, 1.610e-02] | 20.7 | 2.06e-04 | 1.35e-04 | 1.2452 | -0.5464 | -711 | 2.32 |
+| 1 | 0 of 3 | 5.344e-03 [4.439e-03, 8.587e-03] | 9.4 | 2.49e-04 | 1.57e-04 | 1.2412 | -0.4948 | -380 | 1.37 |
+| 1.5 | 0 of 3 | 3.092e-03 [2.747e-03, 3.100e-03] | 5.4 | 2.60e-04 | 1.59e-04 | 1.2402 | -0.4669 | -258 | 1.50 |
+| 2.33 | 0 of 3 | 2.365e-03 [2.003e-03, 2.478e-03] | 4.2 | 2.16e-04 | 1.29e-04 | 1.2430 | -0.4536 | -248 | 2.90 |
+
 ### Prior (4, -2), bias off (medians over seeds 0, 1, 2; [min, max])
 
 | He_cut | diverged | MSE(a,b) | / 5.677·10⁻⁴ | σ_b | σ_a | a | b | (b − b_true) / σ_b | innovation / σ |
@@ -82,6 +104,17 @@ per-seed value; figure `fig_bandwidth_identifiability.pdf` (also `report/media/`
 | 1 | 3 of 3 | — | — | — | — | — | — | — | — |
 | 1.5 | 3 of 3 | — | — | — | — | — | — | — | — |
 | 2.33 | 0 of 3 | 6.781e-01 [4.736e-02, 3.106e+00] | 1194.5 | 1.26e-03 | 5.48e-04 | 1.1257 | 0.7622 | 815 | 12.12 |
+
+### Prior (4, -2), bias on (medians over seeds 0, 1, 2; [min, max])
+
+| He_cut | diverged | MSE(a,b) | / 5.677·10⁻⁴ | σ_b | σ_a | a | b | (b − b_true) / σ_b | innovation / σ |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.3 | 3 of 3 | — | — | — | — | — | — | — | — |
+| 0.5 | 3 of 3 | — | — | — | — | — | — | — | — |
+| 0.64 | 3 of 3 | — | — | — | — | — | — | — | — |
+| 1 | 3 of 3 | — | — | — | — | — | — | — | — |
+| 1.5 | 3 of 3 | — | — | — | — | — | — | — | — |
+| 2.33 | 0 of 3 | 1.743e+00 [3.837e-01, 6.458e+00] | 3069.9 | 1.11e-03 | 3.73e-04 | 0.8743 | 1.4373 | 1713 | 12.49 |
 
 Diverged runs (c(x) < 0 after an analysis; `diverged.json`):
 
@@ -102,29 +135,31 @@ Diverged runs (c(x) < 0 after an analysis; `diverged.json`):
 | `He1.5_prior4_-2_off` | 0 | 0.116 | 1.624 | -1.903 |
 | `He1.5_prior4_-2_off` | 1 | 0.116 | 1.853 | -1.896 |
 | `He1.5_prior4_-2_off` | 2 | 0.124 | 1.443 | -1.795 |
+| `He0.3_prior4_-2_on` | 0 | 0.107 | 1.433 | -1.985 |
+| `He0.3_prior4_-2_on` | 1 | 0.107 | 1.556 | -1.977 |
+| `He0.3_prior4_-2_on` | 2 | 0.107 | 1.505 | -1.998 |
+| `He0.5_prior4_-2_on` | 0 | 0.098 | 1.979 | -2.009 |
+| `He0.5_prior4_-2_on` | 1 | 0.107 | 1.145 | -1.976 |
+| `He0.5_prior4_-2_on` | 2 | 0.107 | 1.088 | -1.997 |
+| `He0.64_prior4_-2_on` | 0 | 0.098 | 1.735 | -2.012 |
+| `He0.64_prior4_-2_on` | 1 | 0.107 | 0.951 | -1.976 |
+| `He0.64_prior4_-2_on` | 2 | 0.107 | 0.888 | -1.996 |
+| `He1_prior4_-2_on` | 0 | 0.107 | 1.758 | -1.967 |
+| `He1_prior4_-2_on` | 1 | 0.107 | 1.952 | -1.961 |
+| `He1_prior4_-2_on` | 2 | 0.107 | 1.902 | -1.985 |
+| `He1.5_prior4_-2_on` | 0 | 0.116 | 1.624 | -1.903 |
+| `He1.5_prior4_-2_on` | 1 | 0.116 | 1.853 | -1.896 |
+| `He1.5_prior4_-2_on` | 2 | 0.124 | 1.443 | -1.795 |
 
 Same configuration on Victor's record (`victor_wave600`, six seeds, `results_all/baekf_vs_victor/his_conditions/summary.json`): prior (1, 0) MSE(a,b) median 9.547e-03 (0 diverged); prior (4, −2) 4.336e+00 (1 of 6 diverged).
-
-NOT MEASURED, with the command that would measure each (k = 0, 1, 2):
-
-- He_cut 0.3, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.3 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.3_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.3_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.3/esn_M0.15.npz`
-- He_cut 0.5, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.5 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.5_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.5_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.5/esn_M0.15.npz`
-- He_cut 0.64, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.64 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.64_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.64_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.64/esn_M0.15.npz`
-- He_cut 1, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 1 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He1_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He1_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He1/esn_M0.15.npz`
-- He_cut 1.5, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 1.5 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He1.5_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He1.5_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He1.5/esn_M0.15.npz`
-- He_cut 2.33, prior (1, 0), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 2.33 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He2.33_M0.15_T20.npz --a0 1 --b0 0 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He2.33_prior1_0_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He2.33/esn_M0.15.npz`
-- He_cut 0.3, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.3 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.3_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.3_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.3/esn_M0.15.npz`
-- He_cut 0.5, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.5 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.5_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.5_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.5/esn_M0.15.npz`
-- He_cut 0.64, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 0.64 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He0.64_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He0.64_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He0.64/esn_M0.15.npz`
-- He_cut 1, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 1 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He1_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He1_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He1/esn_M0.15.npz`
-- He_cut 1.5, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 1.5 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He1.5_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He1.5_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He1.5/esn_M0.15.npz`
-- He_cut 2.33, prior (4, -2), bias on: `python new_baekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 --truth-nx 51 --nx 51 --convention baekf --outlet impedance --a-true 1.2 --b-true -0.4 --assim-dt 0.01 --forcing bandlimited --std-obs 0.02 --report-times 1,2,5,10,15,20 --p0-state 0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --he-cut 2.33 --truth-path results_all/new_baekf/bandwidth_sweep/truth_He2.33_M0.15_T20.npz --a0 4 --b0 -2 --noise-seed <k> --outdir results_all/new_baekf/bandwidth_sweep/He2.33_prior4_-2_on/seed<k> --bias-esn results_all/new_baekf/bandwidth_sweep/esn/He2.33/esn_M0.15.npz`
 <!-- tables END -->
 
 ## What the curve shows
 
 - **The error is bias, not variance.** σ_b is 5–7·10⁻⁴ at every cut-off with bias off from
-  prior (1, 0); the b error is two orders of magnitude larger. More bandwidth does not buy
+  prior (1, 0); the b error is two orders of magnitude larger. With the bias model on, σ_b is
+  2–4·10⁻⁴ and the innovation drops to 1.1–2.9 σ: the ESN absorbs the model error, and then the
+  wider band pays off (above). More bandwidth does not buy
   information the filter lacks, because at Q = 0 the filter is already confident; it is
   confidently wrong.
 - **The bias grows with bandwidth.** The filter's model has no mean flow (M = 0 against the
