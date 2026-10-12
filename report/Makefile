@@ -10,10 +10,10 @@ ROOT   := ..
 all: pdf
 
 figures:
-	cd $(ROOT) && $(PYTHON) scripts/reporting/export_figures.py --check
+	cd $(ROOT) && $(PYTHON) report/tools/export_figures.py --check
 
 numbers:
-	cd $(ROOT) && $(PYTHON) scripts/reporting/export_numbers.py
+	cd $(ROOT) && $(PYTHON) report/tools/export_numbers.py
 
 pdf: figures numbers
 	latexmk -pdf -interaction=nonstopmode -halt-on-error Report.tex

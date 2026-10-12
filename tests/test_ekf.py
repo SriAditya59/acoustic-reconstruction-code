@@ -11,10 +11,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.acoustic_solver_variable_c_mach import (MachConfig, build_operator,
+from solver_new.src.acoustic_solver_variable_c_mach import (MachConfig, build_operator,
                                                  rk4_step, solve_mach)
-from src.forcing_plotting import ForcingInterpolator
-from src import ekf as E
+from common.src.forcing_plotting import ForcingInterpolator
+from ekf.src import ekf as E
 
 A_TRUE, B_TRUE = 1.2, -0.4
 
@@ -99,7 +99,7 @@ def test_jacobian_matches_full_finite_difference(truth_1):
     assert np.max(np.abs(F[:m.nq, m.i_b])) > 1e-4
 
 
-# --- identifiability (adapted from useless/scripts/identifiability_and_stability.py)
+# --- identifiability (adapted from archive/scripts/identifiability_and_stability.py)
 
 def test_mics_separate_a_open_loop(truth_1):
     cfg, tg, sg, tr = truth_1

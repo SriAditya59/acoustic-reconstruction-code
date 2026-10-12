@@ -1,5 +1,3 @@
-externals/
-archive/results/
 .venv_baekf/
 __pycache__/
 .pytest_cache/
@@ -11,13 +9,14 @@ __pycache__/
 chunks/
 truth*.npz
 
-# results/ and validation/: only the small summaries are tracked
-results/**
-!results/**/
-!results/**/*.json
-!results/**/*.md
-results/**/chunks/**
-validation/**/*.png
+# every area's results/ and every comparison's results/: only summaries are tracked
+**/results/**
+!**/results/**/
+!**/results/**/*.json
+!**/results/**/*.md
+!**/results/**/*.log
+!**/results/**/*.csv
+**/results/**/chunks/**
 
 # LaTeX build products
 report/*.aux
@@ -35,8 +34,13 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/Chapters/*.aux
-
-# third-party documents placed here for reference; not redistributed
-Master_Thesis_Barrero.pdf
-ssrn-5847090*.pdf
 report/Report.pdf
+
+# kept last so nothing above re-includes them
+archive/results/
+archive/externals_victor_baekf/
+archive/pycache_*/
+# third-party material: on disk for reference, not redistributed
+references/victor_original/
+references/pdfs/Master_Thesis_Barrero.pdf
+references/pdfs/ssrn-5847090*.pdf

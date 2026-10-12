@@ -10,7 +10,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.mmm import mmm_decompose, mmm_reconstruct_fields, mmm_reflection
+from ekf.comparisons.vs_mmm.code.mmm import mmm_decompose, mmm_reconstruct_fields, mmm_reflection
 
 GAMMA, C, L = 1.4, 1.0, 1.0
 N, DT = 2000, 0.005                       # record of 10 time units

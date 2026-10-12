@@ -3,8 +3,8 @@
     python report/build.py          # check figures, regenerate numbers, compile
     python report/build.py --clean  # remove LaTeX build products
 
-1. scripts/reporting/export_figures.py --check  (fails if a figure is missing or stale)
-2. scripts/reporting/export_numbers.py          (report/generated/numbers.tex)
+1. report/tools/export_figures.py --check  (fails if a figure is missing or stale)
+2. report/tools/export_numbers.py          (report/generated/numbers.tex)
 3. latexmk -pdf Report.tex                      (pdflatex + bibtex)
 4. makeindex Report.nlo -s nomencl.ist -o Report.nls
 5. latexmk -pdf -g Report.tex                   (recompile with the nomenclature)
@@ -47,8 +47,8 @@ def main():
             (REPORT / f).unlink(missing_ok=True)
         return
     py = sys.executable
-    run([py, "scripts/reporting/export_figures.py", "--check"], ROOT)
-    run([py, "scripts/reporting/export_numbers.py"], ROOT)
+    run([py, "report/tools/export_figures.py", "--check"], ROOT)
+    run([py, "report/tools/export_numbers.py"], ROOT)
     tex = ["-pdf", "-interaction=nonstopmode", "-halt-on-error", "Report.tex"]
     run(["latexmk"] + tex, REPORT)
     run(["makeindex", "Report.nlo", "-s", "nomencl.ist", "-o", "Report.nls"], REPORT)

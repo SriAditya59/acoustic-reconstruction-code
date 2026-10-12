@@ -1,0 +1,10 @@
+{
+  "kind": "group directory",
+  "children": [
+    "run_all_logs",
+    "self_verification"
+  ],
+  "files": [],
+  "written_by": "backfill_provenance.py (now common/tools/)",
+  "note": "an index; each child directory has its own PROVENANCE.json."
+}

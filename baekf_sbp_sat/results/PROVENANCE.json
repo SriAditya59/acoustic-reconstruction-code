@@ -1,0 +1,12 @@
+{
+  "kind": "group directory",
+  "children": [
+    "bias_esn_training",
+    "bias_stage2b_esn"
+  ],
+  "files": [],
+  "written_by": "backfill_provenance.py (now common/tools/)",
+  "note": "an index; each child directory has its own PROVENANCE.json.",
+  "first_reported_in": null,
+  "summaries": "*.md / *.json / *.png here were written by ekf/runs/compare_ekf_runs.py or by hand before provenance existed; their command is UNKNOWN."
+}

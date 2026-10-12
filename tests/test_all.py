@@ -11,16 +11,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.core_tools import (sbp42, check_sbp_property, pu_to_fg, fg_to_pu,
+from common.src.core_tools import (sbp42, check_sbp_property, pu_to_fg, fg_to_pu,
                             victor_to_yao)
-from src import core_tools as tools
-from src.forcing_plotting import (broadband_forcing, ForcingInterpolator,
+from common.src import core_tools as tools
+from common.src.forcing_plotting import (broadband_forcing, ForcingInterpolator,
                                   smooth_ramp)
-from src.junting_reference import SolverConfig, solve
-from src.acoustic_solver_variable_c_mach import (
+from solver_new.comparisons.vs_junting.code.junting_reference import SolverConfig, solve
+from solver_new.src.acoustic_solver_variable_c_mach import (
     MachConfig, solve_mach, waves_mach, mean_velocity, local_mach,
     c_linear, c_constant)
-from src import victor_reference as vic
+from solver_new.comparisons.vs_victor.code import victor_reference as vic
 
 ZERO = lambda t: np.zeros_like(np.asarray(t, dtype=float))
 

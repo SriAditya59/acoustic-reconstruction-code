@@ -11,9 +11,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
-from src.forcing_plotting import broadband_forcing, ForcingInterpolator
-from src.baekf_bridge import (mic_indices, mic_positions, victor_time_grid,
+from solver_new.src.acoustic_solver_variable_c_mach import MachConfig, solve_mach
+from common.src.forcing_plotting import broadband_forcing, ForcingInterpolator
+from common.src.baekf_bridge import (mic_indices, mic_positions, victor_time_grid,
                               resample_to_grid, observation_noise,
                               build_truth, truth_from_result)
 

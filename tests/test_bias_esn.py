@@ -12,10 +12,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.acoustic_solver_variable_c_mach import MachConfig
-from src.bias_esn import ESN, ESNBias, ESNConfig, assert_bias_live
-from src.forcing_plotting import ForcingInterpolator
-from src import ekf as E
+from solver_new.src.acoustic_solver_variable_c_mach import MachConfig
+from baekf_sbp_sat.src.bias_esn import ESN, ESNBias, ESNConfig, assert_bias_live
+from common.src.forcing_plotting import ForcingInterpolator
+from ekf.src import ekf as E
 
 M_IN = 10
 
@@ -198,14 +198,14 @@ def test_liveness_bias_and_jacobian_are_nonzero_over_a_run(short_case):
 
 
 def test_trained_models_are_alive():
-    """Every ESN under results/bias_esn_training has non-zero readout weights
+    """Every ESN under baekf_sbp_sat/results/bias_esn_training has non-zero readout weights
     and gives a non-zero bias and Jacobian on its own training input."""
-    paths = sorted((ROOT / "results" / "bias_esn_training").glob("*/esn_M*.npz"))
+    paths = sorted((ROOT / "baekf_sbp_sat" / "results" / "bias_esn_training").glob("*/esn_M*.npz"))
     if not paths:
-        pytest.skip("no trained ESNs; run scripts/production/train_bias_esn.py")
+        pytest.skip("no trained ESNs; run baekf_sbp_sat/runs/train_bias_esn.py")
     for p in paths:
         bias = ESNBias(ESN.from_npz(p))
-        data = sorted((ROOT / "results" / "bias_esn_training" / "data").glob(
+        data = sorted((ROOT / "baekf_sbp_sat" / "results" / "bias_esn_training" / "data").glob(
             "M%g_*.npz" % float(np.load(p)["mach"])))[0]
         U = np.load(data)["y_model"][:bias.esn.cfg.n_wash + 20]
         for k, u in enumerate(U):
