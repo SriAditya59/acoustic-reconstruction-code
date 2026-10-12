@@ -1,14 +1,14 @@
 {
-  "git_sha": "282c1c25ded7be326ca8ca8c72e529bdbf740dc3",
-  "git_dirty": false,
-  "command": "python.exe solver_new/comparisons/vs_victor/code/victor_scheme_stability.py",
+  "git_sha": "651554a655c0d32b21dca2931bf595cd0c07e632",
+  "git_dirty": true,
+  "command": "python.exe comparisons_codes_all/solver_vs_victor/victor_scheme_stability.py",
   "argv": [
-    "solver_new/comparisons/vs_victor/code/victor_scheme_stability.py"
+    "comparisons_codes_all/solver_vs_victor/victor_scheme_stability.py"
   ],
-  "utc": "2026-10-12T01:05:55+00:00",
+  "utc": "2026-10-12T10:24:08+00:00",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "hostname": "DESKTOP-I38R235",
-  "wall_seconds": 0.87,
+  "wall_seconds": 0.96,
   "forcing_key": "none"
 }
