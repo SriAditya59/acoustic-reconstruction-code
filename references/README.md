@@ -14,7 +14,7 @@ files: `reference_values.json`, `forcing/forcing_registry.json`,
 |---|---|---|
 | `pdfs/Master_Thesis_Barrero.pdf` | Victor's thesis, md5 `1a781d91…`, sha256 `ada53e07…` | no (third party) |
 | `pdfs/ssrn-5847090.pdf` | Yao et al. preprint, md5 `3cc98396…`, sha256 `97da5f88…` | no (third party) |
-| `pdfs/WHY_VICTOR_BAEKF_FAILS.pdf` | our diagnostic write-up; the run reports it cites (`useless/results/…` there) are in `results_all/baekf_vs_victor/victor_code_diagnostic/` | yes |
+| `pdfs/WHY_VICTOR_BAEKF_FAILS.pdf` | our diagnostic write-up; the run reports it cites (`useless/results/…` there) are in `results/baekf_vs_victor/victor_code_diagnostic/` | yes |
 | `victor_original/` | Victor's complete code drop, as received ("Final Code_victor orginal", renamed: the space and typo break shell commands). **Read-only.** SHA-256 of all 58 files: `victor_original.sha256` | no (third party) |
 | `forcing/wave_forcing600_1.csv` | Victor's forcing record, sha256 `b42a7f…` | yes |
 | `forcing/forcing_registry.json` | every forcing record and which results it belongs to (section "Forcing registry" below) | yes |
@@ -28,7 +28,7 @@ it was touched).
 **`externals/victor_baekf/` duplicated part of this drop.** All 13 of its files are
 byte-identical to the same paths under `victor_original/BaEKF/` (compared file by file
 before the move). It was archived at `archive/externals_victor_baekf/` (ignored, deletable);
-`comparisons_codes_all/solver_vs_victor/baekf_driver.py` points at `victor_original/BaEKF/`.
+`predecessor_benchmarks/solver_vs_victor/baekf_driver.py` points at `victor_original/BaEKF/`.
 
 His notebooks load `../data_forcing/wave_forcing600 1.csv` (a space, not an underscore).
 Every copy of that record on this machine has the same SHA-256 as
@@ -182,16 +182,16 @@ A run records the key it used (`forcing_key` in its report JSON and PROVENANCE.j
 
 | key | kind | file / generator | SHA-256 | n | dt | t-span | max\|f\| | rms | band (He, PSD > 5 % of peak) | He for 99 % power | belongs to |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `victor_wave600` | file | references/forcing/wave_forcing600_1.csv | `aa760cf77672…` | 20000 | 0.0343 | 0.0343–686 | 1.229 | 0.3109 | 0.10–0.63 | 0.64 | Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted); comparisons_codes_all/solver_vs_victor (victor_case, field_plots Victor panel); comparisons_codes_all/mmm_cross_check case V; Phase 4 runs on his conditions (comparisons_codes_all/baekf_vs_victor, comparisons_codes_all/ekf_vs_victor) |
-| `bb_s2026_r5` | generated (T=20) | `broadband_forcing`, seed 2026, ramp 5 | `061f631fa727…` | 2002 | 0.01 | 0–20.01 | 0.06693 | 0.02331 | 0.32–2.60 | 2.65 | comparisons_codes_all/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record; results_all/new_solver/self_verification (v3, main_new_case); results_all/solver_vs_victor/victor_case/field_plots (Junting and new-case panels); comparisons_codes_all/mmm_cross_check case J (synthetic-equivalent) |
-| `bb_s2026_r5` | generated (T=200) | `broadband_forcing`, seed 2026, ramp 5 | `ed91e2440cb6…` | 20002 | 0.01 | 0–200 | 0.0875 | 0.02448 | 0.10–2.66 | 2.59 | comparisons_codes_all/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record; results_all/new_solver/self_verification (v3, main_new_case); results_all/solver_vs_victor/victor_case/field_plots (Junting and new-case panels); comparisons_codes_all/mmm_cross_check case J (synthetic-equivalent) |
-| `bb_s2026_r0.2` | generated (T=20) | `broadband_forcing`, seed 2026, ramp 0.2 | `242a4213b875…` | 2002 | 0.01 | 0–20.01 | 0.06711 | 0.02607 | 0.32–2.60 | 2.65 | results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results_all/new_baekf/bias_stage2b_esn/*; results_all/baekf_vs_victor/prose_settings/*; comparisons_codes_all/mmm_cross_check cases S1, V63 |
-| `bb_s2026_r0.2` | generated (T=100) | `broadband_forcing`, seed 2026, ramp 0.2 | `3536c6e3cc19…` | 10002 | 0.01 | 0–100 | 0.08821 | 0.02528 | 0.10–2.60 | 2.61 | results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results_all/new_baekf/bias_stage2b_esn/*; results_all/baekf_vs_victor/prose_settings/*; comparisons_codes_all/mmm_cross_check cases S1, V63 |
-| `bb_s2026_r0.2` | generated (T=200) | `broadband_forcing`, seed 2026, ramp 0.2 | `30f22e87d183…` | 20002 | 0.01 | 0–200 | 0.0875 | 0.0247 | 0.10–2.63 | 2.59 | results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results_all/new_baekf/bias_stage2b_esn/*; results_all/baekf_vs_victor/prose_settings/*; comparisons_codes_all/mmm_cross_check cases S1, V63 |
+| `victor_wave600` | file | references/forcing/wave_forcing600_1.csv | `aa760cf77672…` | 20000 | 0.0343 | 0.0343–686 | 1.229 | 0.3109 | 0.10–0.63 | 0.64 | Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted); predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel); predecessor_benchmarks/mmm_cross_check case V; Phase 4 runs on his conditions (predecessor_benchmarks/baekf_vs_victor, predecessor_benchmarks/ekf_vs_victor) |
+| `bb_s2026_r5` | generated (T=20) | `broadband_forcing`, seed 2026, ramp 5 | `061f631fa727…` | 2002 | 0.01 | 0–20.01 | 0.06693 | 0.02331 | 0.32–2.60 | 2.65 | predecessor_benchmarks/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record; results/acoustic_solver/self_verification (v3, main_new_case); results/solver_vs_victor/victor_case/field_plots (Junting and new-case panels); predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent) |
+| `bb_s2026_r5` | generated (T=200) | `broadband_forcing`, seed 2026, ramp 5 | `ed91e2440cb6…` | 20002 | 0.01 | 0–200 | 0.0875 | 0.02448 | 0.10–2.66 | 2.59 | predecessor_benchmarks/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record; results/acoustic_solver/self_verification (v3, main_new_case); results/solver_vs_victor/victor_case/field_plots (Junting and new-case panels); predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent) |
+| `bb_s2026_r0.2` | generated (T=20) | `broadband_forcing`, seed 2026, ramp 0.2 | `242a4213b875…` | 2002 | 0.01 | 0–20.01 | 0.06711 | 0.02607 | 0.32–2.60 | 2.65 | results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results/bias_aware_ekf/bias_stage2b_esn/*; results/baekf_vs_victor/prose_settings/*; predecessor_benchmarks/mmm_cross_check cases S1, V63 |
+| `bb_s2026_r0.2` | generated (T=100) | `broadband_forcing`, seed 2026, ramp 0.2 | `3536c6e3cc19…` | 10002 | 0.01 | 0–100 | 0.08821 | 0.02528 | 0.10–2.60 | 2.61 | results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results/bias_aware_ekf/bias_stage2b_esn/*; results/baekf_vs_victor/prose_settings/*; predecessor_benchmarks/mmm_cross_check cases S1, V63 |
+| `bb_s2026_r0.2` | generated (T=200) | `broadband_forcing`, seed 2026, ramp 0.2 | `30f22e87d183…` | 20002 | 0.01 | 0–200 | 0.0875 | 0.0247 | 0.10–2.63 | 2.59 | results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A); results/bias_aware_ekf/bias_stage2b_esn/*; results/baekf_vs_victor/prose_settings/*; predecessor_benchmarks/mmm_cross_check cases S1, V63 |
 
 ### Bandwidth-sweep family `bw_he<cut>_s2026_r0.2`
 
-new_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled so its rms on [0, T] equals that of bb_s2026_r0.2 on [0, T] (new_solver/src/forcing_registry.py::record); at cut 2.33 it is bb_s2026_r0.2 bit for bit. Statistics at T = 20 (the only horizon used). He content from a Hann-windowed Welch PSD (ΔHe 0.1); the plain-FFT column of the table above is leakage-dominated on a 20 s record and is given only for continuity.
+acoustic_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled so its rms on [0, T] equals that of bb_s2026_r0.2 on [0, T] (acoustic_solver/src/forcing_registry.py::record); at cut 2.33 it is bb_s2026_r0.2 bit for bit. Statistics at T = 20 (the only horizon used). He content from a Hann-windowed Welch PSD (ΔHe 0.1); the plain-FFT column of the table above is leakage-dominated on a 20 s record and is given only for continuity.
 
 | key | SHA-256 | rms | max\|f\| | crest | He 90 % (Welch) | He 99 % (Welch) | He 99.9 % (Welch) | band (He, PSD > 5 % of peak) | He 99 % (plain FFT) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -206,8 +206,8 @@ Not usable as a record:
 
 | key | status | detail |
 |---|---|---|
-| `bb_s101-216_r0.2` | generated family | as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20; results_all/new_baekf/bias_esn_training/data (ESN training and validation ducts) |
-| `bw_he<cut>_s101-216_r0.2` | generated family | as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20, each scaled to the rms of bb_s2026_r0.2; results_all/new_baekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of the bandwidth sweep's ESNs, results_all/new_baekf/bandwidth_sweep/esn/) |
+| `bb_s101-216_r0.2` | generated family | as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20; results/bias_aware_ekf/bias_esn_training/data (ESN training and validation ducts) |
+| `bw_he<cut>_s101-216_r0.2` | generated family | as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20, each scaled to the rms of bb_s2026_r0.2; results/bias_aware_ekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of the bandwidth sweep's ESNs, results/bias_aware_ekf/bandwidth_sweep/esn/) |
 | `junting_forcing_intense1` | **NOT AVAILABLE** | Junting's original solver loads '.\data\forcing_intense1.csv' and normalises it to max|f| = 1 (Mayneed/.../reference/junting_original_SBPSAT.py:101-103). The file was never handed over; a search of C:\Projects and C:\Users\DELL found no copy. every Junting comparison here uses bb_s2026_r5 and is synthetic-equivalent: same class (low-pass white noise, He <= 2.33), not her realisation; amplitude 0.1 vs her max|f| = 1 (a linear problem, so relative metrics are unaffected) |
 | `victor_6_1_unconfirmed` | **NOT CONFIRMED** | Victor's 6.1 EKF reads ../output/num_impedance/num_broadband/c_variable/50/1/; the notebook that wrote it is not in his drop, so its forcing cannot be read from code. Prose: 'broadband, non-periodic', Fig. 6.3. Most likely victor_wave600 (every other truth of his loads it), but this is not established. |
 
@@ -268,7 +268,7 @@ judgement.
 ### His results, as printed in the notebooks
 
 Computed from `victor_ab_trajectory.csv` (last printed row of each log) with
-`new_ekf/src/ekf.py::mse_c` for the c(x) column:
+`parameter_ekf/src/ekf.py::mse_c` for the c(x) column:
 
 | run | t | a | b | his MSE (a, b) | MSE over c(x), 51 nodes | source |
 |---|---|---|---|---|---|---|

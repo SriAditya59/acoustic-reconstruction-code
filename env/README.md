@@ -19,7 +19,7 @@ python -m venv .venv_baekf
 The root `conftest.py` is the one file besides `the project notes` at the root: pytest reads a
 conftest only on the path from the rootdir to a test file, so one here would never load. It
 puts the root on `sys.path` and keeps `references/` (Victor's drop holds a script named
-`EKF_adaptive_test.py`), `archive/`, `report/` and `results_all/` out of collection.
+`EKF_adaptive_test.py`), `archive/`, `report/` and `results/` out of collection.
 
 ## tools/
 

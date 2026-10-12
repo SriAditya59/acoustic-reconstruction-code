@@ -11,7 +11,7 @@ from before any of them still lands right:
   2. the four-area restructure (commit 48660cb): results/, validation/ ->
      <area>/results/, <area>/comparisons/<name>/results/
   3. the five-folder flatten: <area>/results/, <area>/comparisons/<name>/results/ ->
-     results_all/<case>/
+     results/<case>/
 The maps are kept verbatim per move (archive/README.md prints the same chain), so
 any path recorded in an old report.json can be resolved by apply(MOVE3, apply(MOVE2,
 apply(MOVE1, parts))).
@@ -56,14 +56,14 @@ MOVE2 = [
 ]
 # move 3: the five-folder flatten
 MOVE3 = [
-    ("solver_new/results", "results_all/new_solver"),
-    ("ekf/results", "results_all/new_ekf"),
-    ("baekf_sbp_sat/results", "results_all/new_baekf"),
-    ("solver_new/comparisons/vs_junting/results", "results_all/solver_vs_junting"),
-    ("solver_new/comparisons/vs_victor/results", "results_all/solver_vs_victor"),
-    ("ekf/comparisons/vs_victor_ekf/results", "results_all/ekf_vs_victor"),
-    ("baekf_sbp_sat/comparisons/vs_victor_baekf/results", "results_all/baekf_vs_victor"),
-    ("ekf/comparisons/vs_mmm/results", "results_all/mmm_cross_check"),
+    ("solver_new/results", "results/acoustic_solver"),
+    ("ekf/results", "results/parameter_ekf"),
+    ("baekf_sbp_sat/results", "results/bias_aware_ekf"),
+    ("solver_new/comparisons/vs_junting/results", "results/solver_vs_junting"),
+    ("solver_new/comparisons/vs_victor/results", "results/solver_vs_victor"),
+    ("ekf/comparisons/vs_victor_ekf/results", "results/ekf_vs_victor"),
+    ("baekf_sbp_sat/comparisons/vs_victor_baekf/results", "results/baekf_vs_victor"),
+    ("ekf/comparisons/vs_mmm/results", "results/mmm_cross_check"),
 ]
 PATH_KEYS = ("truth_path", "bias_esn")
 
@@ -89,7 +89,7 @@ def new_path(old):
 
 
 def configs():
-    for res in sorted(ROOT.glob("results_all/*")):
+    for res in sorted(ROOT.glob("results/*")):
         yield from sorted(res.glob("**/chunks/config.json"))
 
 

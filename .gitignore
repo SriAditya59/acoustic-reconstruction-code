@@ -10,15 +10,15 @@ __pycache__/
 chunks/
 truth*.npz
 
-# results_all/: only summaries are tracked
-results_all/**
-!results_all/**/
-!results_all/**/*.json
-!results_all/**/*.md
-!results_all/**/*.log
-!results_all/**/*.csv
-!results_all/new_baekf/bandwidth_sweep/*.pdf
-results_all/**/chunks/**
+# results/: only summaries are tracked
+results/**
+!results/**/
+!results/**/*.json
+!results/**/*.md
+!results/**/*.log
+!results/**/*.csv
+!results/bias_aware_ekf/bandwidth_sweep/*.pdf
+results/**/chunks/**
 
 # LaTeX build products
 report/ThesisTemplate/*.aux

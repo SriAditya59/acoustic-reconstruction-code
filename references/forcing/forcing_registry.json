@@ -21,21 +21,21 @@
     "sha256_samples": "aa760cf77672c9baa790c9d76fbc68a9bef95681f8fb3a56cee321a393534eda",
     "belongs_to": [
       "Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his code: references/victor_extracted)",
-      "comparisons_codes_all/solver_vs_victor (victor_case, field_plots Victor panel)",
-      "comparisons_codes_all/mmm_cross_check case V",
-      "Phase 4 runs on his conditions (comparisons_codes_all/baekf_vs_victor, comparisons_codes_all/ekf_vs_victor)"
+      "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel)",
+      "predecessor_benchmarks/mmm_cross_check case V",
+      "Phase 4 runs on his conditions (predecessor_benchmarks/baekf_vs_victor, predecessor_benchmarks/ekf_vs_victor)"
     ]
   },
   "bb_s2026_r5": {
     "kind": "generated",
-    "generator": "new_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=5, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
+    "generator": "acoustic_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=5, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
     "seed": 2026,
     "t_ramp": 5.0,
     "belongs_to": [
-      "comparisons_codes_all/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record",
-      "results_all/new_solver/self_verification (v3, main_new_case)",
-      "results_all/solver_vs_victor/victor_case/field_plots (Junting and new-case panels)",
-      "comparisons_codes_all/mmm_cross_check case J (synthetic-equivalent)"
+      "predecessor_benchmarks/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record",
+      "results/acoustic_solver/self_verification (v3, main_new_case)",
+      "results/solver_vs_victor/victor_case/field_plots (Junting and new-case panels)",
+      "predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent)"
     ],
     "at_horizon": {
       "T=20": {
@@ -74,14 +74,14 @@
   },
   "bb_s2026_r0.2": {
     "kind": "generated",
-    "generator": "new_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
+    "generator": "acoustic_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=2.33, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026): white noise, 4th-order Butterworth low-pass at He 2.33 (filtfilt), mean removed, max-normalised, x0.1, smooth ramp",
     "seed": 2026,
     "t_ramp": 0.2,
     "belongs_to": [
-      "results_all/new_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
-      "results_all/new_baekf/bias_stage2b_esn/*",
-      "results_all/baekf_vs_victor/prose_settings/*",
-      "comparisons_codes_all/mmm_cross_check cases S1, V63"
+      "results/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
+      "results/bias_aware_ekf/bias_stage2b_esn/*",
+      "results/baekf_vs_victor/prose_settings/*",
+      "predecessor_benchmarks/mmm_cross_check cases S1, V63"
     ],
     "at_horizon": {
       "T=20": {
@@ -136,7 +136,7 @@
   },
   "bw_he<cut>_s2026_r0.2": {
     "kind": "generated family (bandwidth sweep)",
-    "generator": "new_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled so its rms on [0, T] equals that of bb_s2026_r0.2 on [0, T] (new_solver/src/forcing_registry.py::record); at cut 2.33 it is bb_s2026_r0.2 bit for bit",
+    "generator": "acoustic_solver/src/forcing_plotting.py::broadband_forcing(T, he_cut=<cut>, dt_gen=0.01, amplitude=0.1, order=4, t_ramp=0.2, seed=2026), then scaled so its rms on [0, T] equals that of bb_s2026_r0.2 on [0, T] (acoustic_solver/src/forcing_registry.py::record); at cut 2.33 it is bb_s2026_r0.2 bit for bit",
     "cuts": [
       0.3,
       0.5,
@@ -149,7 +149,7 @@
     "t_ramp": 0.2,
     "rms_target_T20": 0.026074033451869795,
     "belongs_to": [
-      "results_all/new_baekf/bandwidth_sweep"
+      "results/bias_aware_ekf/bandwidth_sweep"
     ],
     "at_horizon_T20": {
       "he_cut=0.3": {
@@ -308,14 +308,14 @@
     "kind": "generated family",
     "generator": "as bw_he<cut>_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20, each scaled to the rms of bb_s2026_r0.2",
     "belongs_to": [
-      "results_all/new_baekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of the bandwidth sweep's ESNs, results_all/new_baekf/bandwidth_sweep/esn/)"
+      "results/bias_aware_ekf/bias_esn_training/data (*_fbw<cut>.npz: training ducts of the bandwidth sweep's ESNs, results/bias_aware_ekf/bandwidth_sweep/esn/)"
     ]
   },
   "bb_s101-216_r0.2": {
     "kind": "generated family",
     "generator": "as bb_s2026_r0.2 with seed = the training duct's seed (101-105, 201-216), T = 20",
     "belongs_to": [
-      "results_all/new_baekf/bias_esn_training/data (ESN training and validation ducts)"
+      "results/bias_aware_ekf/bias_esn_training/data (ESN training and validation ducts)"
     ]
   },
   "junting_forcing_intense1": {

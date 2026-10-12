@@ -24,26 +24,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = ("chunks", "figures", "data", "logs")
-# every case folder of results_all/ (archive/ is never written to)
+# every case folder of results/ (archive/ is never written to)
 def tops():
-    return [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("results_all/*"))
+    return [p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("results/*"))
             if p.is_dir()]
 
 # commit whose message first reported a directory's numbers (git log, pre-reorg names)
 FIRST_REPORTED = {
-    "results_all/new_ekf/stage1_baseline": ("e3bb865", "Stage 1 EKF on our own solver"),
-    "results_all/new_ekf/sweep_mach": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps"),
-    "results_all/new_ekf/sweep_mics": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps"),
-    "results_all/new_ekf/stage1_long_t200": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps (t = 200)"),
-    "results_all/new_ekf/bias_stage2a_mismatch": ("fea5cd1", "Stage 2A: deliberate mean-flow mismatch"),
-    "results_all/new_baekf/bias_esn_training/n4": ("2ff98d4", "Stage 2B: ESN bias model"),
-    "results_all/new_baekf/bias_stage2b_esn/n4": ("2ff98d4", "Stage 2B: ESN bias model"),
-    "results_all/new_baekf/bias_esn_training/n12": ("cc8bd29", "Stage 2B with 20 training ducts (4 / 12 / 20 NMSE)"),
-    "results_all/new_baekf/bias_esn_training/n20": ("cc8bd29", "Stage 2B with 20 training ducts"),
-    "results_all/new_baekf/bias_stage2b_esn/n20": ("cc8bd29", "Stage 2B with 20 training ducts"),
-    "results_all/new_ekf/ablation_Q": ("7ed7b4c", "ablation: interval vs Q"),
+    "results/parameter_ekf/stage1_baseline": ("e3bb865", "Stage 1 EKF on our own solver"),
+    "results/parameter_ekf/sweep_mach": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps"),
+    "results/parameter_ekf/sweep_mics": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps"),
+    "results/parameter_ekf/stage1_long_t200": ("fea5cd1", "Stage 2A ... also, from the Stage 1 sweeps (t = 200)"),
+    "results/parameter_ekf/bias_stage2a_mismatch": ("fea5cd1", "Stage 2A: deliberate mean-flow mismatch"),
+    "results/bias_aware_ekf/bias_esn_training/n4": ("2ff98d4", "Stage 2B: ESN bias model"),
+    "results/bias_aware_ekf/bias_stage2b_esn/n4": ("2ff98d4", "Stage 2B: ESN bias model"),
+    "results/bias_aware_ekf/bias_esn_training/n12": ("cc8bd29", "Stage 2B with 20 training ducts (4 / 12 / 20 NMSE)"),
+    "results/bias_aware_ekf/bias_esn_training/n20": ("cc8bd29", "Stage 2B with 20 training ducts"),
+    "results/bias_aware_ekf/bias_stage2b_esn/n20": ("cc8bd29", "Stage 2B with 20 training ducts"),
+    "results/parameter_ekf/ablation_Q": ("7ed7b4c", "ablation: interval vs Q"),
     # under a reported prefix but never mentioned in a commit message
-    "results_all/new_ekf/sweep_mach/check_M0.3_samegrid": None,
+    "results/parameter_ekf/sweep_mach/check_M0.3_samegrid": None,
 }
 NOT_STORED = ["--forcing-seed (default 2026)", "--t-ramp (default 0.2)"]
 
@@ -61,7 +61,7 @@ def first_reported(rel):
 
 def equivalent_command(rel, cfg, rep):
     t = rep["truth"]
-    args = ["python", "new_baekf/runs/run_baekf.py" if cfg.get("bias_esn") else "new_ekf/runs/run_ekf.py",
+    args = ["python", "bias_aware_ekf/runs/run_baekf.py" if cfg.get("bias_esn") else "parameter_ekf/runs/run_ekf.py",
             "--t-stop", "%g" % rep["final"]["t"],
             "--a-true", "%g" % t["a"], "--b-true", "%g" % t["b"],
             "--mach", "%g" % t["mach"], "--truth-nx", "%d" % t["nx"],
@@ -114,7 +114,7 @@ def record(d):
                                 mic_x=j.get("mic_x", "not stored: baekf-51 set "
                                             "(train_bias_esn.py MICS at the time)"))
         base.update(kind="train_bias_esn.py output",
-                    command_hint="new_baekf/runs/train_bias_esn.py (n_units, "
+                    command_hint="bias_aware_ekf/runs/train_bias_esn.py (n_units, "
                     "n_train and selection recorded per file below)",
                     esn=cfgs)
         return base
@@ -127,10 +127,10 @@ def record(d):
     # the note is about summary files written before provenance existed; a group holding
     # only run directories has none
     summaries = [f for f in files if not f.startswith("PROVENANCE")]
-    if summaries and rel.startswith(("results_all/new_ekf", "results_all/new_baekf")):
+    if summaries and rel.startswith(("results/parameter_ekf", "results/bias_aware_ekf")):
         group.update(first_reported_in=first_reported(rel),
                      summaries="*.md / *.json / *.png here were written by "
-                     "new_ekf/runs/compare_ekf_runs.py or by hand before "
+                     "parameter_ekf/runs/compare_ekf_runs.py or by hand before "
                      "provenance existed; their command is UNKNOWN.")
     return group
 
@@ -151,7 +151,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--top", default=None, help="only this results tree, e.g. results_all/new_ekf")
+    ap.add_argument("--top", default=None, help="only this results tree, e.g. results/parameter_ekf")
     args = ap.parse_args()
     missing = [d for d in dirs([args.top] if args.top else None)
                if not (d / "PROVENANCE.json").exists()]

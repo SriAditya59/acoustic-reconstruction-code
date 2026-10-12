@@ -23,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from new_ekf.src.ekf import mse_c
+from parameter_ekf.src.ekf import mse_c
 
 OUT = ROOT / "report" / "generated" / "numbers.tex"
 REF_JSON = "references/reference_values.json"
@@ -108,20 +108,20 @@ def gap_closed(off, on, key):
     return 100.0 * (1.0 - abs(fn["final"][key] - true) / abs(fo["final"][key] - true))
 
 
-V01 = "results_all/solver_vs_junting/junting_case/junting_comparison_report.json"
-V02 = "results_all/solver_vs_victor/victor_case/victor_comparison_report.json"
-V03 = "results_all/new_solver/self_verification/v3_verification_report.json"
-V03M = "results_all/new_solver/self_verification/main_new_case/main_new_case_report.json"
-V03C = "results_all/solver_vs_junting/collapse/collapse.json"
-V04 = "results_all/solver_vs_victor/scheme_stability/stability.json"
-V05 = "results_all/baekf_vs_victor/prose_settings/summary.json"
-V06 = "results_all/baekf_vs_victor/openloop_fig623/openloop.json"
-V07 = "results_all/mmm_cross_check/mmm_cross_check/mmm_cross_check.json"
-S1 = "results_all/new_ekf/stage1_baseline"
-S2B = "results_all/new_baekf/bias_stage2b_esn/n20"
-HC = "results_all/baekf_vs_victor/his_conditions/summary.json"
-L2 = "results_all/baekf_vs_victor/level2/level2.json"
-BW = "results_all/new_baekf/bandwidth_sweep/summary.json"
+V01 = "results/solver_vs_junting/junting_case/junting_comparison_report.json"
+V02 = "results/solver_vs_victor/victor_case/victor_comparison_report.json"
+V03 = "results/acoustic_solver/self_verification/v3_verification_report.json"
+V03M = "results/acoustic_solver/self_verification/main_new_case/main_new_case_report.json"
+V03C = "results/solver_vs_junting/collapse/collapse.json"
+V04 = "results/solver_vs_victor/scheme_stability/stability.json"
+V05 = "results/baekf_vs_victor/prose_settings/summary.json"
+V06 = "results/baekf_vs_victor/openloop_fig623/openloop.json"
+V07 = "results/mmm_cross_check/mmm_cross_check/mmm_cross_check.json"
+S1 = "results/parameter_ekf/stage1_baseline"
+S2B = "results/bias_aware_ekf/bias_stage2b_esn/n20"
+HC = "results/baekf_vs_victor/his_conditions/summary.json"
+L2 = "results/baekf_vs_victor/level2/level2.json"
+BW = "results/bias_aware_ekf/bandwidth_sweep/summary.json"
 # macro names are letters only
 BW_CUT = {0.3: "ZeroThree", 0.5: "ZeroFive", 0.64: "ZeroSixFour", 1.0: "One", 1.5: "OneFive",
           2.33: "TwoThreeThree"}
@@ -192,18 +192,18 @@ def entries():
         add("aStageOne%sOurs" % tag, "fix5", [run + "/report.json"], lambda r=run: dig(r + "/report.json", "final", "a"))
         add("bStageOne%sOurs" % tag, "fix5", [run + "/report.json"], lambda r=run: dig(r + "/report.json", "final", "b"))
         add("MSEcStageOne%sOurs" % tag, "sci4", [run + "/report.json"], lambda r=run: report_mse_c(r))
-    run = "results_all/new_ekf/stage1_long_t200"
+    run = "results/parameter_ekf/stage1_long_t200"
     add("aErrLongOurs", "spct2", [run + "/report.json"], lambda: dig(run + "/report.json", "final", "a_err_pct"))
     add("bErrLongOurs", "spct2", [run + "/report.json"], lambda: dig(run + "/report.json", "final", "b_err_pct"))
     # ablation
     for r in ("A", "B", "C", "C2", "D", "D2"):
-        p = "results_all/new_ekf/ablation_Q/%s/report.json" % r
+        p = "results/parameter_ekf/ablation_Q/%s/report.json" % r
         add("aErrAblation%sOurs" % r.replace("2", "two"), "spct2", [p], lambda p=p: dig(p, "final", "a_err_pct"))
         add("MSEcAblation%sOurs" % r.replace("2", "two"), "sci3", [p],
-            lambda r=r: report_mse_c("results_all/new_ekf/ablation_Q/" + r))
+            lambda r=r: report_mse_c("results/parameter_ekf/ablation_Q/" + r))
     # Stage 2A / 2B
     for m, ml in (("0.1", "One"), ("0.2", "Two"), ("0.3", "Three")):
-        p = "results_all/new_ekf/bias_stage2a_mismatch/mis_M%s/report.json" % m
+        p = "results/parameter_ekf/bias_stage2a_mismatch/mis_M%s/report.json" % m
         add("aErrMismatchM%sOurs" % ml, "spct2", [p], lambda p=p: dig(p, "final", "a_err_pct"))
         add("bErrMismatchM%sOurs" % ml, "spct2", [p], lambda p=p: dig(p, "final", "b_err_pct"))
         off, on = "%s/off_M%s" % (S2B, m), "%s/on_M%s" % (S2B, m)

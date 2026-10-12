@@ -1,0 +1,1042 @@
+{
+  "mach": 0.15,
+  "best": {
+    "rho": 0.99,
+    "sigma_in": 0.001,
+    "tikh": 1e-06,
+    "teacher_forced_val_nmse": 0.07082342414344919,
+    "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh1e-06.npz",
+    "diverged": null,
+    "innov_ratio": 2.595613033678455,
+    "a_err_pct": 4.763094030047609,
+    "b_err_pct": -17.15777791716546,
+    "max_abs_bf": 0.39243004201820497,
+    "max_abs_J": 24.987552478658536
+  },
+  "closed_loop_bias_off": {
+    "esn": null,
+    "diverged": null,
+    "innov_ratio": 5.232118697014991,
+    "a_err_pct": 20.455005377905557,
+    "b_err_pct": -31.105656217572086,
+    "max_abs_bf": null,
+    "max_abs_J": null
+  },
+  "n_diverged": 18,
+  "n_candidates": 72,
+  "fit_nmse_train": 0.08963802915699244,
+  "val_noise_floor_nmse": 0.012058222884203086,
+  "val_bias_rms": 0.06206808309442028,
+  "val_sigma_obs": 0.0068156924696041845,
+  "train_cases": [
+    [
+      1.0,
+      0.0,
+      101
+    ],
+    [
+      1.1,
+      -0.2,
+      102
+    ],
+    [
+      1.3,
+      -0.6,
+      103
+    ],
+    [
+      1.4,
+      -0.3,
+      104
+    ],
+    [
+      0.9,
+      0.1,
+      201
+    ],
+    [
+      1.05,
+      -0.35,
+      202
+    ],
+    [
+      1.25,
+      -0.15,
+      203
+    ],
+    [
+      1.35,
+      -0.7,
+      204
+    ],
+    [
+      1.2,
+      -0.55,
+      205
+    ],
+    [
+      1.5,
+      -0.5,
+      206
+    ],
+    [
+      0.95,
+      -0.1,
+      207
+    ],
+    [
+      1.3,
+      -0.25,
+      208
+    ],
+    [
+      1.0,
+      -0.4,
+      209
+    ],
+    [
+      1.45,
+      -0.15,
+      210
+    ],
+    [
+      0.85,
+      -0.05,
+      211
+    ],
+    [
+      1.1,
+      -0.5,
+      212
+    ],
+    [
+      1.35,
+      -0.45,
+      213
+    ],
+    [
+      1.25,
+      -0.65,
+      214
+    ],
+    [
+      1.05,
+      0.05,
+      215
+    ],
+    [
+      1.4,
+      -0.55,
+      216
+    ]
+  ],
+  "val_cases": [
+    [
+      1.15,
+      -0.5,
+      105
+    ]
+  ],
+  "mic_x": [
+    0.02,
+    0.22,
+    0.44,
+    0.78,
+    1.0
+  ],
+  "truth_nx": 51,
+  "forcing": "broadband",
+  "mu": [
+    6.250737169243908e-05,
+    5.1044447079383254e-05,
+    -2.8622485409877544e-05,
+    1.8333844549200453e-05,
+    0.00011808703571436064
+  ],
+  "scale": [
+    0.041015474153214215,
+    0.043044097667998896,
+    0.04856591089457047,
+    0.062268823470887136,
+    0.07036356411872648
+  ],
+  "config": {
+    "n_units": 200,
+    "rho": 0.99,
+    "sigma_in": 0.001,
+    "leak": 1.0,
+    "connect": 3,
+    "bias_in": 0.1,
+    "bias_out": 1.0,
+    "n_wash": 50,
+    "tikh": 1e-06,
+    "seed": 0
+  },
+  "grid": [
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.0584211076325979,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh1e-12.npz",
+      "diverged": null,
+      "innov_ratio": 8.10072287181535,
+      "a_err_pct": 9.874105657580651,
+      "b_err_pct": -1.1934691476190196,
+      "max_abs_bf": 2.973991876720793,
+      "max_abs_J": 215.3039006362472
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.0903644858916882,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 4.309542944569005,
+      "a_err_pct": 8.100664673238079,
+      "b_err_pct": -16.297191781464825,
+      "max_abs_bf": 0.3558282949903106,
+      "max_abs_J": 30.22312154457596
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.19252965878415046,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 5.04360852974302,
+      "a_err_pct": 15.636916928643654,
+      "b_err_pct": -41.49306935540922,
+      "max_abs_bf": 0.35629545142539076,
+      "max_abs_J": 3.9837814124488213
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.48867621994369476,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 6.166409344025088,
+      "a_err_pct": 35.713789143696694,
+      "b_err_pct": -100.77793678769527,
+      "max_abs_bf": 0.3352068482502337,
+      "max_abs_J": 0.27661332530550653
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.7601987622109463,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.179904915540799,
+      "a_err_pct": 26.592187217303852,
+      "b_err_pct": -58.69992837363549,
+      "max_abs_bf": 0.09820231599944561,
+      "max_abs_J": 0.16852873112116815
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.0001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.9953708414358563,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.0001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.2260258324892686,
+      "a_err_pct": 20.558887490229548,
+      "b_err_pct": -31.56707987838918,
+      "max_abs_bf": 0.0015109282774241628,
+      "max_abs_J": 0.0028295190240416636
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.05173214921270197,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.165206",
+      "t_fail": 0.48
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.06462648720223434,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 4.329083700100643,
+      "a_err_pct": 10.767729709756244,
+      "b_err_pct": -25.913345600497316,
+      "max_abs_bf": 0.5141929312927733,
+      "max_abs_J": 143.64220475833125
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.12099078006974823,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 4.35424434625916,
+      "a_err_pct": 9.446670132048952,
+      "b_err_pct": -21.338416890357472,
+      "max_abs_bf": 0.35275641860449647,
+      "max_abs_J": 15.053993331326904
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.19252973240735066,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 5.043564759328901,
+      "a_err_pct": 15.636934082096959,
+      "b_err_pct": -41.493204771790126,
+      "max_abs_bf": 0.3562883115687546,
+      "max_abs_J": 3.983781443460064
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.4886767864847884,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 6.166392791940631,
+      "a_err_pct": 35.71370289726731,
+      "b_err_pct": -100.77759344467742,
+      "max_abs_bf": 0.3351994480618475,
+      "max_abs_J": 0.2766124571517707
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.7601992989595318,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.179903695230727,
+      "a_err_pct": 26.592163216904503,
+      "b_err_pct": -58.69982753902248,
+      "max_abs_bf": 0.09820144913495742,
+      "max_abs_J": 0.16852871345455062
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.057909233051247844,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.714742",
+      "t_fail": 0.46153846153846156
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.06370861513167012,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -4.16269",
+      "t_fail": 0.49846153846153846
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.07832913824875641,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 5.910909105547785,
+      "a_err_pct": 6.687279123211041,
+      "b_err_pct": -2.3815031516426277,
+      "max_abs_bf": 0.31836117098900096,
+      "max_abs_J": 71.36287675658458
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.12086118383103395,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 4.28604570904423,
+      "a_err_pct": 9.426134149628828,
+      "b_err_pct": -21.65021917864747,
+      "max_abs_bf": 0.35362692330865786,
+      "max_abs_J": 15.008056748977989
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.19253770513384522,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.039228558678899,
+      "a_err_pct": 15.638665942764161,
+      "b_err_pct": -41.50673913934075,
+      "max_abs_bf": 0.3555788528229689,
+      "max_abs_J": 3.9837790763001686
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.01,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.4887334529150157,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.01_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 6.164746762414775,
+      "a_err_pct": 35.70510768231088,
+      "b_err_pct": -100.74337515526489,
+      "max_abs_bf": 0.3344626823769284,
+      "max_abs_J": 0.2765256168739732
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.07725183866738933,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh1e-12.npz",
+      "diverged": null,
+      "innov_ratio": 10.769401050594086,
+      "a_err_pct": 2.1121190354719603,
+      "b_err_pct": 96.47072854352203,
+      "max_abs_bf": 33.06307951553198,
+      "max_abs_J": 313.21518871318057
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.0758877892117196,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 10.617455220072863,
+      "a_err_pct": 1.923201636057844,
+      "b_err_pct": 89.21580412625242,
+      "max_abs_bf": 31.30588729217527,
+      "max_abs_J": 304.2041283234821
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.07926271775435223,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh1e-06.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.747451",
+      "t_fail": 0.5169230769230769
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.09505249791138969,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 6.458469165677553,
+      "a_err_pct": 7.3341990134447,
+      "b_err_pct": -2.8324471637693804,
+      "max_abs_bf": 0.363782129924988,
+      "max_abs_J": 50.4002615911571
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.13592379433000518,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 4.61509462429024,
+      "a_err_pct": 10.032428954847887,
+      "b_err_pct": -24.345138951755562,
+      "max_abs_bf": 0.42830929122861006,
+      "max_abs_J": 15.252840607297623
+    },
+    {
+      "rho": 0.5,
+      "sigma_in": 0.1,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.19619948613473767,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.5_sin0.1_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 4.848725047022105,
+      "a_err_pct": 15.691321313625808,
+      "b_err_pct": -42.151428189980855,
+      "max_abs_bf": 0.32689579476779074,
+      "max_abs_J": 3.947335314771142
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.04621982084642013,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.0190262",
+      "t_fail": 0.48
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.06352612973090045,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 5.7180770762083135,
+      "a_err_pct": 8.68115934764106,
+      "b_err_pct": -11.319277514261717,
+      "max_abs_bf": 0.33829042922097763,
+      "max_abs_J": 53.012236145969
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.120288462775265,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 4.847261082481723,
+      "a_err_pct": 12.606784267329893,
+      "b_err_pct": -31.638801959326823,
+      "max_abs_bf": 0.3780104300007345,
+      "max_abs_J": 3.8567471089134404
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.2437704453426025,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 5.538328930142604,
+      "a_err_pct": 24.869637791206422,
+      "b_err_pct": -74.18680396713009,
+      "max_abs_bf": 0.3978160290018967,
+      "max_abs_J": 0.5409429682665934
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.5535345068225878,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.60114776117452,
+      "a_err_pct": 31.09425968804639,
+      "b_err_pct": -82.32524815561403,
+      "max_abs_bf": 0.24119785100842037,
+      "max_abs_J": 0.07742428847014268
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.0001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.9778025283707229,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.0001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.209498340149829,
+      "a_err_pct": 20.85930567867811,
+      "b_err_pct": -33.08542097116454,
+      "max_abs_bf": 0.006572308037891206,
+      "max_abs_J": 0.0029325111442645648
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.044495283453693454,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -1.49596",
+      "t_fail": 0.48
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.050939492589905724,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.446593",
+      "t_fail": 0.49846153846153846
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.0752108609302131,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 5.488611039838965,
+      "a_err_pct": 3.9844036791258826,
+      "b_err_pct": -27.137572586456503,
+      "max_abs_bf": 0.44639833320315314,
+      "max_abs_J": 23.440043274426415
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.12029049894193708,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 4.847181851109148,
+      "a_err_pct": 12.606795138877033,
+      "b_err_pct": -31.63857238079082,
+      "max_abs_bf": 0.37797701171750947,
+      "max_abs_J": 3.856819076565805
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.24377184983603686,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.538081320394322,
+      "a_err_pct": 24.869114664354036,
+      "b_err_pct": -74.18424300160882,
+      "max_abs_bf": 0.397749537334306,
+      "max_abs_J": 0.5409389473515501
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.5535392735698351,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.601088767152671,
+      "a_err_pct": 31.09405371261466,
+      "b_err_pct": -82.3241536442616,
+      "max_abs_bf": 0.24117867234493545,
+      "max_abs_J": 0.07742639769052405
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.05680361462079644,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.180386",
+      "t_fail": 0.46153846153846156
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.05777768586855763,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.923838",
+      "t_fail": 0.48
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.06392629170583619,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 8.91842935328146,
+      "a_err_pct": 10.347458387116054,
+      "b_err_pct": 3.6370508898950327,
+      "max_abs_bf": 0.6118132794339404,
+      "max_abs_J": 99.16454614059668
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.07613183496231495,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 4.681658757757054,
+      "a_err_pct": 3.9110629345878194,
+      "b_err_pct": -24.276254625733884,
+      "max_abs_bf": 0.45807091119566956,
+      "max_abs_J": 24.062873308362555
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.12052271763844907,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 4.844191095236405,
+      "a_err_pct": 12.622097439849512,
+      "b_err_pct": -31.650825022102346,
+      "max_abs_bf": 0.37494111796231455,
+      "max_abs_J": 3.8635882181742183
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.01,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.243918759109114,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.01_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.514348909362897,
+      "a_err_pct": 24.818240694425242,
+      "b_err_pct": -73.93473676567079,
+      "max_abs_bf": 0.39129119866298134,
+      "max_abs_J": 0.5405312344646653
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.08498607113522941,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.0900092",
+      "t_fail": 0.5076923076923077
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.08498463498317799,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.0908558",
+      "t_fail": 0.5076923076923077
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.08511346017246484,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh1e-06.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.183549",
+      "t_fail": 0.5076923076923077
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.09095468327215805,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 3.9942643639509647,
+      "a_err_pct": 10.706086342114867,
+      "b_err_pct": -28.880511299694245,
+      "max_abs_bf": 0.42884498398522863,
+      "max_abs_J": 65.02971799481564
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.10654971589317186,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 3.6873990177321296,
+      "a_err_pct": 5.238523215488992,
+      "b_err_pct": -10.626925687287446,
+      "max_abs_bf": 0.3945864758203247,
+      "max_abs_J": 18.62202993400267
+    },
+    {
+      "rho": 0.9,
+      "sigma_in": 0.1,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.15148689137976717,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.9_sin0.1_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.853819439554869,
+      "a_err_pct": 16.064430167809782,
+      "b_err_pct": -40.88290055318875,
+      "max_abs_bf": 0.3920329283833512,
+      "max_abs_J": 3.528404769843191
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.03820230775815177,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.89497",
+      "t_fail": 0.49846153846153846
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.055780523874027176,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 7.500811363975627,
+      "a_err_pct": 10.664146886702973,
+      "b_err_pct": -9.348526502837373,
+      "max_abs_bf": 0.31605089354451915,
+      "max_abs_J": 57.110160102170326
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.10651702227853452,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 4.7946896530001455,
+      "a_err_pct": 11.62691897492472,
+      "b_err_pct": -28.440279527369295,
+      "max_abs_bf": 0.3734353494679484,
+      "max_abs_J": 3.5725021553902563
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.2162993826362558,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 5.6880499262116135,
+      "a_err_pct": 24.136947817760408,
+      "b_err_pct": -73.38233560746461,
+      "max_abs_bf": 0.4298902415590885,
+      "max_abs_J": 0.3996731900845355
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.46609025777326246,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.935854863272918,
+      "a_err_pct": 30.07333108286832,
+      "b_err_pct": -83.41345430050107,
+      "max_abs_bf": 0.3020387543816731,
+      "max_abs_J": 0.06667000101615837
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.0001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.9428451356032679,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.0001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.199651969963298,
+      "a_err_pct": 21.07439182164713,
+      "b_err_pct": -34.803060087754425,
+      "max_abs_bf": 0.015723130824133943,
+      "max_abs_J": 0.002819582268280881
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.03929530960127291,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.922932",
+      "t_fail": 0.48
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.04382311928333906,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.907505",
+      "t_fail": 0.49846153846153846
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.07082342414344919,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 2.595613033678455,
+      "a_err_pct": 4.763094030047609,
+      "b_err_pct": -17.15777791716546,
+      "max_abs_bf": 0.39243004201820497,
+      "max_abs_J": 24.987552478658536
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.10652497977961232,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 4.795862343108365,
+      "a_err_pct": 11.632293644580315,
+      "b_err_pct": -28.45004207729478,
+      "max_abs_bf": 0.37324779958741966,
+      "max_abs_J": 3.572743292958264
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.21630372349268512,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.687127302376862,
+      "a_err_pct": 24.135800951611497,
+      "b_err_pct": -73.37572498110056,
+      "max_abs_bf": 0.42971559883205196,
+      "max_abs_J": 0.39966958291514343
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.001,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.46610269624204287,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.001_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.9355072886281,
+      "a_err_pct": 30.072927601800554,
+      "b_err_pct": -83.41006654407022,
+      "max_abs_bf": 0.3019658491995655,
+      "max_abs_J": 0.06667162575204327
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.053449491740502585,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh1e-12.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -7.75421",
+      "t_fail": 0.49846153846153846
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.053557550996772306,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh1e-09.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.099518",
+      "t_fail": 0.46153846153846156
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.06001206914598725,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh1e-06.npz",
+      "diverged": null,
+      "innov_ratio": 9.857698296166397,
+      "a_err_pct": 11.258573896521707,
+      "b_err_pct": 11.401110589850362,
+      "max_abs_bf": 0.6640151221486119,
+      "max_abs_J": 96.45798516984013
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.08019773474052466,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 4.536344354337942,
+      "a_err_pct": 4.207716107789043,
+      "b_err_pct": -2.3538918594990133,
+      "max_abs_bf": 0.3913010618229853,
+      "max_abs_J": 23.42570448075108
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.10787532762194144,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 4.922238272674299,
+      "a_err_pct": 12.111562629351498,
+      "b_err_pct": -29.440970959010127,
+      "max_abs_bf": 0.3730561211527,
+      "max_abs_J": 3.5929932454567526
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.01,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.21679688838726557,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.01_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 5.60734340988554,
+      "a_err_pct": 24.026523131181666,
+      "b_err_pct": -72.76181664917492,
+      "max_abs_bf": 0.41400147371872126,
+      "max_abs_J": 0.3993635992427569
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 1e-12,
+      "teacher_forced_val_nmse": 0.09024086024291687,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh1e-12.npz",
+      "diverged": null,
+      "innov_ratio": 7.639829223143914,
+      "a_err_pct": 11.204617114178543,
+      "b_err_pct": -10.428174679645386,
+      "max_abs_bf": 5.3447542277984965,
+      "max_abs_J": 87.15721067798162
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 1e-09,
+      "teacher_forced_val_nmse": 0.09024006386917824,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh1e-09.npz",
+      "diverged": null,
+      "innov_ratio": 7.637158642367289,
+      "a_err_pct": 11.203906982304254,
+      "b_err_pct": -10.44539480993112,
+      "max_abs_bf": 5.35845742754532,
+      "max_abs_J": 87.16060239104493
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 1e-06,
+      "teacher_forced_val_nmse": 0.09033748003988384,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh1e-06.npz",
+      "diverged": "c(x) must be positive on the grid; min c = -0.37911",
+      "t_fail": 0.5261538461538462
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 0.0001,
+      "teacher_forced_val_nmse": 0.09399159285031904,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh0.0001.npz",
+      "diverged": null,
+      "innov_ratio": 7.5283061822555375,
+      "a_err_pct": 11.279714887200743,
+      "b_err_pct": -10.776381099149912,
+      "max_abs_bf": 0.3535628390486708,
+      "max_abs_J": 58.91923154588957
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 0.01,
+      "teacher_forced_val_nmse": 0.11291911248367925,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh0.01.npz",
+      "diverged": null,
+      "innov_ratio": 5.687089657155197,
+      "a_err_pct": 7.033456874188432,
+      "b_err_pct": -6.272939499836916,
+      "max_abs_bf": 0.3649764606743492,
+      "max_abs_J": 17.260786743045422
+    },
+    {
+      "rho": 0.99,
+      "sigma_in": 0.1,
+      "tikh": 1.0,
+      "teacher_forced_val_nmse": 0.14787872373518673,
+      "esn": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\candidates_M0.15\\rho0.99_sin0.1_tikh1.npz",
+      "diverged": null,
+      "innov_ratio": 6.00574409497586,
+      "a_err_pct": 16.500508617632597,
+      "b_err_pct": -41.627786774428266,
+      "max_abs_bf": 0.3872038973934093,
+      "max_abs_J": 3.443289877839536
+    }
+  ],
+  "path": "C:\\Projects\\Sem_Thesis\\acoustic_reconstruction_benchmark_v5_extended\\results_all\\new_baekf\\bias_esn_training\\n20_M0.15_5mics_bb\\esn_M0.15.npz"
+}

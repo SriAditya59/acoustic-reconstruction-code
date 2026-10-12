@@ -21,39 +21,39 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from new_solver.src.forcing_registry import record
+from acoustic_solver.src.forcing_registry import record
 
 CANDIDATES = ("bb_s2026_r0.2", "bb_s2026_r5", "victor_wave600")
 # driver reports: (report file, key, how it was established)
 DRIVERS = [
-    ("results_all/solver_vs_junting/junting_case/junting_comparison_report.json",
+    ("results/solver_vs_junting/junting_case/junting_comparison_report.json",
      "bb_s2026_r5", "compare_junting_reference.py: broadband_forcing(cfg.T, seed=cfg.seed = 2026), "
      "default ramp 5; SYNTHETIC-EQUIVALENT of Junting's record (junting_forcing_intense1 unavailable)"),
-    ("results_all/solver_vs_junting/collapse/collapse.json",
+    ("results/solver_vs_junting/collapse/collapse.json",
      "bb_s2026_r5", "solver_collapse.py: broadband_forcing(T, amplitude=0.1, seed=2026); synthetic-equivalent"),
-    ("results_all/solver_vs_victor/victor_case/victor_comparison_report.json",
+    ("results/solver_vs_victor/victor_case/victor_comparison_report.json",
      "victor_wave600", "compare_victor_reference.py: load_victor_forcing (CSV, no fallback)"),
-    ("results_all/solver_vs_victor/victor_case/field_plots/field_comparison_report.json",
+    ("results/solver_vs_victor/victor_case/field_plots/field_comparison_report.json",
      {"junting_panel": "bb_s2026_r5", "victor_panels": "victor_wave600", "new_case_panel": "bb_s2026_r5"},
      "compare_field_plots.py: broadband_forcing (Junting, new case), load_victor_forcing (Victor)"),
-    ("results_all/solver_vs_victor/scheme_stability/stability.json",
+    ("results/solver_vs_victor/scheme_stability/stability.json",
      "none", "victor_scheme_stability.py: eigenvalues of the operators, no forcing"),
-    ("results_all/new_solver/self_verification/v3_verification_report.json",
+    ("results/acoustic_solver/self_verification/v3_verification_report.json",
      "bb_s2026_r5", "run_v3_verification.py: broadband_forcing(T + 5, amplitude=0.1, seed=2026)"),
-    ("results_all/new_solver/self_verification/main_new_case/main_new_case_report.json",
+    ("results/acoustic_solver/self_verification/main_new_case/main_new_case_report.json",
      "bb_s2026_r5", "run_main_new_case.py: broadband_forcing(T, amplitude=0.1, seed=2026)"),
-    ("results_all/mmm_cross_check/mmm_cross_check/mmm_cross_check.json",
+    ("results/mmm_cross_check/mmm_cross_check/mmm_cross_check.json",
      {"J": "bb_s2026_r5 (synthetic-equivalent)", "V": "victor_wave600", "S1": "bb_s2026_r0.2",
       "V63": "bb_s2026_r0.2", "S1_T20": "bb_s2026_r0.2", "V63_T20": "bb_s2026_r0.2"},
      "mmm_cross_check.py: case_junting broadband_forcing seed 2026; case V his CSV; S1/V63 "
      "E.default_forcing; *_T20 the EKF truth files"),
-    ("results_all/baekf_vs_victor/prose_settings/summary.json",
+    ("results/baekf_vs_victor/prose_settings/summary.json",
      "bb_s2026_r0.2", "every run in the folder; each run's own key is verified in its report.json"),
 ]
 
 
 def runs():
-    for res in sorted(ROOT.glob("results_all/*")):
+    for res in sorted(ROOT.glob("results/*")):
         for cfg in sorted(res.glob("**/chunks/config.json")):
             yield cfg.parent.parent
 
@@ -124,7 +124,7 @@ def main():
             update_json(prov, dict(forcing_key=key))
     # ESN training: each duct its own seed; the open-loop check reads the held-out duct
     esn_key = "bb_s<duct seed>_r0.2 per duct (family bb_s101-216_r0.2; validation duct bb_s105_r0.2)"
-    for p in sorted((ROOT / "results_all" / "new_baekf" / "bias_esn_training").glob("*/esn_M*.json")):
+    for p in sorted((ROOT / "results" / "bias_aware_ekf" / "bias_esn_training").glob("*/esn_M*.json")):
         if args.check:
             if "forcing_key" not in json.loads(p.read_text(encoding="utf-8")):
                 bad.append(p.relative_to(ROOT).as_posix())
@@ -134,7 +134,7 @@ def main():
             print("%-70s %s" % (p.relative_to(ROOT).as_posix(), "bb_s101-216_r0.2"))
         update_json(p.parent / "PROVENANCE.json", dict(forcing_key=esn_key))
     # the bandwidth sweep's ESNs: each duct its own seed, low-passed at the sweep's cut-off
-    for p in sorted((ROOT / "results_all" / "new_baekf" / "bandwidth_sweep" / "esn").glob("He*/esn_M*.json")):
+    for p in sorted((ROOT / "results" / "bias_aware_ekf" / "bandwidth_sweep" / "esn").glob("He*/esn_M*.json")):
         cut = p.parent.name[2:]
         key = ("bw_he%s_s<duct seed>_r0.2 per duct (family bw_he%s_s101-216_r0.2; validation duct "
                "bw_he%s_s105_r0.2)" % (cut, cut, cut))
@@ -146,7 +146,7 @@ def main():
                                "bandlimited --he-cut %s: record(key_bandlimited(cut, duct seed, 0.2))" % cut)):
             print("%-70s %s" % (p.relative_to(ROOT).as_posix(), "bw_he%s_s101-216_r0.2" % cut))
         update_json(p.parent / "PROVENANCE.json", dict(forcing_key=key))
-    ol = ROOT / "results_all" / "baekf_vs_victor" / "openloop_fig623"
+    ol = ROOT / "results" / "baekf_vs_victor" / "openloop_fig623"
     recs = json.loads((ol / "openloop.json").read_text(encoding="utf-8"))
     if args.check:
         if any("forcing_key" not in r for r in recs):

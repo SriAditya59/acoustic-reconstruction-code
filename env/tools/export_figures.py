@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from new_ekf.src.ekf import mse_c
+from parameter_ekf.src.ekf import mse_c
 
 MEDIA = ROOT / "report" / "media"
 # reference palette, light, slots 1-8 in fixed order
@@ -76,7 +76,7 @@ def mse_t(run, x=None):
 # --- figures: each returns (sources, draw) --------------------------------
 
 def fig_stage1_ab():
-    run = "results_all/new_ekf/stage1_baseline/t20"
+    run = "results/parameter_ekf/stage1_baseline/t20"
     def draw(plt):
         h = hist(run)
         fig, ax = plt.subplots(2, 1, figsize=(TEXTWIDTH, 3.4), sharex=True)
@@ -95,7 +95,7 @@ def fig_stage1_ab():
 
 
 def fig_mach_sweep():
-    runs = ["results_all/new_ekf/sweep_mach/M0.%d" % i for i in range(4)]
+    runs = ["results/parameter_ekf/sweep_mach/M0.%d" % i for i in range(4)]
     def draw(plt):
         fig, ax = plt.subplots(2, 1, figsize=(TEXTWIDTH, 3.4), sharex=True)
         for i, r in enumerate(runs):
@@ -120,7 +120,7 @@ def fig_ablation_q():
         fig, ax = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.6), sharey=True)
         for axi, (title, runs) in zip(ax, groups):
             for i, r in enumerate(runs):
-                h = hist("results_all/new_ekf/ablation_Q/" + r)
+                h = hist("results/parameter_ekf/ablation_Q/" + r)
                 axi.plot(h["t"], 100 * (h["a"] - 1.2) / 1.2, color=SERIES[i], ls=STYLES[i],
                          label=labels[i])
             axi.axhline(0, color=INK, lw=0.6)
@@ -130,11 +130,11 @@ def fig_ablation_q():
         ax[0].set_ylabel("a error [%]")
         ax[0].legend(loc="lower right")
         return fig
-    return ["results_all/new_ekf/ablation_Q/%s/ab_history.npz" % r for r in ("A", "B", "C", "C2", "D", "D2")], draw
+    return ["results/parameter_ekf/ablation_Q/%s/ab_history.npz" % r for r in ("A", "B", "C", "C2", "D", "D2")], draw
 
 
 def fig_stage2b():
-    base = "results_all/new_baekf/bias_stage2b_esn/n20"
+    base = "results/bias_aware_ekf/bias_stage2b_esn/n20"
     machs = ("0.1", "0.2", "0.3")
     def draw(plt):
         fig, ax = plt.subplots(2, 3, figsize=(TEXTWIDTH, 3.6), sharex=True, sharey="row")
@@ -157,7 +157,7 @@ def fig_stage2b():
     return ["%s/%s_M%s/ab_history.npz" % (base, mo, m) for m in machs for mo in ("off", "on")], draw
 
 
-V = "results_all/baekf_vs_victor/prose_settings"
+V = "results/baekf_vs_victor/prose_settings"
 
 
 def fig_victor_comparison():
@@ -208,7 +208,7 @@ def fig_victor_seeds():
 
 
 def fig_bias_openloop():
-    D = "results_all/baekf_vs_victor/openloop_fig623"
+    D = "results/baekf_vs_victor/openloop_fig623"
     machs = ("0.1", "0.15", "0.2", "0.3")
     def draw(plt):
         rec = {"%g" % r["mach"]: r for r in json.loads((ROOT / D / "openloop.json").read_text())}
@@ -228,15 +228,15 @@ def fig_bias_openloop():
 
 
 def fig_bandwidth_identifiability():
-    src = "results_all/new_baekf/bandwidth_sweep/summary.json"
+    src = "results/bias_aware_ekf/bandwidth_sweep/summary.json"
     def draw(plt):
-        from new_baekf.runs.bandwidth_sweep import draw as sweep_draw
+        from bias_aware_ekf.runs.bandwidth_sweep import draw as sweep_draw
         return sweep_draw(plt, json.loads((ROOT / src).read_text(encoding="utf-8")))
     return [src], draw
 
 
 def fig_mmm():
-    D = "results_all/mmm_cross_check/mmm_cross_check/mmm_cross_check.json"
+    D = "results/mmm_cross_check/mmm_cross_check/mmm_cross_check.json"
     def draw(plt):
         cases = json.loads((ROOT / D).read_text())["cases"]
         names = {"J": "Junting's duct\n(c = 1)", "V": "Victor's duct\n(his forcing)",
@@ -263,8 +263,8 @@ def fig_victor_level2():
     """His a(t), b(t) from his notebook logs against ours on his conditions, his prior."""
     import csv
     csvp = "references/victor_extracted/victor_ab_trajectory.csv"
-    BA = "results_all/baekf_vs_victor/his_conditions"
-    runs = (("results_all/ekf_vs_victor/EKF_his_cov", "ours: his EKF conditions and covariances"),
+    BA = "results/baekf_vs_victor/his_conditions"
+    runs = (("results/ekf_vs_victor/EKF_his_cov", "ours: his EKF conditions and covariances"),
             (BA + "/hiscov_off/seed1", "ours: his BaEKF conditions and covariances, bias off"),
             (BA + "/esn_victor/seed1", "ours: his BaEKF conditions, our covariances, ESN"))
     def draw(plt):
