@@ -1,24 +1,26 @@
-"""F1-F8 and the workbook X1, recomputed from the code and the trained models alone.
+"""The 19 thesis figures and the workbook X1, recomputed from the code and the trained models alone.
 
-    python env/tools/export_figures.py              # compute, compare with results.json, draw
+    python env/tools/export_figures.py              # compute what is missing, compare with results.json, draw
     python env/tools/export_figures.py --update     # store the numbers (first run, or a deliberate change)
-    python env/tools/export_figures.py --check      # every figure, caption and the workbook exist
-    python env/tools/export_figures.py --work DIR   # runs and solver data (default: <tmp>/acoustic_thesis_work)
+    python env/tools/export_figures.py --check      # every figure, caption, copy and the workbook present and current
+    python env/tools/export_figures.py --work DIR   # filter-run folders (default: <tmp>/acoustic_thesis_work)
 
-Nothing is read from an earlier result. The solver cases (F1-F6) are integrated here;
-the filter runs (F7, F8, X1) go through parameter_ekf/runs/run_ekf.py and
-bias_aware_ekf/runs/run_baekf.py with --log-fields, one thread each, so a rerun is
-bit-identical. Every number lands in results.json["deliverables"]; if one is already
-stored and the new value differs, this raises instead of overwriting (--update to accept).
+Nothing is read from an earlier result. The solver cases are integrated here; the filter runs
+go through parameter_ekf/runs/run_ekf.py and bias_aware_ekf/runs/run_baekf.py, one BLAS thread
+each, so a rerun is bit-identical. Two of them are rerun with --log-fields 1 for the field
+figures; their a, b, mse_ab, sigma_a, sigma_b must equal the stored ones before anything is
+drawn. Every array a figure shows is kept in results/data/fields/*.npz (git-ignored), so
+figures can be redrawn without rerunning. Every number lands in results.json["deliverables"];
+if one is already stored and the new value differs, this raises instead of overwriting.
 
-Figures: results/figures/F<n>_<name>.pdf and .png. One style for all: 9 pt serif, thin
-lines, the reference categorical palette in fixed order, line style as a second encoding,
-truth in neutral ink.
+Figures: results/figures/<id>_<name>.pdf and .png, captions in results/figures/README.md,
+PDF copies in report/thesis/media/. Style and field maps: env/tools/field_plots.py.
 """
 
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,25 +39,28 @@ from acoustic_solver.src import core_tools as tools
 from acoustic_solver.src.acoustic_solver_variable_c_mach import MachConfig, build_operator, solve_mach
 from acoustic_solver.src.forcing_plotting import ForcingInterpolator
 from acoustic_solver.src.forcing_registry import record
+from env.tools import field_plots as fp
+from env.tools.field_plots import INK, INK2, SERIES, style   # noqa: F401  (bandwidth_sweep.py draws with these)
 from env.tools.harvest_results import run_summary
 
 RESULTS = ROOT / "results" / "results.json"
 FIGS = ROOT / "results" / "figures"
+FIELDS = ROOT / "results" / "data" / "fields"
+MEDIA = ROOT / "report" / "thesis" / "media"
 XLSX = ROOT / "results" / "data" / "generated_data.xlsx"
 PY = sys.executable
-
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
-INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 STYLES = ["-", "--", "-.", ":"]
-TEXTWIDTH = 6.3   # inches
+TEXTWIDTH = fp.FIGSIZE[0]
 
 A_TRUE, B_TRUE = 1.2, -0.4
 PROBE = 0.52                     # a node of the 51-point grid and one of Junting's mics
+MIC_SIGNAL = 0.44                # in both mic sets
 MICS10 = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 MICS5 = (0.02, 0.22, 0.44, 0.78, 1.0)
 ESN = {10: "results/models/esn_n20_M0.15_baekfmics_bb.npz",
        5: "results/models/esn_n20_M0.15_5mics_bb.npz"}
 SEEDS = (0, 1, 2)
+WINDOW = 15.0                    # the last time units of a t = 200 run shown in a field map
 # the truth every filter run and X1 share: M = 0.15, t = 20, 51 nodes, orifice outlet
 TRUTH = dict(a_true=A_TRUE, b_true=B_TRUE, mach=0.15, truth_nx=51, outlet="impedance",
              t_stop=20.0, forcing="broadband", forcing_seed=2026, t_ramp=0.2, he_cut=None)
@@ -74,40 +79,56 @@ GROUPS = {
     "BaEKFMismatchedFive": ("bias_aware_ekf/runs/run_baekf.py", MICS5,
                             ["--mach-filter", "0", "--bias-esn", ESN[5]]),
 }
+# the two field figures' runs: mismatched, 10 mics, noise seed 0, every analysis logged
+FIELD_RUNS = {"ekf": "EKFMismatchedTen", "baekf": "BaEKFMismatchedTen"}
+GATE_KEYS = ("a", "b", "mse_ab", "sigma_a", "sigma_b")
+SOLVER_CASES = {"anechoic_M0": ("anechoic", 0.0), "anechoic_M015": ("anechoic", 0.15),
+                "impedance_M0": ("impedance", 0.0), "impedance_M015": ("impedance", 0.15)}
 
-CAPTIONS = {
-    "F1": "Junting's solver (SBP-SAT + RK4, c = 1) and ours collapsed to her case: c = 1, M = 0, "
-          "orifice outlet, 51 nodes, t = 200; p (top) and u (bottom) at x = 0.52, whole run (left) "
-          "and the last two time units (right). Her forcing record was never handed over, so both "
-          "solvers get the same synthetic-equivalent signal (registry key bb_s2026_r5): same input "
-          "to both, a valid solver-vs-solver comparison, not her original record.",
-    "F2": "Victor's scheme (FD6 + explicit Euler, dt = 1e-5, his inlet drive) and ours (SBP-SAT + RK4) "
-          "on his duct: c = 1.2 - 0.4x, M = 0, orifice outlet, his forcing record (victor_wave600); "
-          "p (top) and u (bottom) at x = 0.52. Left: to t = 20, where both are stable and overlay. "
-          "His u carries a slowly varying offset at the probe. Right: to t = 50 on a symmetric-log axis. His semi-discrete operator has a most unstable "
-          "mode growing at Re(lambda) = +0.19327 (22 of 103 modes unstable; ours: -0.260).",
-    "F3": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, 51 nodes, forcing "
-          "bb_s2026_r0.2; p (top) and u (bottom) at x = 0.52, whole run (left), last five time units (right).",
-    "F4": "As F3 with mean flow M = 0.15 (anechoic outlet).",
-    "F5": "As F3 with the orifice impedance outlet, M = 0.",
-    "F6": "As F3 with the orifice impedance outlet and mean flow M = 0.15.",
-    "F7": "Plain EKF against the truth (M = 0.15, t = 20, orifice outlet, noise 2 % of max|p|), "
-          "filter at the truth's Mach (matched) and at M = 0 (mismatched), 10 mics (solid) and "
-          "5 mics (dashed); noise seed 0 shown, numbers are medians over three seeds. (a) a(t), "
-          "(b) b(t), truth dashed, bands +-2 sigma; (c) c(x) = a + bx at t = 20; (d) p(x) and u(x) "
-          "at t = 20, filter analysis against the truth field.",
-    "F8": "Bias-aware EKF (ESN bias model) against the truth, filter at M = 0 on M = 0.15 data "
-          "(mismatched), 10 mics (solid) and 5 mics (dashed); panels and conventions as in F7. "
-          "Each ESN was trained on 20 other ducts with the run's own mic layout.",
+FIGURES = {
+    "10_setup_mic_locations": "The two microphone sets on the speed-of-sound profile c(x) = 1.2 - 0.4x: "
+        "10 mics (0.02, 0.12, ..., 1.00) and 5 mics (0.02, 0.22, 0.44, 0.78, 1.00).",
+    "11_setup_mic_signal": "Pressure at the microphone at x = 0.44 as the filter sees it: truth M = 0.15, "
+        "orifice outlet, forcing bb_s2026_r0.2, noise 2 % of max|p| (seed 0), one sample every 0.0089.",
+    "12_setup_forcing": "The inlet forcing bb_s2026_r0.2 of every filter run: time trace (top) and Welch "
+        "power spectrum against the Helmholtz number (bottom), low-pass cut-off He = 2.33 (800 Hz) marked.",
+    "20_solver_junting_p": "Pressure, Junting's solver against ours collapsed to her case (c = 1, M = 0, "
+        "orifice outlet, 51 nodes), last 15 time units of a run to t = 200, and their difference (round-off). "
+        "The forcing is synthetic-equivalent: her record was never handed over, so both solvers are driven "
+        "by the same generated signal (bb_s2026_r5). Valid solver-vs-solver, not her original record.",
+    "21_solver_junting_u": "Velocity, as figure 20. The forcing is synthetic-equivalent: her record was "
+        "never handed over, so both solvers are driven by the same generated signal (bb_s2026_r5). Valid "
+        "solver-vs-solver, not her original record.",
+    "22_solver_victor_p": "Pressure, Victor's scheme (FD6 + explicit Euler, dt = 1e-5, inlet driven by "
+        "2(gamma/c0) ds/dt) against ours on his duct (c = 1.2 - 0.4x, M = 0, orifice outlet, his record "
+        "victor_wave600), t = 0 to 20, and their difference. His operator has a mode growing at +0.19327 "
+        "per time unit; beyond t = 40 his solution leaves ours.",
+    "23_solver_victor_u": "Velocity, as figure 22.",
+    "24_solver_anechoic_M0": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, forcing "
+        "bb_s2026_r0.2: pressure and velocity over the last 15 time units.",
+    "25_solver_anechoic_M015": "As figure 24 with mean flow M = 0.15.",
+    "26_solver_impedance_M0": "As figure 24 with the orifice impedance outlet.",
+    "27_solver_impedance_M015": "As figure 24 with the orifice impedance outlet and mean flow M = 0.15.",
+    "30_ekf_pressure": "Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes "
+        "M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference.",
+    "31_ekf_velocity": "Velocity, as figure 30.",
+    "32_ekf_squared_error": "Squared error of the EKF analysis, (p_f - p_t)^2 and (u_f - u_t)^2, case of "
+        "figure 30; logarithmic colour scale shared with figure 42.",
+    "40_baekf_pressure": "Pressure: truth (M = 0.15) against the analysis of the bias-aware EKF (filter "
+        "M = 0, ESN bias model trained on 20 other ducts), 10 mics, noise seed 0, t = 0 to 20, and their difference.",
+    "41_baekf_velocity": "Velocity, as figure 40.",
+    "42_baekf_squared_error": "Squared error of the bias-aware EKF analysis, case of figure 40; colour "
+        "scale identical to figure 32.",
+    "50_params_convergence": "a(t) (left) and b(t) (right), truth dashed, bands +-2 sigma: EKF at the "
+        "truth's Mach (blue), EKF at M = 0 (orange), bias-aware EKF at M = 0 (green); 10 mics solid, "
+        "5 mics dashed; truth M = 0.15, noise seed 0.",
+    "51_c_profile": "Reconstructed c(x) = a + bx at t = 20 against the truth, filters and line styles as in figure 50.",
 }
-NAMES = {"F1": "junting_vs_ours_t200", "F2": "victor_vs_ours_t20_t50", "F3": "ours_anechoic_M0",
-         "F4": "ours_anechoic_M015", "F5": "ours_impedance_M0", "F6": "ours_impedance_M015",
-         "F7": "ekf_vs_truth", "F8": "baekf_vs_truth"}
-SOLVER_CASES = {"F3": ("anechoic", 0.0), "F4": ("anechoic", 0.15),
-                "F5": ("impedance", 0.0), "F6": ("impedance", 0.15)}
+FIELD_FIGS = [f for f in FIGURES if f[:2] in ("20", "21", "22", "23", "24", "25", "26", "27",
+                                               "30", "31", "32", "40", "41", "42")]
 
 
-# --- solver cases -----------------------------------------------------------
+# --- solver cases -------------------------------------------------------------
 
 def probe_index(x):
     i = int(np.argmin(np.abs(np.asarray(x) - PROBE)))
@@ -120,10 +141,20 @@ def rel_rms(a, b):
     return float(np.sqrt(np.mean((a - b) ** 2)) / np.sqrt(np.mean(b ** 2)))
 
 
-def case_f1(work):
+def save(f, nums, **arrays):
+    f.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(f, numbers=json.dumps(nums), **arrays)
+
+
+def load(f):
+    d = np.load(f)
+    return json.loads(str(d["numbers"])), {k: d[k] for k in d.files if k != "numbers"}
+
+
+def case_junting():
     """Junting's reference solver against ours at c = 1, M = 0, her orifice outlet, t = 200."""
     from predecessor_benchmarks.solver_vs_junting.junting_reference import SolverConfig, solve
-    f = work / "solver" / "F1.npz"
+    f = FIELDS / "solver_junting_t200.npz"
     if not f.exists():
         tg, sg = record("bb_s2026_r5", 200.0)
         fn = ForcingInterpolator(tg, sg)
@@ -132,22 +163,22 @@ def case_f1(work):
         ro = solve_mach(MachConfig(nx=51, T=200.0, cfl=0.2, save_dt=0.005, outlet="impedance",
                                    c_profile="constant", c0=1.0, mach=0.0), forcing_fn=fn, verbose=False)
         n = min(rj.t.size, ro.t.size)
-        i = probe_index(ro.x)
         nums = dict(forcing_key="bb_s2026_r5", T=200.0, nx=51, probe_x=PROBE,
                     max_time_mismatch=float(np.max(np.abs(rj.t[:n] - ro.t[:n]))),
                     rel_rms_p=rel_rms(ro.p[:, :n], rj.p[:, :n]), rel_rms_u=rel_rms(ro.u[:, :n], rj.u[:, :n]),
                     max_abs_p_diff=float(np.max(np.abs(ro.p[:, :n] - rj.p[:, :n]))),
                     max_abs_p=float(np.max(np.abs(ro.p))))
-        save(f, nums, t=ro.t[:n], p_ours=ro.p[i, :n], u_ours=ro.u[i, :n],
-             p_ref=rj.p[i, :n], u_ref=rj.u[i, :n])
+        w = ro.t[:n] >= 200.0 - WINDOW
+        save(f, nums, x=ro.x, t=ro.t[:n][w], p_ref=rj.p[:, :n][:, w], p_ours=ro.p[:, :n][:, w],
+             u_ref=rj.u[:, :n][:, w], u_ours=ro.u[:, :n][:, w])
     return load(f)
 
 
-def case_f2(work):
-    """Victor's scheme against ours on his duct, to t = 50."""
+def case_victor():
+    """Victor's scheme against ours on his duct, to t = 50; the map shows t = 0 to 20."""
     from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
     from predecessor_benchmarks.solver_vs_victor.compare_victor_reference import VICTOR, victor_inlet_drive
-    f = work / "solver" / "F2.npz"
+    f = FIELDS / "solver_victor_t50.npz"
     if not f.exists():
         T = 50.0
         tg, sg = record("victor_wave600", T)
@@ -164,7 +195,6 @@ def case_f2(work):
         tv = rv["t"]
         po = np.array([np.interp(tv, ro.t, r) for r in ro.p])
         uo = np.array([np.interp(tv, ro.t, r) for r in ro.u])
-        i = probe_index(ro.x)
 
         def window(a, b):
             m = (tv >= a) & (tv <= b)
@@ -181,23 +211,25 @@ def case_f2(work):
                     max_abs_p_ratio_45_50=last["max_abs_p_victor"] / last["max_abs_p_ours"],
                     energy_victor_t50=float(rv["energy_t"][-1]), energy_ours_t50=float(ro.energy_t[-1]),
                     growth_rate_victor=0.19327215407543363, expected_amplification_t50=float(np.exp(0.19327215407543363 * 50)))
-        save(f, nums, t=tv, p_ours=po[i], u_ours=uo[i], p_ref=rv["p"][i], u_ref=rv["u"][i])
+        w = tv <= 20.0
+        save(f, nums, x=ro.x, t=tv[w], p_ref=rv["p"][:, w], p_ours=po[:, w], u_ref=rv["u"][:, w], u_ours=uo[:, w])
     return load(f)
 
 
-def case_ours(work, fig):
+def case_ours(case):
     """This solver alone to t = 200 on the variable-c duct."""
-    outlet, mach = SOLVER_CASES[fig]
-    f = work / "solver" / ("%s.npz" % fig)
+    outlet, mach = SOLVER_CASES[case]
+    f = FIELDS / ("solver_%s.npz" % case)
     if not f.exists():
         cfg = MachConfig(nx=51, c_profile="linear", c_a=A_TRUE, c_b=B_TRUE, mach=mach, outlet=outlet,
                          T=200.0, cfl=0.2, save_dt=0.005)
+        # generated for the whole horizon: a record shorter than the run is held at its last
+        # value, which drives the duct to a steady state instead of sound
         tg, sg = record("bb_s2026_r0.2", 200.0)
         r = solve_mach(cfg, forcing_fn=ForcingInterpolator(tg, sg), verbose=False)
         skip = tools.default_skip(c_min=float(r.c.min()))
         bnd = tools.bounded_energy(r.energy_time, r.energy_t, skip)
         lam = np.linalg.eigvals(build_operator(cfg).matrix())
-        i = probe_index(r.x)
         half = r.t >= 100.0
         nums = dict(forcing_key="bb_s2026_r0.2", T=200.0, nx=51, outlet=outlet, mach=mach, probe_x=PROBE,
                     finite=bool(np.isfinite(r.p).all() and np.isfinite(r.u).all()),
@@ -209,18 +241,9 @@ def case_ours(work, fig):
                     # an anechoic outlet leaves the two outlet-filter states inert: two exact zeros
                     n_zero_eigenvalues=int(np.sum(np.abs(lam) < 1e-12)),
                     max_growth_rate_acoustic=float(lam.real[np.abs(lam) >= 1e-12].max()))
-        save(f, nums, t=r.t, p=r.p[i], u=r.u[i])
+        w = r.t >= 200.0 - WINDOW
+        save(f, nums, x=r.x, t=r.t[w], p=r.p[:, w], u=r.u[:, w])
     return load(f)
-
-
-def save(f, nums, **arrays):
-    f.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(f, numbers=json.dumps(nums), **arrays)
-
-
-def load(f):
-    d = np.load(f)
-    return json.loads(str(d["numbers"])), {k: d[k] for k in d.files if k != "numbers"}
 
 
 # --- filter runs --------------------------------------------------------------
@@ -241,45 +264,54 @@ def run_dir(work, g, s):
     return work / "runs" / g / ("seed%d" % s)
 
 
-def command(work, g, s):
+def field_dir(work, g):
+    return work / "field_runs" / g
+
+
+def command(work, g, s, outdir=None, stride="10"):
     drv, mics, extra = GROUPS[g]
-    return [PY, drv, *COMMON, *extra, "--mic-x", ",".join("%g" % v for v in mics),
-            "--noise-seed", str(s), "--truth-path", str(truth_path(work)), "--outdir", str(run_dir(work, g, s))]
+    common = COMMON[:-1] + [stride]
+    return [PY, drv, *common, *extra, "--mic-x", ",".join("%g" % v for v in mics),
+            "--noise-seed", str(s), "--truth-path", str(truth_path(work)),
+            "--outdir", str(outdir or run_dir(work, g, s))]
+
+
+def launch(jobs, workers):
+    """jobs: [(label, argv, outdir)]; one BLAS thread each, so reruns are bit-identical."""
+    env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    todo = [j for j in jobs if not (j[2] / "report.json").exists() and not (j[2] / "diverged.json").exists()]
+    running = []
+    while todo or running:
+        while todo and len(running) < workers:
+            label, argv, d = todo.pop(0)
+            d.mkdir(parents=True, exist_ok=True)
+            log = open(d / "run.log", "w")
+            running.append((label, log, subprocess.Popen(argv, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)))
+            print("started", label, flush=True)
+        time.sleep(2)
+        for item in list(running):
+            label, log, proc = item
+            if proc.poll() is not None:
+                log.close()
+                running.remove(item)
+                print("finished", label, "exit", proc.returncode, flush=True)
 
 
 def filter_runs(work, workers):
-    """Launch every run without a report; one BLAS thread each, so reruns are bit-identical."""
     for g, (_, mics, extra) in GROUPS.items():
         if "--bias-esn" in extra:
             d = np.load(ROOT / extra[extra.index("--bias-esn") + 1])
             if d["mic_x"].tolist() != list(mics) or float(d["mach"]) != 0.15:
                 raise ValueError("%s: ESN mics %r / Mach %g do not fit the run's %r / 0.15"
                                  % (g, d["mic_x"].tolist(), float(d["mach"]), mics))
-    env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
-    todo = [(g, s) for g in GROUPS for s in SEEDS
-            if not (run_dir(work, g, s) / "report.json").exists()
-            and not (run_dir(work, g, s) / "diverged.json").exists()]
-    running = []
-    while todo or running:
-        while todo and len(running) < workers:
-            g, s = todo.pop(0)
-            run_dir(work, g, s).mkdir(parents=True, exist_ok=True)
-            log = open(run_dir(work, g, s) / "run.log", "w")
-            running.append((g, s, log, subprocess.Popen(command(work, g, s), cwd=ROOT, env=env,
-                                                        stdout=log, stderr=subprocess.STDOUT)))
-            print("started", g, s, flush=True)
-        time.sleep(2)
-        for item in list(running):
-            g, s, log, proc = item
-            if proc.poll() is not None:
-                log.close()
-                running.remove(item)
-                print("finished", g, s, "exit", proc.returncode, flush=True)
+    jobs = [("%s seed%d" % (g, s), command(work, g, s), run_dir(work, g, s)) for g in GROUPS for s in SEEDS]
+    jobs += [("%s seed0 fields" % g, command(work, g, 0, field_dir(work, g), stride="1"), field_dir(work, g))
+             for g in FIELD_RUNS.values()]
+    launch(jobs, workers)
 
 
-def run_result(work, g, s):
+def run_result(d, g, s, work):
     """Summary of one run; a run that diverged or whose bias stayed dead is reported, not dropped."""
-    d = run_dir(work, g, s)
     log = (d / "run.log").read_text(errors="replace") if (d / "run.log").exists() else ""
     rep = json.loads((d / "report.json").read_text()) if (d / "report.json").exists() else None
     div = json.loads((d / "diverged.json").read_text()) if (d / "diverged.json").exists() else None
@@ -300,7 +332,7 @@ def run_result(work, g, s):
 def filter_numbers(work):
     groups, runs = {}, {}
     for g in GROUPS:
-        rs = [run_result(work, g, s) for s in SEEDS]
+        rs = [run_result(run_dir(work, g, s), g, s, work) for s in SEEDS]
         runs[g] = {"seed%d" % s: r for s, r in zip(SEEDS, rs)}
         ok = [r for r in rs if r["status"] == "finished"]
         stats = {}
@@ -317,6 +349,69 @@ def filter_numbers(work):
     return dict(truth=dict(TRUTH, std_obs=0.02, noise_seeds=list(SEEDS),
                            note="generated by parameter_ekf/runs/run_ekf.py make_or_load_truth, full field"),
                 groups=groups, runs=runs)
+
+
+def gate(work, stored):
+    """The field runs must be the runs the stored numbers came from: same a, b, mse_ab, sigma_a,
+    sigma_b, exactly. Anything else means the figure would show a different run."""
+    out = {}
+    for key, g in FIELD_RUNS.items():
+        new = run_result(field_dir(work, g), g, 0, work)
+        ref = stored["runs"][g]["seed0"]
+        bad = {k: (ref[k], new[k]) for k in GATE_KEYS if ref[k] != new[k]}
+        if bad:
+            raise SystemExit("field run %s does not reproduce results.json: %r" % (g, bad))
+        out[key] = dict(group=g, seed=0, log_fields_stride=1, reproduces=list(GATE_KEYS), bit_identical=True)
+    return out
+
+
+def filter_fields(work):
+    """Analysis fields of the two field runs with the truth at the same instants, and seed-0 (a, b)
+    histories of every group, into results/data/fields."""
+    f = FIELDS / "filter_fields.npz"
+    if not f.exists():
+        tr = np.load(truth_path(work))
+        arrays = {}
+        for key, g in FIELD_RUNS.items():
+            fl, h = np.load(field_dir(work, g) / "fields.npz"), np.load(field_dir(work, g) / "ab_history.npz")
+            k = np.searchsorted(tr["t"], fl["t"] - 1e-9)
+            if np.max(np.abs(tr["t"][k] - fl["t"])) > 1e-9 or not np.array_equal(fl["x"], tr["x"]):
+                raise ValueError("analysis times or grid of %s are not truth samples" % g)
+            arrays.update({"%s_t" % key: fl["t"], "%s_p" % key: fl["p"].T, "%s_u" % key: fl["u"].T,
+                           "%s_p_true" % key: tr["p"][:, k], "%s_u_true" % key: tr["u"][:, k]})
+        arrays["x"] = tr["x"]
+        for g in GROUPS:
+            h = np.load(run_dir(work, g, 0) / "ab_history.npz")
+            arrays.update({"%s_%s" % (g, k): h[k] for k in ("t", "a", "b", "var_a", "var_b")})
+        save(f, {}, **arrays)
+    return load(f)[1]
+
+
+def field_errors(d):
+    """Squared error integrated over x and t (trapezoid), per field run, and the EKF / BaEKF ratio."""
+    out = {}
+    for key in FIELD_RUNS:
+        for q in ("p", "u"):
+            e = (d["%s_%s" % (key, q)] - d["%s_%s_true" % (key, q)]) ** 2
+            out["%s_%s" % (key, q)] = float(np.trapz(np.trapz(e, d["x"], axis=0), d["%s_t" % key]))
+    for q in ("p", "u"):
+        out["ratio_%s_ekf_over_baekf" % q] = out["ekf_%s" % q] / out["baekf_%s" % q]
+    return out
+
+
+def setup_data(work):
+    f = FIELDS / "setup.npz"
+    if not f.exists():
+        from parameter_ekf.src import ekf as E
+        from scipy.signal import welch
+        truth = make_truth(work)
+        ob = E.observations(truth, 0.01, std_obs=0.02, noise=True, seed=0, mic_x=list(MICS10))
+        i = int(np.argmin(np.abs(ob["mic_x"] - MIC_SIGNAL)))
+        tg, sg = record("bb_s2026_r0.2", 20.0)
+        he, psd = welch(sg, fs=1.0 / (tg[1] - tg[0]), nperseg=512)
+        save(f, {}, t_obs=ob["t_obs"], y_obs=ob["y_obs"][:, i], y_true=ob["y_true"][:, i],
+             forcing_t=tg, forcing_s=sg, he=he, psd=psd)
+    return load(f)[1]
 
 
 # --- X1 ------------------------------------------------------------------------
@@ -376,13 +471,13 @@ def write_xlsx(path, sheets):
 
 
 def make_x1(work):
-    """X1 from the mismatched truth, noise seed 0: what the filter runs of F7/F8 saw."""
+    """X1 from the mismatched truth, noise seed 0: what the filter runs of figures 30-51 saw."""
     import hashlib
     from parameter_ekf.src import ekf as E
     truth = make_truth(work)
     cfg = truth["config"]
     rows = [["name", "value", "unit"],
-            ["source", "truth of F7/F8 (results.json deliverables/filter_runs/truth), made by "
+            ["source", "truth of figures 30-51 (results.json deliverables/filter_runs/truth), made by "
                        "parameter_ekf/runs/run_ekf.py make_or_load_truth", ""],
             ["truth_p_sha256", hashlib.sha256(np.ascontiguousarray(truth["p"]).tobytes()).hexdigest(), ""],
             ["a", cfg["c_a"], "-"], ["b", cfg["c_b"], "-"], ["L", cfg["L"], "-"], ["nx", cfg["nx"], "-"],
@@ -410,130 +505,133 @@ def make_x1(work):
                 rows={n: len(r) - 1 for n, r in sheets})
 
 
+
+
 # --- figures ---------------------------------------------------------------------
 
-def style():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({
-        "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
-        "xtick.labelsize": 8, "ytick.labelsize": 8, "font.family": "serif",
-        "mathtext.fontset": "cm", "lines.linewidth": 1.0, "axes.linewidth": 0.6,
-        "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
-        "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5,
-        "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
-        "pdf.fonttype": 42, "savefig.bbox": "tight"})
-    return plt
+# seed-0 series of figures 50 and 51: (group, colour, line style, label)
+PARAM_SERIES = (("EKFMatchedTen", SERIES[0], "-", "EKF, filter M = truth M, 10 mics"),
+                ("EKFMatchedFive", SERIES[0], "--", "EKF, filter M = truth M, 5 mics"),
+                ("EKFMismatchedTen", SERIES[1], "-", "EKF, filter M = 0, 10 mics"),
+                ("EKFMismatchedFive", SERIES[1], "--", "EKF, filter M = 0, 5 mics"),
+                ("BaEKFMismatchedTen", SERIES[2], "-", "BaEKF, filter M = 0, 10 mics"),
+                ("BaEKFMismatchedFive", SERIES[2], "--", "BaEKF, filter M = 0, 5 mics"))
 
 
-def draw_pair(plt, arr, ref_label, ours_label, windows, symlog=None):
-    """p (top row) and u (bottom row) at the probe; one column per time window."""
-    fig, ax = plt.subplots(2, len(windows), figsize=(TEXTWIDTH, 3.8), sharex="col", squeeze=False)
-    fig.subplots_adjust(wspace=0.3, hspace=0.15)
-    for j, (t0, t1, sl, title) in enumerate(windows):
-        m = (arr["t"] >= t0) & (arr["t"] <= t1)
-        for i, q in enumerate(("p", "u")):
-            a = ax[i, j]
-            if "%s_ref" % q in arr:
-                a.plot(arr["t"][m], arr["%s_ref" % q][m], color=SERIES[1], lw=0.9, label=ref_label)
-                a.plot(arr["t"][m], arr["%s_ours" % q][m], color=SERIES[0], lw=0.8, ls="--", label=ours_label)
-            else:
-                a.plot(arr["t"][m], arr[q][m], color=SERIES[0], lw=0.6, label=ours_label)
-            if sl:
-                a.set_yscale("symlog", linthresh=sl[q])
-                ticks = [v for v in (-10, -1, 0, 1, 10) if abs(v) <= 1.2 * np.max(np.abs(arr["%s_ref" % q][m]))]
-                a.set_yticks(ticks, ["%g" % v for v in ticks])
-            a.set_xlim(t0, t1)
-        ax[0, j].set_title(title)
-        ax[1, j].set_xlabel("t")
-    ax[0, 0].set_ylabel(r"$p(x = %g, t)$" % PROBE)
-    ax[1, 0].set_ylabel(r"$u(x = %g, t)$" % PROBE)
-    if ref_label:
-        fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="lower center",
-                   bbox_to_anchor=(0.5, 0.97), ncol=2)
-    return fig
+def error_limits(d):
+    """One log colour scale for figures 32 and 42: the largest squared error of either filter in
+    either field, down eight decades."""
+    hi = max(float(np.max((d["%s_%s" % (k, q)] - d["%s_%s_true" % (k, q)]) ** 2))
+             for k in FIELD_RUNS for q in ("p", "u"))
+    return hi * 1e-8, hi
 
 
-def fig_solver(plt, fig, work):
-    if fig == "F1":
-        nums, arr = case_f1(work)
-        return draw_pair(plt, arr, "Junting's solver", "this solver",
-                         ((0, 200, None, "t = 0 to 200"), (198, 200, None, "last two time units"))), nums
-    if fig == "F2":
-        nums, arr = case_f2(work)
-        # linear within the stable amplitude, logarithmic beyond, so his growth stays visible
-        sl = {q: float(np.max(np.abs(arr["%s_ours" % q]))) for q in ("p", "u")}
-        f = draw_pair(plt, arr, "Victor's scheme", "this solver",
-                      ((0, 20, None, "t = 0 to 20, linear axis"), (0, 50, sl, "t = 0 to 50, symmetric-log axis")))
-        return f, nums
-    nums, arr = case_ours(work, fig)
-    return draw_pair(plt, arr, None, "this solver",
-                     ((0, 200, None, "t = 0 to 200"), (195, 200, None, "last five time units"))), nums
+def draw(plt, name, work, cache):
+    fid = name[:2]
+    if fid == "10":
+        fig, ax = fp.figure(plt, 1)
+        a = ax[0, 0]
+        x = np.linspace(0.0, 1.0, 201)
+        a.plot(x, A_TRUE + B_TRUE * x, color=INK, lw=1.0, label="c(x) = 1.2 - 0.4x")
+        m10, m5 = np.array(MICS10), np.array(MICS5)
+        a.plot(m10, A_TRUE + B_TRUE * m10, "o", ms=7, mfc="none", color=SERIES[0], label="10 mics")
+        a.plot(m5, A_TRUE + B_TRUE * m5, "o", ms=3.5, color=SERIES[1], label="5 mics")
+        a.set_xlabel(r"$x$ [-]")
+        a.set_ylabel(r"$c$ [-]")
+        a.legend(loc="upper right")
+        return fig
+    if fid == "11":
+        s = cache["setup"]
+        fig, ax = fp.figure(plt, 1)
+        ax[0, 0].plot(s["t_obs"], s["y_obs"], color=SERIES[0], lw=0.6)
+        ax[0, 0].set_xlabel(r"$t$ [-]")
+        ax[0, 0].set_ylabel(r"$p(x = %g, t)$ [-]" % MIC_SIGNAL)
+        ax[0, 0].set_xlim(0, 20)
+        return fig
+    if fid == "12":
+        s = cache["setup"]
+        fig, ax = fp.figure(plt, 1, nrows=2)
+        ax[0, 0].plot(s["forcing_t"], s["forcing_s"], color=SERIES[0], lw=0.6)
+        ax[0, 0].set_xlabel(r"$t$ [-]")
+        ax[0, 0].set_ylabel(r"$s(t)$ [-]")
+        ax[0, 0].set_xlim(0, 20)
+        ax[1, 0].semilogy(s["he"], s["psd"], color=SERIES[0], lw=0.8)
+        ax[1, 0].axvline(2.33, color=INK, ls="--", lw=0.8, label="cut-off He = 2.33")
+        ax[1, 0].set_xlim(0, 6)
+        ax[1, 0].set_ylim(s["psd"][s["he"] <= 6].max() * 1e-6, s["psd"].max() * 3)
+        ax[1, 0].set_xlabel("He [-]")
+        ax[1, 0].set_ylabel("PSD [-]")
+        ax[1, 0].legend(loc="upper right")
+        return fig
+    if fid in ("20", "21", "22", "23"):
+        d = cache["junting"] if fid in ("20", "21") else cache["victor"]
+        q = "p" if fid in ("20", "22") else "u"
+        ref = "Junting's solver" if fid in ("20", "21") else "Victor's scheme"
+        fig, _ = fp.compare_maps(plt, d["x"], d["t"], d["%s_ref" % q], d["%s_ours" % q], (ref, "this solver"), q)
+        return fig
+    if fid in ("24", "25", "26", "27"):
+        d = cache[name[len("24_solver_"):]]
+        return fp.pair_maps(plt, d["x"], d["t"], d["p"], d["u"])
+    if fid in ("30", "31", "40", "41"):
+        d = cache["filter"]
+        key = "ekf" if fid[0] == "3" else "baekf"
+        q = "p" if fid[1] == "0" else "u"
+        lab = "EKF, filter M = 0" if key == "ekf" else "BaEKF, filter M = 0"
+        fig, _ = fp.compare_maps(plt, d["x"], d["%s_t" % key], d["%s_%s_true" % (key, q)],
+                                 d["%s_%s" % (key, q)], ("truth, M = 0.15", lab), q)
+        return fig
+    if fid in ("32", "42"):
+        d = cache["filter"]
+        key = "ekf" if fid == "32" else "baekf"
+        e = [(d["%s_%s" % (key, q)] - d["%s_%s_true" % (key, q)]) ** 2 for q in ("p", "u")]
+        return fp.error_maps(plt, d["x"], d["%s_t" % key], e[0], e[1], error_limits(d))
+    if fid == "50":
+        d = cache["filter"]
+        fig, ax = fp.figure(plt, 2)
+        for g, color, ls, label in PARAM_SERIES:
+            for a, k in ((ax[0, 0], "a"), (ax[0, 1], "b")):
+                v, sd = d["%s_%s" % (g, k)], np.sqrt(d["%s_var_%s" % (g, k)])
+                a.fill_between(d["%s_t" % g], v - 2 * sd, v + 2 * sd, color=color, alpha=0.15, lw=0)
+                a.plot(d["%s_t" % g], v, color=color, ls=ls, label=label)
+        for a, v, k in ((ax[0, 0], A_TRUE, "a"), (ax[0, 1], B_TRUE, "b")):
+            a.axhline(v, color=INK, ls="--", lw=0.8, label="truth")
+            a.set_xlim(0, 20)
+            a.set_xlabel(r"$t$ [-]")
+            a.set_ylabel(r"$%s$ [-]" % k)
+            late = [d["%s_%s" % (g, k)][d["%s_t" % g] >= 1.0] for g, *_ in PARAM_SERIES]
+            lo, hi = min(min(np.min(x) for x in late), v), max(max(np.max(x) for x in late), v)
+            a.set_ylim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
+        fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="outside lower center", ncol=4,
+                   fontsize=fp.FONT - 2)
+        return fig
+    if fid == "51":
+        d = cache["filter"]
+        fig, ax = fp.figure(plt, 1)
+        x = np.linspace(0.0, 1.0, 51)
+        for g, color, ls, label in PARAM_SERIES:
+            ax[0, 0].plot(x, d["%s_a" % g][-1] + d["%s_b" % g][-1] * x, color=color, ls=ls, label=label)
+        ax[0, 0].plot(x, A_TRUE + B_TRUE * x, color=INK, ls=":", lw=1.2, label="truth")
+        ax[0, 0].set_xlabel(r"$x$ [-]")
+        ax[0, 0].set_ylabel(r"$c(x)$ at $t = 20$ [-]")
+        ax[0, 0].legend(loc="upper right", fontsize=fp.FONT - 2)
+        return fig
+    raise KeyError(name)
 
 
-def fig_filter(plt, work, groups):
-    """(a) a(t), (b) b(t), (c) c(x) at the end, (d) p(x), u(x) at the end; seed 0."""
-    import matplotlib.gridspec as gs
-    truth = np.load(truth_path(work))
-    fig = plt.figure(figsize=(TEXTWIDTH, 5.4))
-    g = gs.GridSpec(4, 2, figure=fig, hspace=0.9, wspace=0.32)
-    axa, axc = fig.add_subplot(g[0:2, 0]), fig.add_subplot(g[0:2, 1])
-    axb = fig.add_subplot(g[2:4, 0], sharex=axa)
-    axp = fig.add_subplot(g[2, 1])
-    axu = fig.add_subplot(g[3, 1], sharex=axp)
-    x = np.linspace(0.0, 1.0, 51)
-    k_end = int(np.argmin(np.abs(truth["t"] - 20.0)))
-    for (grp, color, ls, label) in groups:
-        d = run_dir(work, grp, 0)
-        h, fl = np.load(d / "ab_history.npz"), np.load(d / "fields.npz")
-        for a, k in ((axa, "a"), (axb, "b")):
-            sd = np.sqrt(h["var_" + k])
-            a.fill_between(h["t"], h[k] - 2 * sd, h[k] + 2 * sd, color=color, alpha=0.18, lw=0)
-            a.plot(h["t"], h[k], color=color, ls=ls, label=label)
-        axc.plot(x, h["a"][-1] + h["b"][-1] * x, color=color, ls=ls)
-        axp.plot(fl["x"], fl["p"][-1], color=color, ls=ls)
-        axu.plot(fl["x"], fl["u"][-1], color=color, ls=ls)
-    for a, v, k in ((axa, A_TRUE, "a"), (axb, B_TRUE, "b")):
-        a.axhline(v, color=INK, ls="--", lw=0.8, label="truth")
-        a.set_ylabel(k)
-        a.set_xlim(0, 20)
-    for a in (axa, axb):
-        lines = [l.get_ydata()[np.asarray(l.get_xdata()) >= 1.0] for l in a.get_lines() if len(l.get_xdata()) > 2]
-        lo = min(min(np.min(v) for v in lines), a.get_lines()[-1].get_ydata()[0])
-        hi = max(max(np.max(v) for v in lines), a.get_lines()[-1].get_ydata()[0])
-        pad = 0.15 * (hi - lo)
-        a.set_ylim(lo - pad, hi + pad)
-    axb.set_xlabel("t")
-    axc.plot(x, A_TRUE + B_TRUE * x, color=INK, ls="--", lw=0.8)
-    axp.plot(truth["x"], truth["p"][:, k_end], color=INK, ls="--", lw=0.8)
-    axu.plot(truth["x"], truth["u"][:, k_end], color=INK, ls="--", lw=0.8)
-    for a in (axa, axp):
-        a.tick_params(labelbottom=False)
-    axp.set_ylabel("p")
-    axu.set_ylabel("u")
-    axu.set_xlabel("x")
-    axc.set_xlabel("x")
-    for a, t in ((axa, "(a) a(t)"), (axb, "(b) b(t)"), (axc, "(c) c(x) at t = 20"),
-                 (axp, "(d) p(x) and u(x) at t = 20")):
-        a.set_title(t, loc="left")
-    axc.set_ylabel("c")
-    fig.legend(*axa.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=3)
-    return fig
-
-
-def draw(plt, fig, work):
-    if fig == "F7":
-        f = fig_filter(plt, work, (("EKFMatchedTen", SERIES[0], "-", "EKF, matched M, 10 mics"),
-                                   ("EKFMatchedFive", SERIES[0], "--", "EKF, matched M, 5 mics"),
-                                   ("EKFMismatchedTen", SERIES[1], "-", "EKF, filter M = 0, 10 mics"),
-                                   ("EKFMismatchedFive", SERIES[1], "--", "EKF, filter M = 0, 5 mics")))
-        return f, None
-    if fig == "F8":
-        f = fig_filter(plt, work, (("BaEKFMismatchedTen", SERIES[2], "-", "BaEKF, filter M = 0, 10 mics"),
-                                   ("BaEKFMismatchedFive", SERIES[2], "--", "BaEKF, filter M = 0, 5 mics")))
-        return f, None
-    return fig_solver(plt, fig, work)
+# data file behind each figure, for --check
+def sources(name):
+    fid = name[:2]
+    if fid in ("10",):
+        return []
+    if fid in ("11", "12"):
+        return [FIELDS / "setup.npz"]
+    if fid in ("20", "21"):
+        return [FIELDS / "solver_junting_t200.npz"]
+    if fid in ("22", "23"):
+        return [FIELDS / "solver_victor_t50.npz"]
+    if fid in ("24", "25", "26", "27"):
+        return [FIELDS / ("solver_%s.npz" % name[len("24_solver_"):])]
+    return [FIELDS / "filter_fields.npz"]
 
 
 # --- bookkeeping -------------------------------------------------------------------
@@ -552,16 +650,35 @@ def compare(old, new, path=""):
     return out
 
 
+def readme():
+    lines = ["# results/figures/: the thesis figures", "",
+             "Written by `env/tools/export_figures.py` (style and field maps: `env/tools/field_plots.py`); "
+             "PDF copies in `report/thesis/media/`. One caption line each.", ""]
+    lines += ["- `%s`: %s" % (n, c) for n, c in FIGURES.items()]
+    return "\n".join(lines) + "\n"
+
+
 def check():
     doc = json.loads(RESULTS.read_text(encoding="utf-8"))
     dl = doc.get("deliverables", {})
     bad = []
-    for f, name in NAMES.items():
+    text = (FIGS / "README.md").read_text(encoding="utf-8") if (FIGS / "README.md").exists() else ""
+    for n in FIGURES:
         for ext in ("pdf", "png"):
-            if not (FIGS / ("%s_%s.%s" % (f, name, ext))).exists():
-                bad.append("%s_%s.%s missing" % (f, name, ext))
-        if not dl.get("figures", {}).get(f, {}).get("caption"):
-            bad.append("%s: no caption in results.json" % f)
+            f = FIGS / ("%s.%s" % (n, ext))
+            if not f.exists():
+                bad.append("%s missing" % f.name)
+            elif any(s.exists() and s.stat().st_mtime > f.stat().st_mtime for s in sources(n)):
+                bad.append("%s older than its data" % f.name)
+        if "- `%s`: %s" % (n, FIGURES[n]) not in text:
+            bad.append("%s: caption missing from results/figures/README.md" % n)
+        if dl.get("figures", {}).get(n, {}).get("caption") != FIGURES[n]:
+            bad.append("%s: caption missing from results.json" % n)
+        src, m = FIGS / ("%s.pdf" % n), MEDIA / ("%s.pdf" % n)
+        if not (src.exists() and m.exists() and m.read_bytes() == src.read_bytes()):
+            bad.append("report/thesis/media/%s.pdf missing or not the current figure" % n)
+    extra = sorted(p.name for p in FIGS.iterdir() if p.stem not in FIGURES and p.name != "README.md")
+    bad += ["%s: not one of the 19 figures" % e for e in extra]
     if not XLSX.exists():
         bad.append("results/data/generated_data.xlsx missing")
     else:
@@ -573,8 +690,8 @@ def check():
         if not (ROOT / m).exists():
             bad.append("%s missing" % m)
     for b in bad:
-        print("MISSING", b)
-    print("%d figures, %d problems" % (len(NAMES), len(bad)))
+        print("PROBLEM", b)
+    print("%d figures, %d problems" % (len(FIGURES), len(bad)))
     sys.exit(1 if bad else 0)
 
 
@@ -584,47 +701,54 @@ def main():
     ap.add_argument("--update", action="store_true", help="store the numbers even where they differ")
     ap.add_argument("--work", default=str(Path(tempfile.gettempdir()) / "acoustic_thesis_work"))
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--only", default=None, help="comma-separated figures, e.g. F2,F7")
     args = ap.parse_args()
     if args.check:
         check()
     work = Path(args.work)
-    figs = args.only.split(",") if args.only else list(NAMES)
     t0 = time.time()
-    if any(f in ("F7", "F8") for f in figs) or not args.only:
-        make_truth(work)
-        filter_runs(work, args.workers)
-
     doc = json.loads(RESULTS.read_text(encoding="utf-8"))
     dl = doc.setdefault("deliverables", {})
     new = json.loads(json.dumps(dl))      # a deep copy: dl stays the stored state
-    plt = style()
-    FIGS.mkdir(parents=True, exist_ok=True)
-    for f in figs:
-        fig, nums = draw(plt, f, work)
-        stem = FIGS / ("%s_%s" % (f, NAMES[f]))
-        fig.savefig(stem.with_suffix(".pdf"))
-        fig.savefig(stem.with_suffix(".png"), dpi=200)
-        plt.close(fig)
-        new.setdefault("figures", {})[f] = dict(file="results/figures/%s_%s.pdf" % (f, NAMES[f]),
-                                                caption=CAPTIONS[f])
-        if nums is not None:
-            new.setdefault("solver", {})[f] = nums
-        print("wrote", stem.name, flush=True)
-    if any(f in ("F7", "F8") for f in figs):
-        new["filter_runs"] = filter_numbers(work)
-    if not args.only:
-        new["x1"] = make_x1(work)
-        print("wrote results/data/generated_data.xlsx")
-    diffs = [d for k in ("solver", "filter_runs", "x1") if k in dl and k in new
+
+    make_truth(work)
+    filter_runs(work, args.workers)
+    new["filter_runs"] = filter_numbers(work)
+    # the field runs are checked against the stored numbers, never against ones made just now
+    new["field_runs"] = gate(work, dl.get("filter_runs") or new["filter_runs"])
+    cache = dict(filter=filter_fields(work), setup=setup_data(work))
+    new["field_runs"]["integrated_squared_error"] = field_errors(cache["filter"])
+    new["field_runs"]["squared_error_colour_limits"] = list(error_limits(cache["filter"]))
+    nums, cache["junting"] = case_junting()
+    new.setdefault("solver", {})["junting_t200"] = nums
+    nums, cache["victor"] = case_victor()
+    new["solver"]["victor_t50"] = nums
+    for case in SOLVER_CASES:
+        nums, cache[case] = case_ours(case)
+        new["solver"][case] = nums
+    new["x1"] = make_x1(work)
+
+    diffs = [d for k in ("solver", "filter_runs", "field_runs", "x1") if k in dl and k in new
              for d in compare(dl[k], new[k], "/" + k)]
     if diffs and not args.update:
         for d in diffs[:30]:
             print("DIFFERS", *d)
-        sys.exit("%d stored numbers differ from the recomputed ones; nothing written to "
-                 "results.json (--update to accept)" % len(diffs))
-    new["about"] = ("written by env/tools/export_figures.py; the runs behind filter_runs are "
-                    "recomputed from the commands recorded per run (<work> = any directory)")
+        sys.exit("%d stored numbers differ from the recomputed ones; no figure drawn, nothing "
+                 "written to results.json (--update to accept)" % len(diffs))
+
+    plt = style()
+    FIGS.mkdir(parents=True, exist_ok=True)
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    new["figures"] = {}
+    for name, caption in FIGURES.items():
+        fig = draw(plt, name, work, cache)
+        fp.save(fig, FIGS / name)
+        plt.close(fig)
+        shutil.copy2(FIGS / ("%s.pdf" % name), MEDIA / ("%s.pdf" % name))
+        new["figures"][name] = dict(file="results/figures/%s.pdf" % name, caption=caption)
+        print("wrote", name, flush=True)
+    (FIGS / "README.md").write_text(readme(), encoding="utf-8")
+    new["about"] = ("written by env/tools/export_figures.py; the runs behind filter_runs and field_runs "
+                    "are recomputed from the commands recorded per run (<work> = any directory)")
     doc["deliverables"] = new
     RESULTS.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     print("results.json deliverables %s; %.0f s" % ("updated" if diffs else "match", time.time() - t0))

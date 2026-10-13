@@ -145,7 +145,7 @@ def case_cx(name, T, mach, mics, forcing, subsets=(10,)):
 
 def filter_truth(mach):
     """The T = 20 truth of the filter runs (51 nodes, orifice outlet, bb_s2026_r0.2), made by
-    run_ekf.py's own truth function: Stage 1 at M = 0, F7/F8 at M = 0.15. Kept in OUT."""
+    run_ekf.py's own truth function: Stage 1 at M = 0, figures 30-51 at M = 0.15. Kept in OUT."""
     from argparse import Namespace
     from parameter_ekf.runs import run_ekf
     path = OUT / ("truth_M%g_T20.npz" % mach)

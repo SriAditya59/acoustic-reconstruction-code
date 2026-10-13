@@ -19,8 +19,8 @@ Code here, write-up in each folder's `README.md`.
 
 | folder | compares | headline |
 |---|---|---|
-| `solver_vs_junting/` | our solver against Junting's SBP-SAT scheme | collapse to her case at round-off (1.35·10⁻¹⁵; 2.7·10⁻¹⁵ to t = 200, F1); reflection 1.29 %; forcing **synthetic-equivalent** (her record was never handed over) |
-| `solver_vs_victor/` | our solver against Victor's FD6 + Euler scheme | reflection 1.62 %; head-to-head correlation 0.977 to t = 20; his operator unstable (+0.19327), his solution 6.7× ours in max\|p\| by t = 50 (F2) |
+| `solver_vs_junting/` | our solver against Junting's SBP-SAT scheme | collapse to her case at round-off (1.35·10⁻¹⁵; 2.7·10⁻¹⁵ to t = 200, figures 20, 21); reflection 1.29 %; forcing **synthetic-equivalent** (her record was never handed over) |
+| `solver_vs_victor/` | our solver against Victor's FD6 + Euler scheme | reflection 1.62 %; head-to-head correlation 0.977 to t = 20; his operator unstable (+0.19327), his solution 6.7× ours in max\|p\| by t = 50 |
 | `mmm_cross_check/` | the Multi-Microphone Method on four ducts | 21 % and 51.5 % are both right, on different ducts |
 
 ## Solver
@@ -35,8 +35,8 @@ Code here, write-up in each folder's `README.md`.
 | anechoic outlet residual reflection | mean \|R\| 3.3·10⁻¹⁷ (c = 1); 1.1·10⁻⁴ (c(x), M = 0.2) | 0 | — | `results.json` (`solver_vs_junting/junting_case/…`) `R_anechoic`; `results.json` (`acoustic_solver/self_verification/main_new_case/main_new_case_report.json`) | reproduced |
 | Victor's scheme is unstable on its own | max growth +0.19327 (22 of 103 modes), SAT inlet +0.19336, ×47.7 at t = 20 | +0.19327 / +0.19336 | our eigenvalue analysis of his operator (`solver_vs_victor/victor_scheme_stability.py`) | `results.json` (`solver_vs_victor/scheme_stability/stability.json`) | reproduced; this solver −0.260 (M = 0), −0.285 (M = 0.15), no unstable mode |
 | solver vs his scheme at M = 0.15 | — | — | — | — | **NOT MEASURED** (`solver_vs_victor/README.md`, last row) |
-| F1: Junting's solver vs ours to t = 200, her case | rel. RMS p 2.73·10⁻¹⁵, u 2.62·10⁻¹⁵ | exact (same scheme) | `solver_vs_junting/junting_reference.py` | `results.json` `deliverables/solver/F1` | reproduced (round-off) |
-| F2: Victor's scheme vs ours to t = 50, his case | field correlation 0.978 for t ≤ 20, 0.57 over 40–45, 0.32 over 45–50; his max\|p\| 14.3 vs our 2.13 over 45–50 | his FD6 + Euler solution | `solver_vs_victor/victor_reference.py` | `results.json` `deliverables/solver/F2` | his scheme diverges after t ≈ 40 |
+| figures 20, 21: Junting's solver vs ours to t = 200, her case | rel. RMS p 2.73·10⁻¹⁵, u 2.62·10⁻¹⁵ | exact (same scheme) | `solver_vs_junting/junting_reference.py` | `results.json` `deliverables/solver/junting_t200` | reproduced (round-off) |
+| figures 22, 23 (t ≤ 20): Victor's scheme vs ours to t = 50, his case | field correlation 0.978 for t ≤ 20, 0.57 over 40–45, 0.32 over 45–50; his max\|p\| 14.3 vs our 2.13 over 45–50 | his FD6 + Euler solution | `solver_vs_victor/victor_reference.py` | `results.json` `deliverables/solver/victor_t50` | his scheme diverges after t ≈ 40 |
 
 ## MMM
 
@@ -61,4 +61,4 @@ of every run made before 2026-10-13 are in `results.json`.
 | `solver_vs_victor/scheme_stability` | `solver_vs_victor/victor_scheme_stability.py` (operator in `victor_operator.py`) |
 | `acoustic_solver/self_verification` | `acoustic_solver/runs/run_v3_verification.py`; `main_new_case/` from `run_main_new_case.py` |
 | `mmm_cross_check/mmm_cross_check` | `mmm_cross_check/mmm_cross_check.py` |
-| `deliverables/solver/F1`, `F2` | `env/tools/export_figures.py` |
+| `deliverables/solver/junting_t200`, `victor_t50` | `env/tools/export_figures.py` |

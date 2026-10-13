@@ -33,7 +33,8 @@ at the root: pytest reads a conftest only on the path from the rootdir to a test
 |---|---|
 | `provenance.py` | `git_state`, `write_provenance`: `PROVENANCE.json` for every run folder |
 | `harvest_results.py` | built `results/results.json` once (2026-10-12) from every result JSON of the old per-run tree, verbatim, with an index; `--check` compares against that tree, which no longer exists |
-| `export_figures.py` | F1–F8 (`results/figures/`) and X1 (`results/data/generated_data.xlsx`), recomputed from code and models; stores their numbers in `results.json["deliverables"]` and refuses to change a stored number without `--update`; `--check` |
+| `export_figures.py` | the 19 thesis figures (`results/figures/`, PDF copies in `report/thesis/media/`) and X1 (`results/data/generated_data.xlsx`), recomputed from code and models, arrays cached in `results/data/fields/`; stores their numbers in `results.json["deliverables"]`, refuses to change a stored number without `--update`, and draws the field runs only after they reproduce the stored a, b, mse_ab, σ_a, σ_b; `--check` |
+| `field_plots.py` | the one figure style: size, fonts, x–t field maps (reference \| comparison \| difference, pairs, log squared error) |
 | `export_numbers.py` | every thesis number as a LaTeX macro, from `results.json` alone → `report/generated/numbers.tex`; `--check` |
 | `build_forcing_registry.py` | writes `references/forcing/forcing_registry.json` and the registry section of `references/README.md` |
 

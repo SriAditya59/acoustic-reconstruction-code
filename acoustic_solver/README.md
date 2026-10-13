@@ -25,8 +25,8 @@ Verified (numbers in `results/results.json`, `solver` and `deliverables/solver`)
 - outlet reflection against the analytic orifice model 1.29 % (Junting's case), 1.62 % (Victor's);
 - Victor's operator: max growth +0.19327 (22 of 103 unstable), SAT inlet +0.19336; this solver −0.260
   (M = 0), −0.285 (M = 0.15);
-- stable to t = 200 with both outlets at M = 0 and 0.15 (F3–F6); to t = 200 identical to Junting's
-  solver at round-off in her case (F1).
+- stable to t = 200 with both outlets at M = 0 and 0.15 (figures 24–27); to t = 200 identical to Junting's
+  solver at round-off in her case (figures 20, 21).
 
 The comparisons with Junting's and Victor's schemes: `predecessor_benchmarks/solver_vs_junting/`,
 `predecessor_benchmarks/solver_vs_victor/`.

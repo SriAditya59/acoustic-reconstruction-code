@@ -22,8 +22,10 @@ Results (`results/results.json`; macros in `report/generated/numbers.tex`):
   b 89 % at M = 0.1 / 0.2; at M = 0.3 b overshoots to +25 %.
 - Bandwidth sweep (`studies/bandwidth_sweep`): with bias off the parameter MSE rises with
   bandwidth (bias, not missing information); with the ESN it falls, 23× below bias off at He 2.33.
-- F8 (`deliverables/filter_runs`, M = 0.15, t = 20): 10 mics a +3.3 %, b −12 % (bias off +19 %,
-  −59 %); 5 mics a +4.4 %, b +31 %, innovation 11σ: the 5-mic model over-corrects b.
+- Figures 40–42, 50, 51 (`deliverables/filter_runs`, M = 0.15, t = 20): 10 mics a +3.3 %, b −12 %
+  (bias off +19 %, −59 %); 5 mics a +4.4 %, b +31 %, innovation 11σ: the 5-mic model over-corrects b.
+  The reconstructed field is worse than the plain EKF's (integrated squared error 1.8× in p,
+  1.3× in u), better upstream and worse near the outlet (`deliverables/field_runs`).
 
 ```bash
 .venv_baekf/Scripts/python.exe bias_aware_ekf/runs/train_bias_esn.py --mach 0.15 --n-train 20 --truth-nx 51 --mic-x 0.02,0.22,0.44,0.78,1.0 --outdir <dir>

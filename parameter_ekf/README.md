@@ -39,7 +39,7 @@ Results (`results/results.json`, `filters/parameter_ekf/…` and `studies/*`; ma
 - Stage 2A: truth with mean flow, filter M = 0 → a +12 … 31 %, b −38 … −66 %, innovation
   2.7–5.0× noise.
 - Ablation: Q on (a, b) governs, the assimilation interval does not.
-- F7 (`deliverables/filter_runs`): matched, 10 and 5 mics, medians within 0.1 % (every seed within
+- Figures 30–32, 50, 51 (`deliverables/filter_runs`): matched, 10 and 5 mics, medians within 0.1 % (every seed within
   0.4 %); filter at M = 0 on M = 0.15 data, a +18 … 19 %, b −47 … −59 %.
 
 ```bash

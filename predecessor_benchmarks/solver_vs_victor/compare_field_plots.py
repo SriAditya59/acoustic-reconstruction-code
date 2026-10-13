@@ -23,15 +23,13 @@ import time
 from pathlib import Path
 
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 _T0 = time.time()
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from env.tools.provenance import write_provenance
+from env.tools import field_plots as fp
 from predecessor_benchmarks.solver_vs_junting.junting_reference import SolverConfig, solve
 from acoustic_solver.src.acoustic_solver_variable_c_mach import (MachConfig, solve_mach,
                                                  local_mach)
@@ -76,67 +74,20 @@ def on_grid(field, t_src, t_dst):
     return np.array([np.interp(t_dst, t_src, row) for row in field])
 
 
-def compare_panels(x, t, ref, new, labels, title, sym, path, cmap="RdBu_r",
-                   shared_scale=True):
-    """Three panels: reference, new solver, and their difference.
-
-    shared_scale=True is the honest default -- one colour scale, so amplitude
-    differences are visible.  Set it False when the two codes are known to
-    differ by an overall factor (Victor, Q5): each panel then gets its own
-    scale so the STRUCTURE can still be compared, and the third panel shows
-    the difference of the two fields after normalising each by its own peak.
-    """
-    a_ref = np.max(np.abs(ref)) or 1.0
-    a_new = np.max(np.abs(new)) or 1.0
-
-    if shared_scale:
-        v_ref = v_new = max(a_ref, a_new)
-        diff = new - ref
-        diff_label = "difference (new - ref)"
-    else:
-        v_ref, v_new = a_ref, a_new
-        diff = new / a_new - ref / a_ref
-        diff_label = "difference of normalised fields"
-        labels = [f"{labels[0]}\npeak = {a_ref:.3g}",
-                  f"{labels[1]}\npeak = {a_new:.3g}"]
-    dmax = np.max(np.abs(diff)) or 1.0
-
-    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.6), sharey=True)
-    for ax, F, lab, vm, cm, cl in [
-            (axes[0], ref, labels[0], v_ref, cmap, sym),
-            (axes[1], new, labels[1], v_new, cmap, sym),
-            (axes[2], diff, diff_label, dmax, "PuOr_r",
-             sym if shared_scale else "normalised [-]")]:
-        im = ax.pcolormesh(x, t, F.T, cmap=cm, vmin=-vm, vmax=vm,
-                           shading="auto")
-        ax.set_xlabel(r"$x$  [-]")
-        ax.set_title(lab, fontsize=9)
-        ax.grid(False)
-        fig.colorbar(im, ax=ax, label=cl)
-    axes[0].set_ylabel(r"$t$  [-]")
-    fig.suptitle(title, fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(path)
+def compare_panels(x, t, ref, new, labels, title, q, path):
+    """reference | new solver | difference, in the thesis field-map style (env/tools/field_plots.py)."""
+    fig, _ = fp.compare_maps(plt, x, t, ref, new, labels, q)
+    fig.suptitle(title)
+    fp.save(fig, path)
     plt.close(fig)
     print(f"    -> {path.name}")
 
 
 def single_panels(x, t, p, u, title, path):
     """Pressure and velocity of one run, side by side."""
-    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.6), sharey=True)
-    for ax, F, sym, lab in [(axes[0], p, r"$p$ [-]", r"pressure $p(x,t)$"),
-                            (axes[1], u, r"$u$ [-]", r"velocity $u(x,t)$")]:
-        vm = np.max(np.abs(F))
-        im = ax.pcolormesh(x, t, F.T, cmap="RdBu_r", vmin=-vm, vmax=vm,
-                           shading="auto")
-        ax.set_xlabel(r"$x$  [-]")
-        ax.set_title(lab, fontsize=9)
-        ax.grid(False)
-        fig.colorbar(im, ax=ax, label=sym)
-    axes[0].set_ylabel(r"$t$  [-]")
-    fig.suptitle(title, fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(path)
+    fig = fp.pair_maps(plt, x, t, p, u)
+    fig.suptitle(title)
+    fp.save(fig, path)
     plt.close(fig)
     print(f"    -> {path.name}")
 
@@ -150,14 +101,12 @@ def metrics(ref, new):
 
 
 def report_case(name, x, t, ref_p, new_p, ref_u, new_u, labels, title,
-                stem, rep, caveat=None, shared_scale=True):
+                stem, rep, caveat=None):
     """Plot p and u for one comparison case and record the metrics."""
-    compare_panels(x, t, ref_p, new_p, labels,
-                   f"{title} -- pressure", r"$p$ [-]",
-                   FIGS / f"{stem}_pressure.png", shared_scale=shared_scale)
-    compare_panels(x, t, ref_u, new_u, labels,
-                   f"{title} -- velocity", r"$u$ [-]",
-                   FIGS / f"{stem}_velocity.png", shared_scale=shared_scale)
+    compare_panels(x, t, ref_p, new_p, labels, f"{title} -- pressure", "p",
+                   FIGS / f"{stem}_pressure")
+    compare_panels(x, t, ref_u, new_u, labels, f"{title} -- velocity", "u",
+                   FIGS / f"{stem}_velocity")
     rep[name] = {"pressure": metrics(ref_p, new_p),
                  "velocity": metrics(ref_u, new_u),
                  "window": [float(t[0]), float(t[-1])]}
@@ -171,6 +120,9 @@ def report_case(name, x, t, ref_p, new_p, ref_u, new_u, labels, title,
 
 
 # ---------------------------------------------------------------------------
+plt = fp.style()
+
+
 def main(quick=False, outlet="impedance", window=15.0):
     FIGS.mkdir(parents=True, exist_ok=True)
     rep = {"outlet": outlet}
@@ -261,8 +213,7 @@ def main(quick=False, outlet="impedance", window=15.0):
                     caveat="His scheme driven with 2*(gamma/c0)*ds/dt, the "
                            "convention his formulation expects (Q5 resolved). "
                            "Residual difference is his own growth: max "
-                           "Re(lambda) = +0.193, no discrete energy estimate.",
-                    shared_scale=True)
+                           "Re(lambda) = +0.193, no discrete energy estimate.")
         print("    Residual difference is his growth, not a convention issue.")
 
     # The new solver is not limited to his window -- same configuration, T long.
@@ -280,7 +231,7 @@ def main(quick=False, outlet="impedance", window=15.0):
     single_panels(r_vl.x, r_vl.t[sel_l], r_vl.p[:, sel_l], r_vl.u[:, sel_l],
                   f"Victor's configuration on the new solver, T = {T:g} "
                   "(his scheme is no longer meaningful past t = 40)",
-                  FIGS / "42_victor_config_acoustic_solver_long.png")
+                  FIGS / "42_victor_config_acoustic_solver_long")
     rep["victor_config_long_run"] = {
         "T": T, "energy_finite": bool(np.isfinite(r_vl.energy_t).all())}
 
@@ -302,7 +253,7 @@ def main(quick=False, outlet="impedance", window=15.0):
                   rf"New solver: $c(x) = 1.2 - 0.4x$,  "
                   rf"$M(x) \in [{Mx.min():.2f}, {Mx.max():.2f}]$, "
                   f"{outlet} outlet",
-                  FIGS / "43_new_case_variable_c_and_mach.png")
+                  FIGS / "43_new_case_variable_c_and_mach")
     rep["new_case"] = {"c_min": float(r_n.c.min()), "c_max": float(r_n.c.max()),
                        "local_M_min": float(Mx.min()),
                        "local_M_max": float(Mx.max()),

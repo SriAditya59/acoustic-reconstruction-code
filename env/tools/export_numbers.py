@@ -253,7 +253,7 @@ def entries():
         add("MMMAcc%sNoisyJuntingOurs" % fl, "pct1",
             lambda f=f: scaled(study("mmm_cross_check", MMM, "cases", mmm_case("J"), "accuracy_snr10dB", f), 100))
 
-    # F1-F8 runs (export_figures.py), medians over the noise seeds
+    # the filter runs of figures 30-51 (export_figures.py), medians over the noise seeds
     dl = doc().get("deliverables", {}).get("filter_runs", {}).get("groups", {})
     for g in sorted(dl):
         tag = g                     # group names are letters only, e.g. BaEKFMismatchedFive

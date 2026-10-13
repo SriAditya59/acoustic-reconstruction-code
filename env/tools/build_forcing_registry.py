@@ -68,7 +68,7 @@ def main():
                  "(compare_victor_reference.py; his scheme driven with 2 (gamma/c0) df/dt there)",
         **stats(d[:, 0], d[:, 1]),
         belongs_to=["Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his notebooks)",
-                    "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; F2)",
+                    "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; figures 22, 23)",
                     "predecessor_benchmarks/mmm_cross_check case V"])
     gens = {
         "bb_s2026_r5": dict(seed=2026, t_ramp=5.0, horizons=[20.0, 200.0],
@@ -77,12 +77,12 @@ def main():
                                         "results.json solver: self_verification (v3, main_new_case)",
                                         "results.json solver: solver_vs_victor/victor_case/field_plots "
                                         "(Junting and new-case panels)",
-                                        "F1 (results.json deliverables/solver/F1)",
+                                        "figures 20, 21 (results.json deliverables/solver/junting_t200)",
                                         "predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent)"]),
         "bb_s2026_r0.2": dict(seed=2026, t_ramp=0.2, horizons=[20.0, 100.0, 200.0],
                               belongs_to=["results.json filters/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
                                           "results.json filters/bias_aware_ekf/bias_stage2b_esn/*",
-                                          "F3-F8 and X1 (results.json deliverables)",
+                                          "figures 11, 12, 24-51 and X1 (results.json deliverables)",
                                           "predecessor_benchmarks/mmm_cross_check cases S1, V63"]),
     }
     for key, g in gens.items():

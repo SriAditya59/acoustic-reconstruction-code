@@ -46,7 +46,7 @@
     "sha256_samples": "aa760cf77672c9baa790c9d76fbc68a9bef95681f8fb3a56cee321a393534eda",
     "belongs_to": [
      "Victor 6.2 BaEKF and 6.3 EKF + BaEKF (his notebooks)",
-     "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; F2)",
+     "predecessor_benchmarks/solver_vs_victor (victor_case, field_plots Victor panel; figures 22, 23)",
      "predecessor_benchmarks/mmm_cross_check case V"
     ]
    },
@@ -59,7 +59,7 @@
      "predecessor_benchmarks/solver_vs_junting (junting_case, collapse): LABELLED synthetic-equivalent of Junting's record",
      "results.json solver: self_verification (v3, main_new_case)",
      "results.json solver: solver_vs_victor/victor_case/field_plots (Junting and new-case panels)",
-     "F1 (results.json deliverables/solver/F1)",
+     "figures 20, 21 (results.json deliverables/solver/junting_t200)",
      "predecessor_benchmarks/mmm_cross_check case J (synthetic-equivalent)"
     ],
     "at_horizon": {
@@ -105,7 +105,7 @@
     "belongs_to": [
      "results.json filters/parameter_ekf/* (Stage 1, sweeps, ablation, Stage 2A)",
      "results.json filters/bias_aware_ekf/bias_stage2b_esn/*",
-     "F3-F8 and X1 (results.json deliverables)",
+     "figures 11, 12, 24-51 and X1 (results.json deliverables)",
      "predecessor_benchmarks/mmm_cross_check cases S1, V63"
     ],
     "at_horizon": {
@@ -60973,42 +60973,8 @@
   }
  },
  "deliverables": {
-  "figures": {
-   "F1": {
-    "file": "results/figures/F1_junting_vs_ours_t200.pdf",
-    "caption": "Junting's solver (SBP-SAT + RK4, c = 1) and ours collapsed to her case: c = 1, M = 0, orifice outlet, 51 nodes, t = 200; p (top) and u (bottom) at x = 0.52, whole run (left) and the last two time units (right). Her forcing record was never handed over, so both solvers get the same synthetic-equivalent signal (registry key bb_s2026_r5): same input to both, a valid solver-vs-solver comparison, not her original record."
-   },
-   "F2": {
-    "file": "results/figures/F2_victor_vs_ours_t20_t50.pdf",
-    "caption": "Victor's scheme (FD6 + explicit Euler, dt = 1e-5, his inlet drive) and ours (SBP-SAT + RK4) on his duct: c = 1.2 - 0.4x, M = 0, orifice outlet, his forcing record (victor_wave600); p (top) and u (bottom) at x = 0.52. Left: to t = 20, where both are stable and overlay. His u carries a slowly varying offset at the probe. Right: to t = 50 on a symmetric-log axis. His semi-discrete operator has a most unstable mode growing at Re(lambda) = +0.19327 (22 of 103 modes unstable; ours: -0.260)."
-   },
-   "F3": {
-    "file": "results/figures/F3_ours_anechoic_M0.pdf",
-    "caption": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, 51 nodes, forcing bb_s2026_r0.2; p (top) and u (bottom) at x = 0.52, whole run (left), last five time units (right)."
-   },
-   "F4": {
-    "file": "results/figures/F4_ours_anechoic_M015.pdf",
-    "caption": "As F3 with mean flow M = 0.15 (anechoic outlet)."
-   },
-   "F5": {
-    "file": "results/figures/F5_ours_impedance_M0.pdf",
-    "caption": "As F3 with the orifice impedance outlet, M = 0."
-   },
-   "F6": {
-    "file": "results/figures/F6_ours_impedance_M015.pdf",
-    "caption": "As F3 with the orifice impedance outlet and mean flow M = 0.15."
-   },
-   "F7": {
-    "file": "results/figures/F7_ekf_vs_truth.pdf",
-    "caption": "Plain EKF against the truth (M = 0.15, t = 20, orifice outlet, noise 2 % of max|p|), filter at the truth's Mach (matched) and at M = 0 (mismatched), 10 mics (solid) and 5 mics (dashed); noise seed 0 shown, numbers are medians over three seeds. (a) a(t), (b) b(t), truth dashed, bands +-2 sigma; (c) c(x) = a + bx at t = 20; (d) p(x) and u(x) at t = 20, filter analysis against the truth field."
-   },
-   "F8": {
-    "file": "results/figures/F8_baekf_vs_truth.pdf",
-    "caption": "Bias-aware EKF (ESN bias model) against the truth, filter at M = 0 on M = 0.15 data (mismatched), 10 mics (solid) and 5 mics (dashed); panels and conventions as in F7. Each ESN was trained on 20 other ducts with the run's own mic layout."
-   }
-  },
   "solver": {
-   "F1": {
+   "junting_t200": {
     "forcing_key": "bb_s2026_r5",
     "T": 200.0,
     "nx": 51,
@@ -61019,7 +60985,7 @@
     "max_abs_p_diff": 5.30825383648903e-16,
     "max_abs_p": 0.18101568501364676
    },
-   "F2": {
+   "victor_t50": {
     "forcing_key": "victor_wave600",
     "T": 50.0,
     "nx": 51,
@@ -61079,7 +61045,7 @@
     "growth_rate_victor": 0.19327215407543363,
     "expected_amplification_t50": 15734.447621084288
    },
-   "F3": {
+   "anechoic_M0": {
     "forcing_key": "bb_s2026_r0.2",
     "T": 200.0,
     "nx": 51,
@@ -61097,7 +61063,7 @@
     "n_zero_eigenvalues": 2,
     "max_growth_rate_acoustic": -0.26045412710193006
    },
-   "F4": {
+   "anechoic_M015": {
     "forcing_key": "bb_s2026_r0.2",
     "T": 200.0,
     "nx": 51,
@@ -61115,7 +61081,7 @@
     "n_zero_eigenvalues": 2,
     "max_growth_rate_acoustic": -0.2846084841918781
    },
-   "F5": {
+   "impedance_M0": {
     "forcing_key": "bb_s2026_r0.2",
     "T": 200.0,
     "nx": 51,
@@ -61133,7 +61099,7 @@
     "n_zero_eigenvalues": 0,
     "max_growth_rate_acoustic": -0.26045412710189275
    },
-   "F6": {
+   "impedance_M015": {
     "forcing_key": "bb_s2026_r0.2",
     "T": 200.0,
     "nx": 51,
@@ -63568,7 +63534,162 @@
     "mics_5_clean": 2250
    }
   },
-  "about": "written by env/tools/export_figures.py; the runs behind filter_runs are recomputed from the commands recorded per run (<work> = any directory)"
+  "about": "written by env/tools/export_figures.py; the runs behind filter_runs and field_runs are recomputed from the commands recorded per run (<work> = any directory)",
+  "retired_figures": {
+   "note": "F1-F8 (line plots, 2026-10-13) superseded by the 19 field-map figures; their numbers stay under solver/<case> and filter_runs",
+   "captions": {
+    "F1": {
+     "file": "results/figures/F1_junting_vs_ours_t200.pdf",
+     "caption": "Junting's solver (SBP-SAT + RK4, c = 1) and ours collapsed to her case: c = 1, M = 0, orifice outlet, 51 nodes, t = 200; p (top) and u (bottom) at x = 0.52, whole run (left) and the last two time units (right). Her forcing record was never handed over, so both solvers get the same synthetic-equivalent signal (registry key bb_s2026_r5): same input to both, a valid solver-vs-solver comparison, not her original record."
+    },
+    "F2": {
+     "file": "results/figures/F2_victor_vs_ours_t20_t50.pdf",
+     "caption": "Victor's scheme (FD6 + explicit Euler, dt = 1e-5, his inlet drive) and ours (SBP-SAT + RK4) on his duct: c = 1.2 - 0.4x, M = 0, orifice outlet, his forcing record (victor_wave600); p (top) and u (bottom) at x = 0.52. Left: to t = 20, where both are stable and overlay. His u carries a slowly varying offset at the probe. Right: to t = 50 on a symmetric-log axis. His semi-discrete operator has a most unstable mode growing at Re(lambda) = +0.19327 (22 of 103 modes unstable; ours: -0.260)."
+    },
+    "F3": {
+     "file": "results/figures/F3_ours_anechoic_M0.pdf",
+     "caption": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, 51 nodes, forcing bb_s2026_r0.2; p (top) and u (bottom) at x = 0.52, whole run (left), last five time units (right)."
+    },
+    "F4": {
+     "file": "results/figures/F4_ours_anechoic_M015.pdf",
+     "caption": "As F3 with mean flow M = 0.15 (anechoic outlet)."
+    },
+    "F5": {
+     "file": "results/figures/F5_ours_impedance_M0.pdf",
+     "caption": "As F3 with the orifice impedance outlet, M = 0."
+    },
+    "F6": {
+     "file": "results/figures/F6_ours_impedance_M015.pdf",
+     "caption": "As F3 with the orifice impedance outlet and mean flow M = 0.15."
+    },
+    "F7": {
+     "file": "results/figures/F7_ekf_vs_truth.pdf",
+     "caption": "Plain EKF against the truth (M = 0.15, t = 20, orifice outlet, noise 2 % of max|p|), filter at the truth's Mach (matched) and at M = 0 (mismatched), 10 mics (solid) and 5 mics (dashed); noise seed 0 shown, numbers are medians over three seeds. (a) a(t), (b) b(t), truth dashed, bands +-2 sigma; (c) c(x) = a + bx at t = 20; (d) p(x) and u(x) at t = 20, filter analysis against the truth field."
+    },
+    "F8": {
+     "file": "results/figures/F8_baekf_vs_truth.pdf",
+     "caption": "Bias-aware EKF (ESN bias model) against the truth, filter at M = 0 on M = 0.15 data (mismatched), 10 mics (solid) and 5 mics (dashed); panels and conventions as in F7. Each ESN was trained on 20 other ducts with the run's own mic layout."
+    }
+   }
+  },
+  "field_runs": {
+   "ekf": {
+    "group": "EKFMismatchedTen",
+    "seed": 0,
+    "log_fields_stride": 1,
+    "reproduces": [
+     "a",
+     "b",
+     "mse_ab",
+     "sigma_a",
+     "sigma_b"
+    ],
+    "bit_identical": true
+   },
+   "baekf": {
+    "group": "BaEKFMismatchedTen",
+    "seed": 0,
+    "log_fields_stride": 1,
+    "reproduces": [
+     "a",
+     "b",
+     "mse_ab",
+     "sigma_a",
+     "sigma_b"
+    ],
+    "bit_identical": true
+   },
+   "integrated_squared_error": {
+    "ekf_p": 0.007065365910925207,
+    "ekf_u": 0.0048497085917351,
+    "baekf_p": 0.012823306145674725,
+    "baekf_u": 0.006203041866532984,
+    "ratio_p_ekf_over_baekf": 0.5509784942090259,
+    "ratio_u_ekf_over_baekf": 0.7818274801433363
+   },
+   "squared_error_colour_limits": [
+    2.925976491586532e-10,
+    0.02925976491586532
+   ]
+  },
+  "figures": {
+   "10_setup_mic_locations": {
+    "file": "results/figures/10_setup_mic_locations.pdf",
+    "caption": "The two microphone sets on the speed-of-sound profile c(x) = 1.2 - 0.4x: 10 mics (0.02, 0.12, ..., 1.00) and 5 mics (0.02, 0.22, 0.44, 0.78, 1.00)."
+   },
+   "11_setup_mic_signal": {
+    "file": "results/figures/11_setup_mic_signal.pdf",
+    "caption": "Pressure at the microphone at x = 0.44 as the filter sees it: truth M = 0.15, orifice outlet, forcing bb_s2026_r0.2, noise 2 % of max|p| (seed 0), one sample every 0.0089."
+   },
+   "12_setup_forcing": {
+    "file": "results/figures/12_setup_forcing.pdf",
+    "caption": "The inlet forcing bb_s2026_r0.2 of every filter run: time trace (top) and Welch power spectrum against the Helmholtz number (bottom), low-pass cut-off He = 2.33 (800 Hz) marked."
+   },
+   "20_solver_junting_p": {
+    "file": "results/figures/20_solver_junting_p.pdf",
+    "caption": "Pressure, Junting's solver against ours collapsed to her case (c = 1, M = 0, orifice outlet, 51 nodes), last 15 time units of a run to t = 200, and their difference (round-off). The forcing is synthetic-equivalent: her record was never handed over, so both solvers are driven by the same generated signal (bb_s2026_r5). Valid solver-vs-solver, not her original record."
+   },
+   "21_solver_junting_u": {
+    "file": "results/figures/21_solver_junting_u.pdf",
+    "caption": "Velocity, as figure 20. The forcing is synthetic-equivalent: her record was never handed over, so both solvers are driven by the same generated signal (bb_s2026_r5). Valid solver-vs-solver, not her original record."
+   },
+   "22_solver_victor_p": {
+    "file": "results/figures/22_solver_victor_p.pdf",
+    "caption": "Pressure, Victor's scheme (FD6 + explicit Euler, dt = 1e-5, inlet driven by 2(gamma/c0) ds/dt) against ours on his duct (c = 1.2 - 0.4x, M = 0, orifice outlet, his record victor_wave600), t = 0 to 20, and their difference. His operator has a mode growing at +0.19327 per time unit; beyond t = 40 his solution leaves ours."
+   },
+   "23_solver_victor_u": {
+    "file": "results/figures/23_solver_victor_u.pdf",
+    "caption": "Velocity, as figure 22."
+   },
+   "24_solver_anechoic_M0": {
+    "file": "results/figures/24_solver_anechoic_M0.pdf",
+    "caption": "This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, forcing bb_s2026_r0.2: pressure and velocity over the last 15 time units."
+   },
+   "25_solver_anechoic_M015": {
+    "file": "results/figures/25_solver_anechoic_M015.pdf",
+    "caption": "As figure 24 with mean flow M = 0.15."
+   },
+   "26_solver_impedance_M0": {
+    "file": "results/figures/26_solver_impedance_M0.pdf",
+    "caption": "As figure 24 with the orifice impedance outlet."
+   },
+   "27_solver_impedance_M015": {
+    "file": "results/figures/27_solver_impedance_M015.pdf",
+    "caption": "As figure 24 with the orifice impedance outlet and mean flow M = 0.15."
+   },
+   "30_ekf_pressure": {
+    "file": "results/figures/30_ekf_pressure.pdf",
+    "caption": "Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference."
+   },
+   "31_ekf_velocity": {
+    "file": "results/figures/31_ekf_velocity.pdf",
+    "caption": "Velocity, as figure 30."
+   },
+   "32_ekf_squared_error": {
+    "file": "results/figures/32_ekf_squared_error.pdf",
+    "caption": "Squared error of the EKF analysis, (p_f - p_t)^2 and (u_f - u_t)^2, case of figure 30; logarithmic colour scale shared with figure 42."
+   },
+   "40_baekf_pressure": {
+    "file": "results/figures/40_baekf_pressure.pdf",
+    "caption": "Pressure: truth (M = 0.15) against the analysis of the bias-aware EKF (filter M = 0, ESN bias model trained on 20 other ducts), 10 mics, noise seed 0, t = 0 to 20, and their difference."
+   },
+   "41_baekf_velocity": {
+    "file": "results/figures/41_baekf_velocity.pdf",
+    "caption": "Velocity, as figure 40."
+   },
+   "42_baekf_squared_error": {
+    "file": "results/figures/42_baekf_squared_error.pdf",
+    "caption": "Squared error of the bias-aware EKF analysis, case of figure 40; colour scale identical to figure 32."
+   },
+   "50_params_convergence": {
+    "file": "results/figures/50_params_convergence.pdf",
+    "caption": "a(t) (left) and b(t) (right), truth dashed, bands +-2 sigma: EKF at the truth's Mach (blue), EKF at M = 0 (orange), bias-aware EKF at M = 0 (green); 10 mics solid, 5 mics dashed; truth M = 0.15, noise seed 0."
+   },
+   "51_c_profile": {
+    "file": "results/figures/51_c_profile.pdf",
+    "caption": "Reconstructed c(x) = a + bx at t = 20 against the truth, filters and line styles as in figure 50."
+   }
+  }
  },
  "headline": {
   "solver": {

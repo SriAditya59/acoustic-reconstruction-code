@@ -1,13 +1,14 @@
 # results/: every number, the figures, the generated data and the trained models
 
-Five items and nothing else. Per-run folders that drivers write under `results/<area>/` are
+These items and nothing else. Per-run folders that drivers write under `results/<area>/` are
 scratch (git-ignored) until a number is moved into `results.json`.
 
 | item | what | written by |
 |---|---|---|
 | `results.json` | every number of the project (below) | `env/tools/harvest_results.py` (once), `env/tools/export_figures.py` (`deliverables`) |
-| `figures/` | F1–F8, PDF + PNG | `env/tools/export_figures.py` |
-| `data/generated_data.xlsx` | X1: the M = 0.15, t = 20 truth of F7/F8 as mic tables | `env/tools/export_figures.py` |
+| `figures/` | the 19 thesis figures, PDF + PNG, captions in `figures/README.md` | `env/tools/export_figures.py` |
+| `data/generated_data.xlsx` | X1: the M = 0.15, t = 20 truth of figures 30–51 as mic tables | `env/tools/export_figures.py` |
+| `data/fields/` | the arrays every figure shows (git-ignored) | `env/tools/export_figures.py` |
 | `models/` | the 22 trained ESNs (`.npz`, each storing `n_in`, `mic_x`, Mach, forcing) | `bias_aware_ekf/runs/train_bias_esn.py` |
 | `README.md` | this map | by hand |
 
@@ -22,7 +23,7 @@ scratch (git-ignored) until a number is moved into `results.json`.
 | `filters/<run>` | one entry per filter run: `summary` (a, b, errors, mse_ab, mse_c, mse_c_mics, σ_a, σ_b, innovation/σ, max\|b_f\|, mics, prior, seed, updates, wall time, command) and `files` (report, diverged, PROVENANCE, chunk config, verbatim) |
 | `studies/<name>` | stage1, sweep_mach, sweep_mics, ablation_Q, stage2a, stage2b, bandwidth_sweep (all 24 configurations), openloop, mmm_cross_check: their run ids and summary files |
 | `models/<id>` | each trained ESN: file, `n_in`, `mic_x`, Mach, forcing, hyperparameters, training summary and provenance |
-| `deliverables` | F1–F8 and X1: solver-case numbers, the 18 filter runs (per seed and medians), captions |
+| `deliverables` | the 19 figures and X1: solver-case numbers, the 18 filter runs (per seed and medians), the two field runs (reproduction check, integrated squared errors), captions |
 | `headline` | the handful of numbers the thesis leads with |
 | `index` | every harvested file's path at harvest time → its JSON pointer here |
 
@@ -34,16 +35,10 @@ the filter-level comparisons with Victor's code (the project notes, "Not pursued
 
 ## Figures
 
-| file | caption |
-|---|---|
-| `figures/F1_junting_vs_ours_t200.pdf` | Junting's solver (SBP-SAT + RK4, c = 1) and ours collapsed to her case: c = 1, M = 0, orifice outlet, 51 nodes, t = 200; p (top) and u (bottom) at x = 0.52, whole run (left) and the last two time units (right). Her forcing record was never handed over, so both solvers get the same synthetic-equivalent signal (registry key bb_s2026_r5): same input to both, a valid solver-vs-solver comparison, not her original record. |
-| `figures/F2_victor_vs_ours_t20_t50.pdf` | Victor's scheme (FD6 + explicit Euler, dt = 1e-5, his inlet drive) and ours (SBP-SAT + RK4) on his duct: c = 1.2 - 0.4x, M = 0, orifice outlet, his forcing record (victor_wave600); p (top) and u (bottom) at x = 0.52. Left: to t = 20, where both are stable and overlay. His u carries a slowly varying offset at the probe. Right: to t = 50 on a symmetric-log axis. His semi-discrete operator has a most unstable mode growing at Re(lambda) = +0.19327 (22 of 103 modes unstable; ours: -0.260). |
-| `figures/F3_ours_anechoic_M0.pdf` | This solver to t = 200, anechoic outlet, M = 0, c = 1.2 - 0.4x, 51 nodes, forcing bb_s2026_r0.2; p (top) and u (bottom) at x = 0.52, whole run (left), last five time units (right). |
-| `figures/F4_ours_anechoic_M015.pdf` | As F3 with mean flow M = 0.15 (anechoic outlet). |
-| `figures/F5_ours_impedance_M0.pdf` | As F3 with the orifice impedance outlet, M = 0. |
-| `figures/F6_ours_impedance_M015.pdf` | As F3 with the orifice impedance outlet and mean flow M = 0.15. |
-| `figures/F7_ekf_vs_truth.pdf` | Plain EKF against the truth (M = 0.15, t = 20, orifice outlet, noise 2 % of max\|p\|), filter at the truth's Mach (matched) and at M = 0 (mismatched), 10 mics (solid) and 5 mics (dashed); noise seed 0 shown, numbers are medians over three seeds. (a) a(t), (b) b(t), truth dashed, bands +-2 sigma; (c) c(x) = a + bx at t = 20; (d) p(x) and u(x) at t = 20, filter analysis against the truth field. |
-| `figures/F8_baekf_vs_truth.pdf` | Bias-aware EKF (ESN bias model) against the truth, filter at M = 0 on M = 0.15 data (mismatched), 10 mics (solid) and 5 mics (dashed); panels and conventions as in F7. Each ESN was trained on 20 other ducts with the run's own mic layout. |
+The 19 thesis figures, as PDF and PNG, with one caption line each in `figures/README.md`; all
+drawn by `env/tools/export_figures.py` in the style of `env/tools/field_plots.py`. Every field
+figure is an x–t colour map. The arrays behind them are in `data/fields/*.npz` (git-ignored,
+remade by the same tool without rerunning anything that is cached).
 
 ## Models
 

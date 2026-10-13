@@ -14,7 +14,8 @@ than her max|f| = 1 (a linear problem: relative metrics are unaffected).
 Code: this folder (her reference scheme re-implemented in `junting_reference.py`,
 `compare_junting_reference.py`, `solver_collapse.py`). Numbers: `results/results.json`, keys
 `solver_vs_junting/junting_case/…`, `solver_vs_junting/collapse/…` (harvested with their
-provenance), and `deliverables/solver/F1` (F1: both solvers to t = 200, rel. RMS p 2.73·10⁻¹⁵).
+provenance), and `deliverables/solver/junting_t200` (both solvers to t = 200, rel. RMS p 2.73·10⁻¹⁵;
+figures 20, 21).
 
 | claim | our value | her value | source | forcing key | verdict |
 |---|---|---|---|---|---|
