@@ -545,7 +545,7 @@ def draw(plt, name, work, cache):
         a.plot(m5, A_TRUE + B_TRUE * m5, "o", ms=3.5, color=SERIES[1], label="5 mics")
         a.set_xlabel(r"$x$ [-]")
         a.set_ylabel(r"$c$ [-]")
-        fp.line_x_ticks(a)
+        fp.x_ticks(a)
         a.legend(loc="upper right")
         return fig
     if fid == "11":
@@ -621,7 +621,7 @@ def draw(plt, name, work, cache):
         ax[0, 0].plot(x, A_TRUE + B_TRUE * x, color=INK, ls=":", lw=1.2, label="truth")
         ax[0, 0].set_xlabel(r"$x$ [-]")
         ax[0, 0].set_ylabel(r"$c(x)$ at $t = 20$ [-]")
-        fp.line_x_ticks(ax[0, 0])
+        fp.x_ticks(ax[0, 0])
         ax[0, 0].legend(loc="upper right", fontsize=fp.FONT - 2)
         return fig
     raise KeyError(name)

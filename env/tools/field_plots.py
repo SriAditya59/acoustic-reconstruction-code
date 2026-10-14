@@ -42,26 +42,26 @@ def figure(plt, ncols, nrows=1, **kw):
     return plt.subplots(nrows, ncols, figsize=FIGSIZE, layout="constrained", squeeze=False, **kw)
 
 
-# tick spacing by the number of panels side by side: (x major, x minor, t major, t minor).
-# A three-panel figure leaves about 2 in per panel at text width, two panels about 3 in.
-TICKS = {3: (0.5, 0.1, 5.0, 1.0), 2: (0.2, 0.1, 2.5, 0.5)}
+# time ticks by the number of panels side by side (t major, t minor); position ticks are the
+# same everywhere (x_ticks), so every figure reads the duct the same way
+T_TICKS = {3: (5.0, 1.0), 2: (2.5, 0.5)}
+
+
+def x_ticks(ax):
+    """Any axis over position: labels at 0, 0.2, ..., 1.0, minor every 0.1, exactly the duct."""
+    from matplotlib.ticker import MultipleLocator
+    ax.set_xlim(0.0, 1.0)
+    ax.xaxis.set_major_locator(MultipleLocator(0.2))
+    ax.xaxis.set_minor_locator(MultipleLocator(0.1))
 
 
 def ticks(ax, n_panels):
-    """Field-panel ticks: fixed spacing for the panel width, x running exactly over the duct."""
+    """Field-panel ticks: x as everywhere, t spaced for the panel height in use."""
     from matplotlib.ticker import MultipleLocator
-    xM, xm, tM, tm = TICKS[n_panels]
-    ax.set_xlim(0.0, 1.0)
-    ax.xaxis.set_major_locator(MultipleLocator(xM))
-    ax.xaxis.set_minor_locator(MultipleLocator(xm))
+    x_ticks(ax)
+    tM, tm = T_TICKS[n_panels]
     ax.yaxis.set_major_locator(MultipleLocator(tM))
     ax.yaxis.set_minor_locator(MultipleLocator(tm))
-
-
-def line_x_ticks(ax):
-    """Line plots over x: a major tick every 0.2."""
-    from matplotlib.ticker import MultipleLocator
-    ax.xaxis.set_major_locator(MultipleLocator(0.2))
 
 
 def _map(fig, ax, x, t, F, cmap, norm, n_panels, sci=False, bar=True):
