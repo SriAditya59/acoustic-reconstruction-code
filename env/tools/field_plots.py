@@ -42,13 +42,38 @@ def figure(plt, ncols, nrows=1, **kw):
     return plt.subplots(nrows, ncols, figsize=FIGSIZE, layout="constrained", squeeze=False, **kw)
 
 
-def _map(fig, ax, x, t, F, cmap, norm, label, sci=False, bar=True):
+# tick spacing by the number of panels side by side: (x major, x minor, t major, t minor).
+# A three-panel figure leaves about 2 in per panel at text width, two panels about 3 in.
+TICKS = {3: (0.5, 0.1, 5.0, 1.0), 2: (0.2, 0.1, 2.5, 0.5)}
+
+
+def ticks(ax, n_panels):
+    """Field-panel ticks: fixed spacing for the panel width, x running exactly over the duct."""
+    from matplotlib.ticker import MultipleLocator
+    xM, xm, tM, tm = TICKS[n_panels]
+    ax.set_xlim(0.0, 1.0)
+    ax.xaxis.set_major_locator(MultipleLocator(xM))
+    ax.xaxis.set_minor_locator(MultipleLocator(xm))
+    ax.yaxis.set_major_locator(MultipleLocator(tM))
+    ax.yaxis.set_minor_locator(MultipleLocator(tm))
+
+
+def line_x_ticks(ax):
+    """Line plots over x: a major tick every 0.2."""
+    from matplotlib.ticker import MultipleLocator
+    ax.xaxis.set_major_locator(MultipleLocator(0.2))
+
+
+def _map(fig, ax, x, t, F, cmap, norm, n_panels, sci=False, bar=True):
+    """One x-t map. Its colour bar carries no side label: next to a neighbouring panel the label
+    would read as that panel's axis label. The quantity goes in the panel title instead."""
     im = ax.pcolormesh(x, t, F.T, cmap=cmap, norm=norm, shading="auto", rasterized=True)
     ax.grid(False)
     ax.set_xlabel(r"$x$ [-]")
+    ticks(ax, n_panels)
     if not bar:
         return im
-    cb = fig.colorbar(im, ax=ax, label=label, fraction=0.08, pad=0.02)
+    cb = fig.colorbar(im, ax=ax, fraction=0.08, pad=0.02)
     if sci:
         # the difference can be 1e-15: show the exponent once, on top of the colour bar
         from matplotlib.ticker import ScalarFormatter
@@ -67,12 +92,12 @@ def compare_maps(plt, x, t, ref, new, labels, q):
     dm = float(np.max(np.abs(diff))) or 1.0
     fig, ax = figure(plt, 3, sharey=True)
     for a, F, lab in ((ax[0, 0], ref, labels[0]), (ax[0, 1], new, labels[1])):
-        im = _map(fig, a, x, t, F, DIVERGING, Normalize(-vm, vm), None, bar=False)
-        a.set_title(lab)
+        im = _map(fig, a, x, t, F, DIVERGING, Normalize(-vm, vm), 3, bar=False)
+        a.set_title("%s\n$%s$ [-]" % (lab, q))
     # the two fields share one scale, so they share one colour bar
-    fig.colorbar(im, ax=[ax[0, 0], ax[0, 1]], label=r"$%s$ [-]" % q, fraction=0.05, pad=0.02)
-    _map(fig, ax[0, 2], x, t, diff, DIFFERENCE, Normalize(-dm, dm), r"$\Delta %s$ [-]" % q, sci=True)
-    ax[0, 2].set_title("difference")
+    fig.colorbar(im, ax=[ax[0, 0], ax[0, 1]], fraction=0.05, pad=0.02)
+    _map(fig, ax[0, 2], x, t, diff, DIFFERENCE, Normalize(-dm, dm), 3, sci=True)
+    ax[0, 2].set_title("difference\n" + r"$\Delta %s$ [-]" % q)
     ax[0, 0].set_ylabel(r"$t$ [-]")
     return fig, dict(max_abs=vm, max_abs_diff=dm,
                      rel_rms_diff=float(np.sqrt(np.mean(diff ** 2)) / np.sqrt(np.mean(ref ** 2))))
@@ -84,8 +109,8 @@ def pair_maps(plt, x, t, p, u):
     fig, ax = figure(plt, 2, sharey=True)
     for a, F, q, lab in ((ax[0, 0], p, "p", "pressure"), (ax[0, 1], u, "u", "velocity")):
         vm = float(np.max(np.abs(F))) or 1.0
-        _map(fig, a, x, t, F, DIVERGING, Normalize(-vm, vm), r"$%s$ [-]" % q)
-        a.set_title(lab)
+        _map(fig, a, x, t, F, DIVERGING, Normalize(-vm, vm), 2)
+        a.set_title("%s $%s$ [-]" % (lab, q))
     ax[0, 0].set_ylabel(r"$t$ [-]")
     return fig
 
@@ -95,9 +120,8 @@ def error_maps(plt, x, t, ep, eu, lims):
     from matplotlib.colors import LogNorm
     fig, ax = figure(plt, 2, sharey=True)
     for a, F, q in ((ax[0, 0], ep, "p"), (ax[0, 1], eu, "u")):
-        _map(fig, a, x, t, np.clip(F, lims[0], None), SEQUENTIAL, LogNorm(*lims),
-             r"$(%s_f - %s_t)^2$ [-]" % (q, q))
-        a.set_title("squared error of %s" % q)
+        _map(fig, a, x, t, np.clip(F, lims[0], None), SEQUENTIAL, LogNorm(*lims), 2)
+        a.set_title(r"squared error $(%s_f - %s_t)^2$ [-]" % (q, q))
     ax[0, 0].set_ylabel(r"$t$ [-]")
     return fig
 

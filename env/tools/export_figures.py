@@ -434,7 +434,14 @@ def write_xlsx(path, sheets):
             return '<c r="%s" t="inlineStr"><is><t>%s</t></is></c>' % (ref, escape(v))
         return '<c r="%s"><v>%r</v></c>' % (ref, float(v))
     path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        # fixed entry dates: the same content gives the same bytes, so a redraw is not a change
+        class Z:
+            @staticmethod
+            def writestr(name, data):
+                zf.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), data,
+                            compress_type=zipfile.ZIP_DEFLATED)
+        z = Z
         z.writestr("[Content_Types].xml",
                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -538,6 +545,7 @@ def draw(plt, name, work, cache):
         a.plot(m5, A_TRUE + B_TRUE * m5, "o", ms=3.5, color=SERIES[1], label="5 mics")
         a.set_xlabel(r"$x$ [-]")
         a.set_ylabel(r"$c$ [-]")
+        fp.line_x_ticks(a)
         a.legend(loc="upper right")
         return fig
     if fid == "11":
@@ -613,6 +621,7 @@ def draw(plt, name, work, cache):
         ax[0, 0].plot(x, A_TRUE + B_TRUE * x, color=INK, ls=":", lw=1.2, label="truth")
         ax[0, 0].set_xlabel(r"$x$ [-]")
         ax[0, 0].set_ylabel(r"$c(x)$ at $t = 20$ [-]")
+        fp.line_x_ticks(ax[0, 0])
         ax[0, 0].legend(loc="upper right", fontsize=fp.FONT - 2)
         return fig
     raise KeyError(name)
