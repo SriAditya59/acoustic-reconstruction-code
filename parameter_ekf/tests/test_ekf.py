@@ -263,3 +263,57 @@ def test_log_fields_off_by_default_and_changes_nothing(tmp_path, monkeypatch):
     # every 4th analysis plus the last
     n = off["t"].size
     assert fl["t"].size == n // 4 + (n % 4 != 0)
+
+
+# --- runs/impedance_sensitivity.py
+
+def test_impedance_map_is_the_solvers():
+    """(d1, d0, n1, n0) -> z is the exact inverse of the solver's map, and the linear form agrees."""
+    from parameter_ekf.runs import impedance_sensitivity as m
+    theta = m.baseline_theta()
+    cfg = m.config(theta)
+    op = build_operator(cfg)
+    assert np.allclose([op.d1, op.d0, op.n1, op.n0], theta[2:], rtol=0, atol=1e-14)
+    z = m.z_from_dn(*theta[2:])
+    assert np.allclose(m.Z_OF_DN @ theta[2:], [z[k] for k in m.Z_NAMES], rtol=0, atol=1e-14)
+    assert np.allclose([z[k] for k in m.Z_NAMES], [cfg.z1p, cfg.z2p, cfg.z1u, cfg.z2u], rtol=0, atol=1e-14)
+
+
+def test_impedance_unstable_outlet_filter_is_refused():
+    from parameter_ekf.runs import impedance_sensitivity as m
+    for j in (2, 3):                     # d1, d0
+        theta = m.baseline_theta()
+        theta[j] = 0.0
+        with pytest.raises(ValueError, match="outlet filter unstable"):
+            m.config(theta)
+
+
+def test_impedance_time_step_pinned(monkeypatch):
+    """A changed a moves dt through the CFL condition; the driver must keep the baseline's grid."""
+    from parameter_ekf.runs import impedance_sensitivity as m
+    from acoustic_solver.src.forcing_registry import record
+    monkeypatch.setattr(m, "T", 0.5)
+    theta = m.baseline_theta()
+    forcing = record(m.FORCING, 0.5)
+    tp = theta.copy()
+    tp[0] *= 1.05
+    assert build_operator(m.config(tp)).dt_cfl() != build_operator(m.config(theta)).dt_cfl()
+    base, pert = m.mic_series(theta, theta, forcing), m.mic_series(tp, theta, forcing)
+    assert np.array_equal(base["t_obs"], pert["t_obs"])
+    assert not np.array_equal(base["y_true"], pert["y_true"])
+
+
+def test_crlb_on_a_known_linear_model():
+    """For y = S theta + noise the bound is sqrt(diag((S^T S / sigma^2)^-1)); a duplicated column
+    is reported as rank-deficient, not inverted."""
+    from parameter_ekf.runs import impedance_sensitivity as m
+    rng = np.random.default_rng(3)
+    S = rng.standard_normal((400, 3))
+    theta, sigma = np.array([2.0, -0.5, 4.0]), 0.1
+    r = m.crlb(S, sigma, theta, [0, 1, 2])
+    expect = np.sqrt(np.diag(np.linalg.inv(S.T @ S / sigma ** 2)))
+    assert np.allclose(r["crlb_abs"], expect, rtol=1e-10)
+    assert np.allclose(r["crlb_pct"], 100 * expect / np.abs(theta), rtol=1e-10)
+    assert r["rank"] == 3
+    S[:, 2] = S[:, 0] * theta[0] / theta[2]           # column 2 carries no new information
+    assert m.crlb(S, sigma, theta, [0, 1, 2])["rank"] == 2

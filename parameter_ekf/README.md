@@ -11,6 +11,7 @@ plugs it into `runs/run_ekf.py` through `bias_aware_ekf/runs/run_baekf.py`.
 | `src/baekf_bridge.py` | mic placement and observation noise (plus Victor's time grid and truth-dict builder, tested, used by nothing else since 2026-10-12) |
 | `runs/run_ekf.py` | one filter run, chunked and resumable; `report.json`, `ab_history.npz`, `PROVENANCE.json`, with `--log-fields` also `fields.npz` |
 | `runs/compare_ekf_runs.py` | overlay and tabulate several runs |
+| `runs/impedance_sensitivity.py` | can the outlet impedance coefficients be learned? Finite-difference sensitivity of the mic pressures to (a, b, d₁, d₀, n₁, n₀), Fisher information and Cramér–Rao bound, solver runs only (13, under a minute); the EKF is not touched |
 | `tests/test_ekf.py`, `test_baekf_plugin.py`, `test_forcing_registry.py` | filter, `--log-fields` default unchanged, bridge, registry |
 
 `run_ekf.py`:
@@ -39,6 +40,13 @@ Results (`results/results.json`, `filters/parameter_ekf/…` and `studies/*`; ma
 - Stage 2A: truth with mean flow, filter M = 0 → a +12 … 31 %, b −38 … −66 %, innovation
   2.7–5.0× noise.
 - Ablation: Q on (a, b) governs, the assimilation interval does not.
+- Impedance identifiability (`studies/impedance_sensitivity`; thesis filter case, matched M = 0.15,
+  10 mics, t = 20, noise 2 %): Cramér–Rao bound d₁ 0.17 %, d₀ 0.20 %, n₁ 0.17 %, n₀ 4.7 % of their
+  values (z₁ₚ 0.25 %, z₂ₚ 0.14 %, z₁ᵤ 0.17 %, z₂ᵤ 4.7 %), a 0.028 %, b 0.14 %; knowing (a, b) tightens
+  the impedance bounds by only 1–27 %. Correlation of a, b with any impedance coefficient ≤ 0.23;
+  inside the impedance set d₁–n₁ 0.94. The 2-parameter bound on (a, b), 3.30·10⁻⁴ / 5.36·10⁻⁴,
+  equals the EKF's posterior σ in the same case, so the filter is efficient. The bound assumes an
+  exact model: under the mean-flow error the impedance estimates would carry bias as (a, b) do.
 - Figures 30–32, 50, 51 (`deliverables/filter_runs`): matched, 10 and 5 mics, medians within 0.1 % (every seed within
   0.4 %); filter at M = 0 on M = 0.15 data, a +18 … 19 %, b −47 … −59 %.
 

@@ -341,10 +341,45 @@ def resolve(doc, pointer):
     return d
 
 
+def add_study(name, folder, replace=False):
+    """File one study run folder into results.json the way the harvest filed every study: its
+    summary JSON files verbatim under studies/<name>/files/<path>, its PROVENANCE.json under
+    studies/<name>/provenance, each path indexed. Nothing else in results.json changes."""
+    folder = (ROOT / folder).resolve()
+    doc = json.loads(OUT.read_text(encoding="utf-8"))
+    st = dict(runs=[], files={})
+    entries = {}
+    for f in sorted(folder.glob("*.json")):
+        r = rel(f)
+        if f.name == "PROVENANCE.json":
+            st["provenance"] = load(f, r)
+            entries[r] = "/studies/%s/provenance" % name
+        else:
+            st["files"][r] = load(f, r)
+            entries[r] = "/studies/%s/files/%s" % (name, r.replace("/", "~1"))
+    if not st["files"] or "provenance" not in st:
+        raise FileNotFoundError("%s needs a summary JSON and a PROVENANCE.json" % folder)
+    old = doc["studies"].get(name)
+    if old is not None and old != st and not replace:
+        raise ValueError("studies/%s exists and differs; --replace to refile it" % name)
+    for r in [k for k, v in doc["index"].items() if v.startswith("/studies/%s/" % name)]:
+        del doc["index"][r]
+    doc["studies"][name] = st
+    doc["index"].update(entries)
+    OUT.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    print("filed studies/%s: %d files" % (name, len(entries)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--add-study", nargs=2, metavar=("NAME", "FOLDER"),
+                    help="file one study run folder into results.json (studies/NAME)")
+    ap.add_argument("--replace", action="store_true", help="with --add-study: refile an existing study")
     args = ap.parse_args()
+    if args.add_study:
+        add_study(*args.add_study, replace=args.replace)
+        return
     if args.check:
         doc = json.loads(OUT.read_text(encoding="utf-8"))
         src = sources()
@@ -356,6 +391,10 @@ def main():
         for r in missing + changed:
             print("  ", r)
         sys.exit(1 if missing or changed else 0)
+    if OUT.exists() and len(sources()) < len(json.loads(OUT.read_text(encoding="utf-8"))["index"]):
+        # the per-run tree was pruned on 2026-10-13: a full harvest now would drop most of results.json
+        raise SystemExit("fewer source files than results.json indexes: the harvested tree is gone; "
+                         "file new studies with --add-study")
     doc, src = build()
     OUT.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     n = sum(1 for _ in leaves(doc))
