@@ -57,26 +57,65 @@ def rk4_polynomial(z: np.ndarray) -> np.ndarray:
     return M
 
 
+# parameters the state can carry: c(x) = a + b x, and the outlet filter
+# x1'' + d1 x1' + d0 x1 = f, g = -f + n1 x2 + n0 x1 (the solver's LEEOperator)
+PARAMETERS = ("a", "b", "d1", "d0", "n1", "n0")
+IMPEDANCE = ("d1", "d0", "n1", "n0")
+
+
+def z_from_dn(d1, d0, n1, n0):
+    """The solver's z coefficients from the outlet filter's; exact inverse of
+    d1 = z1p + z1u, d0 = z2p + z2u, n1 = 2 z1u, n0 = 2 z2u."""
+    return dict(z1p=d1 - n1 / 2, z2p=d0 - n0 / 2, z1u=n1 / 2, z2u=n0 / 2)
+
+
 class ForecastModel:
     """The solver as a map from one observation time to the next.
 
-    `template` fixes everything except c(x): grid, gamma, Mach, outlet. Its
-    c_profile, c_a and c_b are overwritten from the state.
+    `template` fixes everything the state does not carry: grid, gamma, Mach,
+    outlet, and every parameter not in `params`. `params` names the parameters
+    appended to the state, in that order; ("a", "b") by default. A parameter not
+    estimated keeps the template's value as it is (its z fields are never
+    recomputed), so the default model is exactly the two-parameter one.
     """
 
     def __init__(self, template: MachConfig, forcing_fn: Callable,
-                 dt: Optional[float] = None):
+                 dt: Optional[float] = None, params=("a", "b")):
+        params = tuple(params)
+        if not params or len(set(params)) != len(params) or not set(params) <= set(PARAMETERS):
+            raise ValueError("params must be distinct names from %r, got %r" % (PARAMETERS, params))
         self.template = replace(template, c_profile="linear")
         self.forcing_fn = forcing_fn
         self.dt = dt                         # None: from the CFL of the current c
+        self.params = params
         self.nx = template.nx
         self.nq = 2 * template.nx + 2
-        self.n = self.nq + 2
-        self.i_a, self.i_b = self.nq, self.nq + 1
+        self.n = self.nq + len(params)
+        self.index = {p: self.nq + k for k, p in enumerate(params)}
+        if "a" in self.index:
+            self.i_a = self.index["a"]
+        if "b" in self.index:
+            self.i_b = self.index["b"]
 
-    def operator(self, a: float, b: float):
-        cfg = replace(self.template, c_a=float(a), c_b=float(b))
-        return build_operator(cfg, self.forcing_fn)
+    def base(self):
+        """Every parameter's value in the template."""
+        t = self.template
+        return dict(a=t.c_a, b=t.c_b, d1=t.z1p + t.z1u, d0=t.z2p + t.z2u, n1=2 * t.z1u, n0=2 * t.z2u)
+
+    def config(self, *values):
+        """The template with the estimated parameters set to `values` (in `params` order)."""
+        v = dict(zip(self.params, (float(x) for x in values)))
+        kw = {k: v[p] for p, k in (("a", "c_a"), ("b", "c_b")) if p in v}
+        if any(p in v for p in IMPEDANCE):
+            full = dict(self.base(), **v)
+            if full["d1"] <= 0.0 or full["d0"] <= 0.0:
+                raise ValueError("outlet filter unstable: d1 = %g, d0 = %g (both must be > 0)"
+                                 % (full["d1"], full["d0"]))
+            kw.update(z_from_dn(full["d1"], full["d0"], full["n1"], full["n0"]))
+        return replace(self.template, **kw)
+
+    def operator(self, *values):
+        return build_operator(self.config(*values), self.forcing_fn)
 
     @property
     def x_grid(self):
@@ -93,9 +132,9 @@ class ForecastModel:
             n = int(np.ceil(gap / op.dt_cfl() - 1e-9))
         return n, gap / n
 
-    def propagate(self, q, a, b, t0: float, gap: float, op=None):
-        """q (physical, length nq) from t0 to t0 + gap with (a, b) fixed."""
-        op = self.operator(a, b) if op is None else op
+    def propagate_params(self, q, values, t0: float, gap: float, op=None):
+        """q (physical, length nq) from t0 to t0 + gap with the parameters fixed."""
+        op = self.operator(*values) if op is None else op
         n, dt = self.substeps(op, gap)
         s = op.sym_scale()
         Q = s * np.asarray(q, float)
@@ -103,14 +142,18 @@ class ForecastModel:
             Q = rk4_step(op, Q, t0 + k * dt, dt)
         return Q / s
 
+    def propagate(self, q, a, b, t0: float, gap: float, op=None):
+        """The two-parameter form: (a, b) fixed."""
+        return self.propagate_params(q, (a, b), t0, gap, op)
+
     def interval(self, x, t0: float, gap: float, eps: float = 1e-6):
         """x at t0 + gap and the Jacobian F of that map, (n, n)."""
         x = np.asarray(x, float)
-        q, a, b = x[:self.nq], x[self.i_a], x[self.i_b]
-        op = self.operator(a, b)
+        q, p = x[:self.nq], x[self.nq:]
+        op = self.operator(*p)
         n, dt = self.substeps(op, gap)
 
-        q1 = self.propagate(q, a, b, t0, gap, op)
+        q1 = self.propagate_params(q, p, t0, gap, op)
 
         F = np.zeros((self.n, self.n))
         s = op.sym_scale()
@@ -119,16 +162,19 @@ class ForecastModel:
 
         # the perturbed forecasts must take the same steps as the nominal one,
         # or the difference picks up a change of dt
-        fixed = ForecastModel(self.template, self.forcing_fn, dt=dt)
-        for j, (da, db) in ((self.i_a, (1.0, 0.0)), (self.i_b, (0.0, 1.0))):
+        fixed = ForecastModel(self.template, self.forcing_fn, dt=dt, params=self.params)
+        for k in range(len(self.params)):
+            j = self.nq + k
             h = eps * max(1.0, abs(x[j]))
-            qp = fixed.propagate(q, a + h * da, b + h * db, t0, gap)
-            qm = fixed.propagate(q, a - h * da, b - h * db, t0, gap)
+            pp, pm = p.copy(), p.copy()
+            pp[k] += h
+            pm[k] -= h
+            qp = fixed.propagate_params(q, pp, t0, gap)
+            qm = fixed.propagate_params(q, pm, t0, gap)
             F[:self.nq, j] = (qp - qm) / (2.0 * h)
-        F[self.i_a, self.i_a] = 1.0
-        F[self.i_b, self.i_b] = 1.0
+            F[j, j] = 1.0
 
-        x1 = np.concatenate([q1, [a, b]])
+        x1 = np.concatenate([q1, p])
         return x1, F
 
 
@@ -240,21 +286,46 @@ class EKF:
 
     @property
     def ab(self):
-        return float(self.x[self.model.i_a]), float(self.x[self.model.i_b])
+        """(a, b): from the state where estimated, otherwise the model's fixed values."""
+        base, m = self.model.base(), self.model
+        return tuple(float(self.x[m.index[k]]) if k in m.index else float(base[k]) for k in ("a", "b"))
 
     @property
     def ab_cov(self):
-        i = [self.model.i_a, self.model.i_b]
-        return self.P[np.ix_(i, i)]
+        """2x2 covariance of (a, b); a parameter held fixed has zero variance."""
+        m = self.model
+        if "a" in m.index and "b" in m.index:
+            i = [m.i_a, m.i_b]
+            return self.P[np.ix_(i, i)]
+        C = np.zeros((2, 2))
+        for r, k in enumerate(("a", "b")):
+            if k in m.index:
+                C[r, r] = self.P[m.index[k], m.index[k]]
+        return C
+
+    @property
+    def theta(self):
+        """Every estimated parameter's current value, by name."""
+        return {k: float(self.x[j]) for k, j in self.model.index.items()}
+
+    @property
+    def theta_var(self):
+        return {k: float(self.P[j, j]) for k, j in self.model.index.items()}
 
 
 def initial_state(model: ForecastModel, a0: float, b0: float,
-                  p0_state: float, p0_a: float, p0_b: float):
-    """Duct at rest, prior (a0, b0). P0 variances as given."""
+                  p0_state: float, p0_a: float, p0_b: float, extra=None):
+    """Duct at rest, prior (a0, b0), P0 variances as given. extra = {name: (prior, variance)}
+    for any other parameter the model estimates; every estimated parameter needs a prior."""
+    prior = dict(a=(a0, p0_a), b=(b0, p0_b), **(extra or {}))
+    missing = [k for k in model.params if k not in prior]
+    if missing:
+        raise ValueError("no prior for estimated parameters %r" % missing)
     x0 = np.zeros(model.n)
-    x0[model.i_a], x0[model.i_b] = a0, b0
+    for k, j in model.index.items():
+        x0[j] = prior[k][0]
     P0 = np.diag(np.concatenate([np.full(model.nq, float(p0_state)),
-                                 [float(p0_a), float(p0_b)]]))
+                                 [float(prior[k][1]) for k in model.params]]))
     return x0, P0
 
 

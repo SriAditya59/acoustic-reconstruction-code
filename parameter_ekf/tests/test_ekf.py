@@ -317,3 +317,73 @@ def test_crlb_on_a_known_linear_model():
     assert r["rank"] == 3
     S[:, 2] = S[:, 0] * theta[0] / theta[2]           # column 2 carries no new information
     assert m.crlb(S, sigma, theta, [0, 1, 2])["rank"] == 2
+
+
+# --- impedance in the state (ForecastModel params, run_ekf_impedance.py)
+
+def test_two_parameter_run_reproduces_results_json(tmp_path, monkeypatch):
+    """The default (a, b) filter is unchanged by the configurable parameter set: run_ekf.py
+    --t-stop 5, every other setting at its default, gives Stage 1 t = 5 of results.json exactly."""
+    import json
+    from parameter_ekf.runs import run_ekf
+    monkeypatch.setattr(sys, "argv", ["run_ekf.py", "--t-stop", "5", "--outdir", str(tmp_path)])
+    run_ekf.main()
+    new = json.loads((tmp_path / "report.json").read_text())
+    doc = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf-8"))
+    old = doc["filters"]["parameter_ekf/stage1_baseline/t5"]["files"]["report"]
+    for k in ("a", "b", "sd_a", "sd_b", "mse_c", "mse_ab"):
+        assert new["final"][k] == old["final"][k], k
+    assert new["table"] == old["table"]
+
+
+def test_impedance_parameters_map_onto_the_template(truth_1):
+    cfg = _model(truth_1).template
+    m6 = E.ForecastModel(cfg, _model(truth_1).forcing_fn, params=E.PARAMETERS)
+    base = m6.base()
+    c = m6.config(*[base[k] for k in E.PARAMETERS])
+    assert np.allclose([c.z1p, c.z2p, c.z1u, c.z2u], [cfg.z1p, cfg.z2p, cfg.z1u, cfg.z2u],
+                       rtol=0, atol=1e-13)
+    # a parameter not estimated keeps the template's value exactly
+    assert E.ForecastModel(cfg, None, params=("d1",)).config(base["d1"]).z2p == cfg.z2p
+    for k in ("d1", "d0"):
+        bad = dict(base, **{k: 0.0})
+        with pytest.raises(ValueError, match="outlet filter unstable"):
+            m6.operator(*[bad[p] for p in E.PARAMETERS])
+
+
+def test_impedance_jacobian_columns(truth_1):
+    """With the impedance in the state its columns of F are live, and the (a, b) columns agree
+    with the two-parameter model's."""
+    m2 = _model(truth_1)
+    m6 = E.ForecastModel(m2.template, m2.forcing_fn, dt=m2.dt, params=E.PARAMETERS)
+    rng = np.random.default_rng(5)
+    q = 1e-2 * rng.standard_normal(m2.nq)
+    base = m6.base()
+    x2 = np.concatenate([q, [1.1, -0.3]])
+    x6 = np.concatenate([q, [1.1, -0.3] + [base[k] for k in E.IMPEDANCE]])
+    _, F2 = m2.interval(x2, 0.2, 0.05)
+    _, F6 = m6.interval(x6, 0.2, 0.05)
+    assert np.allclose(F6[:m2.nq, :m2.nq + 2], F2[:m2.nq, :m2.nq + 2], rtol=1e-6, atol=1e-12)
+    for k in E.IMPEDANCE:
+        assert np.max(np.abs(F6[:m6.nq, m6.index[k]])) > 0.0, k
+
+
+def test_estimate_beyond_ab_needs_the_impedance_driver(tmp_path, monkeypatch):
+    from parameter_ekf.runs import run_ekf
+    monkeypatch.setattr(sys, "argv", ["run_ekf.py", "--t-stop", "0.2", "--estimate", "a,b,d1",
+                                      "--outdir", str(tmp_path)])
+    with pytest.raises(SystemExit, match="run_ekf_impedance.py"):
+        run_ekf.main()
+
+
+def test_unstable_outlet_filter_stops_the_run(tmp_path, monkeypatch):
+    """A prior offset of 100 % puts d0 at zero: the first forecast raises, diverged.json records it."""
+    import json
+    from parameter_ekf.runs import run_ekf_impedance
+    from parameter_ekf.runs import run_ekf
+    monkeypatch.setattr(sys, "argv", ["run_ekf_impedance.py", "--t-stop", "0.2", "--estimate",
+                                      "d1,d0,n1,n0", "--imp-offset", "1.0", "--outdir", str(tmp_path)])
+    with pytest.raises(ValueError, match="outlet filter unstable"):
+        run_ekf.main(impedance_prior=run_ekf_impedance.impedance_prior)
+    d = json.loads((tmp_path / "diverged.json").read_text())
+    assert d["theta"]["d0"] == 0.0 and "outlet filter unstable" in d["message"]

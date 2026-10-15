@@ -129,9 +129,11 @@ def check_config(chunkdir, settings):
         f.write_text(json.dumps(settings, indent=2))
 
 
-def run(args, load_bias=None, check_bias=None):
+def run(args, load_bias=None, check_bias=None, impedance_prior=None):
     """load_bias(args, H, obs, truth_config) -> (bias, info) and check_bias(bias) come
-    from bias_aware_ekf/runs/run_baekf.py; without them --bias-esn is refused."""
+    from bias_aware_ekf/runs/run_baekf.py; without them --bias-esn is refused.
+    impedance_prior(args, model, truth_config) -> {name: (prior, variance)} comes from
+    parameter_ekf/runs/run_ekf_impedance.py; without it --estimate beyond a, b is refused."""
     git0, t_launch = git_state(), time.time()
     outdir = ROOT / args.outdir
     chunkdir = outdir / "chunks"
@@ -168,10 +170,18 @@ def run(args, load_bias=None, check_bias=None):
                                      if k in MachConfig.__dataclass_fields__}),
                        nx=nx, mach=mach_filter)
     forcing = ForcingInterpolator(truth["forcing_t"], truth["forcing_s"])
-    model = E.ForecastModel(template, forcing, dt=args.dt)
+    params = tuple(args.estimate.split(","))
+    extra = [k for k in params if k not in ("a", "b")]
+    if extra and impedance_prior is None:
+        raise SystemExit("--estimate %s: run parameter_ekf/runs/run_ekf_impedance.py with the same "
+                         "arguments (it supplies the impedance priors)" % args.estimate)
+    model = E.ForecastModel(template, forcing, dt=args.dt, params=params)
     H = E.observation_matrix(model.x_grid, obs["mic_x"], model.n)
     x0, P0 = E.initial_state(model, args.a0, args.b0, args.p0_state,
-                             args.p0_a, args.p0_b)
+                             args.p0_a, args.p0_b,
+                             extra=impedance_prior(args, model, tcfg) if extra else None)
+    # the truth's own values of every parameter, for the report
+    truth_theta = E.ForecastModel(replace(template, mach=tcfg["mach"]), forcing).base()
     bias = bias_info = None
     if args.bias_esn:
         if load_bias is None:
@@ -184,6 +194,8 @@ def run(args, load_bias=None, check_bias=None):
     settings = {k: getattr(args, k) for k in FILTER_KEYS}
     settings["bias_esn"] = _rel(args.bias_esn)
     settings["truth_path"] = _rel(truth_path)
+    if extra:
+        settings.update(estimate=args.estimate, imp_offset=args.imp_offset)
     check_config(chunkdir, settings)
 
     t_obs, y_obs = obs["t_obs"], obs["y_obs"]
@@ -207,15 +219,16 @@ def run(args, load_bias=None, check_bias=None):
     nx_f = model.nx
     for ichunk in range(start, n_chunks):
         log = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
-                               "innov_rms", "resid_rms", "bf_rms")}
+                               "innov_rms", "resid_rms", "bf_rms")
+               + tuple("%s_%s" % (w, k) for k in extra for w in ("theta", "var"))}
         fields = {k: [] for k in ("field_t", "field_p", "field_u")}
         for k in np.flatnonzero(chunk_of == ichunk):
             try:
                 innov = ekf.step(float(t_obs[k]), y_obs[k])
             except ValueError as exc:
-                # the one divergence the solver detects: an analysis drove c(x)
-                # through zero. Leave a record of when and where, then fail.
-                if "c(x) must be positive" not in str(exc):
+                # the divergences the model detects: an analysis drove c(x) through
+                # zero, or the outlet filter unstable. Leave a record, then fail.
+                if "c(x) must be positive" not in str(exc) and "outlet filter unstable" not in str(exc):
                     raise
                 a, b = ekf.ab
                 (outdir / "diverged.json").write_text(json.dumps(dict(
@@ -223,7 +236,9 @@ def run(args, load_bias=None, check_bias=None):
                     t_last_analysis=float(ekf.t), a=float(a), b=float(b),
                     min_c=float(min(a, a + b * model.x_grid[-1])),
                     chunk=ichunk, partial_chunk_log=log,
-                    a_true=a_true, b_true=b_true), indent=2))
+                    a_true=a_true, b_true=b_true,
+                    **(dict(theta=ekf.theta, theta_true={k: truth_theta[k] for k in params})
+                       if extra else {})), indent=2))
                 resumed = start > 0 and (outdir / "PROVENANCE.json").exists()
                 write_provenance(outdir, sys.argv, t_start=t_launch, git=git0,
                                  extra=dict(forcing_key=truth["forcing_key"], prior=dict(a0=args.a0, b0=args.b0),
@@ -241,6 +256,9 @@ def run(args, load_bias=None, check_bias=None):
             log["innov_rms"].append(float(np.sqrt(np.mean(innov ** 2))))
             log["bf_rms"].append(0.0 if bias is None else
                                  float(np.sqrt(np.mean(bias.get_bias() ** 2))))
+            for name in extra:
+                log["theta_" + name].append(ekf.theta[name])
+                log["var_" + name].append(ekf.theta_var[name])
             # analysis fit against the clean signal
             log["resid_rms"].append(float(np.sqrt(np.mean(
                 (H @ ekf.x - obs["y_true"][k]) ** 2))))
@@ -258,7 +276,8 @@ def run(args, load_bias=None, check_bias=None):
     t_loop = time.time() - t_loop0
 
     hist = {k: [] for k in ("t", "a", "b", "var_a", "var_b", "cov_ab",
-                            "innov_rms", "resid_rms", "bf_rms")}
+                            "innov_rms", "resid_rms", "bf_rms")
+            + tuple("%s_%s" % (w, k) for k in extra for w in ("theta", "var"))}
     for i in range(n_chunks):
         d = np.load(chunkdir / ("ekf_chunk_%04d.npz" % i))
         for k in hist:
@@ -293,8 +312,9 @@ def run(args, load_bias=None, check_bias=None):
                     sd_a=float(sd_a), sd_b=float(sd_b),
                     a_err_pct=float(100 * (a - a_true) / abs(a_true)),
                     b_err_pct=float(100 * (b - b_true) / abs(b_true)),
-                    a_err_sigma=float((a - a_true) / sd_a),
-                    b_err_sigma=float((b - b_true) / sd_b),
+                    # a parameter held fixed has no spread
+                    a_err_sigma=float((a - a_true) / sd_a) if sd_a > 0 else None,
+                    b_err_sigma=float((b - b_true) / sd_b) if sd_b > 0 else None,
                     mse_c=mse, rms_c=float(np.sqrt(mse)),
                     # Victor's section 6.3 "MSE_c" is this parameter MSE
                     mse_ab=E.mse_ab(a, b, a_true, b_true),
@@ -303,7 +323,7 @@ def run(args, load_bias=None, check_bias=None):
 
     times = [float(s) for s in args.report_times.split(",")
              if float(s) <= hist["t"][-1] + 1e-9]
-    op0 = model.operator(args.a0, args.b0)
+    op0 = model.operator(*x0[model.nq:])
     report = dict(
         forcing_key=truth["forcing_key"], prior=dict(a0=args.a0, b0=args.b0),
         truth=dict(path=_rel(truth_path), generated_now=made, a=a_true, b=b_true,
@@ -328,6 +348,20 @@ def run(args, load_bias=None, check_bias=None):
                 hist["bf_rms"][hist["t"] > hist["t"][-1] - 1] ** 2))))),
         resumed_from_chunk=start,
         seconds=dict(truth=t_truth, loop=t_loop))
+    if extra:
+        def theta_at(i):
+            out = {}
+            for k in extra:
+                v, sd, tv = hist["theta_" + k][i], np.sqrt(hist["var_" + k][i]), truth_theta[k]
+                out[k] = dict(value=float(v), true=float(tv), err_pct=float(100 * (v - tv) / abs(tv)),
+                              sd=float(sd), err_sigma=float((v - tv) / sd) if sd > 0 else None)
+            return out
+        report["impedance"] = dict(
+            estimated=list(params), prior={k: dict(value=float(x0[model.index[k]]),
+                                                   variance=float(P0[model.index[k], model.index[k]]))
+                                           for k in extra},
+            final=theta_at(-1),
+            table={"%g" % tq: theta_at(int(np.argmin(np.abs(hist["t"] - tq)))) for tq in times})
     (outdir / args.report).write_text(json.dumps(report, indent=2))
     # a resume keeps the record of the run that made the chunks
     resumed = start > 0 and (outdir / "PROVENANCE.json").exists()
@@ -361,7 +395,7 @@ def run(args, load_bias=None, check_bias=None):
     print(json.dumps(report, indent=2))
 
 
-def main(load_bias=None, check_bias=None):
+def main(load_bias=None, check_bias=None, impedance_prior=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     g = p.add_argument_group("truth")
@@ -403,6 +437,11 @@ def main(load_bias=None, check_bias=None):
     g.add_argument("--nx", type=int, default=None, help="filter grid (default: truth grid)")
     g.add_argument("--bias-esn", dest="bias_esn", default=None,
                    help="trained ESN (.npz from train_bias_esn.py); only through run_baekf.py")
+    g.add_argument("--estimate", default="a,b",
+                   help="parameters in the state, comma-separated from a, b, d1, d0, n1, n0; "
+                        "beyond a, b only through run_ekf_impedance.py")
+    g.add_argument("--imp-offset", dest="imp_offset", type=float, default=None,
+                   help="relative prior offset of the impedance coefficients (run_ekf_impedance.py)")
     g.add_argument("--allow-esn-mach-mismatch", dest="allow_esn_mach_mismatch",
                    action="store_true",
                    help="use an ESN trained for another truth M; recorded in the report")
@@ -439,7 +478,7 @@ def main(load_bias=None, check_bias=None):
         args.r_scale = 1.0
     if (args.forcing == "bandlimited") != (args.he_cut is not None):
         p.error("--he-cut goes with --forcing bandlimited, and only with it")
-    run(args, load_bias, check_bias)
+    run(args, load_bias, check_bias, impedance_prior)
 
 
 if __name__ == "__main__":
