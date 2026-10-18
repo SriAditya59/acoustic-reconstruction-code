@@ -7,6 +7,10 @@
 Everything except the bias model (truth, observations, chunks, resume, report) is
 parameter_ekf/runs/run_ekf.py; this file supplies the ESN, checks it fits the run, and makes a
 dead bias a hard error after the run (bias_esn.assert_bias_live).
+
+With --estimate beyond a, b the outlet impedance goes into the state as in
+parameter_ekf/runs/run_ekf_impedance.py, whose priors this file passes on (--imp-offset): the
+bias-aware filter with the impedance estimated (case E of parameter_ekf/runs/impedance_estimation.py).
 """
 
 import sys
@@ -18,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from parameter_ekf.runs import run_ekf
+from parameter_ekf.runs.run_ekf_impedance import impedance_prior
 from bias_aware_ekf.src.bias_esn import ESN, ESNBias, assert_bias_live
 
 # the mics every ESN was trained on before train_bias_esn.py stored mic_x
@@ -53,4 +58,4 @@ def load_bias(args, H, obs, tcfg):
 
 
 if __name__ == "__main__":
-    run_ekf.main(load_bias=load_bias, check_bias=assert_bias_live)
+    run_ekf.main(load_bias=load_bias, check_bias=assert_bias_live, impedance_prior=impedance_prior)

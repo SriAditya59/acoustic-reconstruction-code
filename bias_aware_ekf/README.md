@@ -8,7 +8,7 @@ Imports from `acoustic_solver/` and `parameter_ekf/`; nothing imports from here.
 |---|---|
 | `src/bias_esn.py` | `ESN`, `ESNBias` (the filter's bias slot), `assert_bias_live` (a dead bias is an error, not a result) |
 | `runs/train_bias_esn.py` | trains one ESN per Mach number on generated ducts; hyperparameters picked in closed loop on a held-out duct. `--forcing {broadband, bandlimited, victor_wave600}` (`--he-cut` with bandlimited), `--convention`, `--mic-x` |
-| `runs/run_baekf.py` | `parameter_ekf/runs/run_ekf.py` with the ESN plugged in; same arguments plus `--bias-esn PATH`, `--allow-esn-mach-mismatch` (recorded); refuses an ESN whose `n_in`, `mic_x` or Mach do not fit the run |
+| `runs/run_baekf.py` | `parameter_ekf/runs/run_ekf.py` with the ESN plugged in (and, with `--estimate` / `--imp-offset`, the impedance priors of `parameter_ekf/runs/run_ekf_impedance.py`: case E); same arguments plus `--bias-esn PATH`, `--allow-esn-mach-mismatch` (recorded); refuses an ESN whose `n_in`, `mic_x` or Mach do not fit the run |
 | `runs/bandwidth_sweep.py` | the bandwidth sweep: runs, `summary.json`, figure and tables (into a scratch folder under `results/`) |
 | `tests/test_bias_esn.py` | ESN, bias slot, dead-bias guard, every trained model alive |
 

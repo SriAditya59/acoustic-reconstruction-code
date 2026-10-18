@@ -37708,15 +37708,41 @@
      "cases": {
       "B": {
        "estimate": "d1,d0,n1,n0",
-       "mach_filter": 0.15
+       "mach_filter": 0.15,
+       "offsets": [
+        0.05,
+        0.2,
+        0.5
+       ],
+       "bias_esn": null
       },
       "C": {
        "estimate": "a,b,d1,d0,n1,n0",
-       "mach_filter": 0.15
+       "mach_filter": 0.15,
+       "offsets": [
+        0.05,
+        0.2,
+        0.5
+       ],
+       "bias_esn": null
       },
       "D": {
        "estimate": "a,b,d1,d0,n1,n0",
-       "mach_filter": 0.0
+       "mach_filter": 0.0,
+       "offsets": [
+        0.05,
+        0.2,
+        0.5
+       ],
+       "bias_esn": null
+      },
+      "E": {
+       "estimate": "a,b,d1,d0,n1,n0",
+       "mach_filter": 0.0,
+       "offsets": [
+        0.2
+       ],
+       "bias_esn": "results/models/esn_n20_M0.15_baekfmics_bb.npz"
       }
      },
      "offsets": [
@@ -37736,6 +37762,7 @@
        "case": "B",
        "estimate": "d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.05,
        "runs": {
         "seed0": {
@@ -37869,6 +37896,7 @@
        "n_consistent": 3,
        "n_biased": 0,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -37981,6 +38009,7 @@
        "case": "B",
        "estimate": "d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.2,
        "runs": {
         "seed0": {
@@ -38114,6 +38143,7 @@
        "n_consistent": 3,
        "n_biased": 0,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -38226,6 +38256,7 @@
        "case": "B",
        "estimate": "d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.5,
        "runs": {
         "seed0": {
@@ -38359,6 +38390,7 @@
        "n_consistent": 3,
        "n_biased": 0,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -38471,6 +38503,7 @@
        "case": "C",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.05,
        "runs": {
         "seed0": {
@@ -38604,6 +38637,7 @@
        "n_consistent": 1,
        "n_biased": 2,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -38764,6 +38798,7 @@
        "case": "C",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.2,
        "runs": {
         "seed0": {
@@ -38897,6 +38932,7 @@
        "n_consistent": 2,
        "n_biased": 1,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -39057,6 +39093,7 @@
        "case": "C",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.15,
+       "bias_esn": null,
        "offset": 0.5,
        "runs": {
         "seed0": {
@@ -39190,6 +39227,7 @@
        "n_consistent": 2,
        "n_biased": 1,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -39350,6 +39388,7 @@
        "case": "D",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.0,
+       "bias_esn": null,
        "offset": 0.05,
        "runs": {
         "seed0": {
@@ -39483,6 +39522,7 @@
        "n_consistent": 0,
        "n_biased": 3,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -39643,6 +39683,7 @@
        "case": "D",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.0,
+       "bias_esn": null,
        "offset": 0.2,
        "runs": {
         "seed0": {
@@ -39776,6 +39817,7 @@
        "n_consistent": 0,
        "n_biased": 3,
        "n_diverged": 0,
+       "n_bias_dead": 0,
        "params": {
         "d1": {
          "true": 11.052,
@@ -39936,6 +39978,7 @@
        "case": "D",
        "estimate": "a,b,d1,d0,n1,n0",
        "mach_filter": 0.0,
+       "bias_esn": null,
        "offset": 0.5,
        "runs": {
         "seed0": {
@@ -39987,7 +40030,204 @@
        "n_seeds": 3,
        "n_consistent": 0,
        "n_biased": 0,
-       "n_diverged": 3
+       "n_diverged": 3,
+       "n_bias_dead": 0
+      },
+      "E_off0.2": {
+       "case": "E",
+       "estimate": "a,b,d1,d0,n1,n0",
+       "mach_filter": 0.0,
+       "bias_esn": "results/models/esn_n20_M0.15_baekfmics_bb.npz",
+       "offset": 0.2,
+       "runs": {
+        "seed0": {
+         "status": "diverged",
+         "message": "outlet filter unstable: d1 = 8.5719, d0 = -1.7849 (both must be > 0)",
+         "t_failed": 1.1466666666666665,
+         "theta": {
+          "a": 1.220222383174404,
+          "b": -0.34500963954259933,
+          "d1": 8.571897399330634,
+          "d0": -1.78489558043381,
+          "n1": 23.20034176383142,
+          "n0": -0.8997409877031953
+         },
+         "a": 1.220222383174404,
+         "b": -0.34500963954259933,
+         "bias_rms_max": 0.035233998796150606,
+         "bias_nonzero_analyses": 79,
+         "analyses": 128
+        },
+        "seed1": {
+         "status": "diverged",
+         "message": "outlet filter unstable: d1 = 8.71248, d0 = -7.15182 (both must be > 0)",
+         "t_failed": 1.1466666666666665,
+         "theta": {
+          "a": 1.220988978046941,
+          "b": -0.3457180517236648,
+          "d1": 8.712477661889078,
+          "d0": -7.1518203715551945,
+          "n1": 22.12931344911975,
+          "n0": -0.8855720680410043
+         },
+         "a": 1.220988978046941,
+         "b": -0.3457180517236648,
+         "bias_rms_max": 0.03595807418341668,
+         "bias_nonzero_analyses": 79,
+         "analyses": 128
+        },
+        "seed2": {
+         "status": "diverged",
+         "message": "outlet filter unstable: d1 = 10.4199, d0 = -11.8139 (both must be > 0)",
+         "t_failed": 1.1466666666666665,
+         "theta": {
+          "a": 1.2218638972735594,
+          "b": -0.345036416496761,
+          "d1": 10.419893248382987,
+          "d0": -11.813885401412389,
+          "n1": 20.59528518388066,
+          "n0": -0.8671534933074692
+         },
+         "a": 1.2218638972735594,
+         "b": -0.345036416496761,
+         "bias_rms_max": 0.03576883716197999,
+         "bias_nonzero_analyses": 79,
+         "analyses": 128
+        }
+       },
+       "n_seeds": 3,
+       "n_consistent": 0,
+       "n_biased": 0,
+       "n_diverged": 3,
+       "n_bias_dead": 0
+      }
+     },
+     "d_vs_e": {
+      "note": "D or E has no finished run at 20 %: D 0 diverged, E 3 diverged, 0 bias dead",
+      "at_E_failure": {
+       "t_median": 1.1377777777777778,
+       "per_seed": {
+        "0": {
+         "t": 1.1377777777777778,
+         "t_D": 1.1377777777777778,
+         "E": {
+          "a": 1.220222383174404,
+          "b": -0.34500963954259933,
+          "d1": 8.571897399330634,
+          "d0": -1.78489558043381,
+          "n1": 23.20034176383142,
+          "n0": -0.8997409877031953
+         },
+         "D": {
+          "a": 1.3940084361820793,
+          "b": -0.5306380452661168,
+          "d1": 21.523562866982203,
+          "d0": 34.7319472448726,
+          "n1": 21.658417318797852,
+          "n0": -0.9648674808850753
+         }
+        },
+        "1": {
+         "t": 1.1377777777777778,
+         "t_D": 1.1377777777777778,
+         "E": {
+          "a": 1.220988978046941,
+          "b": -0.3457180517236648,
+          "d1": 8.712477661889078,
+          "d0": -7.1518203715551945,
+          "n1": 22.12931344911975,
+          "n0": -0.8855720680410043
+         },
+         "D": {
+          "a": 1.3926084982828002,
+          "b": -0.5300343032800099,
+          "d1": 22.844024895765898,
+          "d0": 35.96656876331374,
+          "n1": 24.58650100277193,
+          "n0": -0.9643793959844935
+         }
+        },
+        "2": {
+         "t": 1.1377777777777778,
+         "t_D": 1.1377777777777778,
+         "E": {
+          "a": 1.2218638972735594,
+          "b": -0.345036416496761,
+          "d1": 10.419893248382987,
+          "d0": -11.813885401412389,
+          "n1": 20.59528518388066,
+          "n0": -0.8671534933074692
+         },
+         "D": {
+          "a": 1.3845136870347454,
+          "b": -0.5143783299070126,
+          "d1": 21.749801321125705,
+          "d0": 34.567677944677634,
+          "n1": 23.69542120947872,
+          "n0": -0.9626459621099893
+         }
+        }
+       },
+       "a": {
+        "D": {
+         "value": 1.3926084982828002,
+         "err_pct": 16.050708190233355
+        },
+        "E": {
+         "value": 1.220988978046941,
+         "err_pct": 1.74908150391175
+        }
+       },
+       "b": {
+        "D": {
+         "value": -0.5300343032800099,
+         "err_pct": -32.50857582000246
+        },
+        "E": {
+         "value": -0.345036416496761,
+         "err_pct": 13.740895875809759
+        }
+       },
+       "d1": {
+        "D": {
+         "value": 21.749801321125705,
+         "err_pct": 96.79516215278416
+        },
+        "E": {
+         "value": 8.712477661889078,
+         "err_pct": -21.168316486707578
+        }
+       },
+       "d0": {
+        "D": {
+         "value": 34.7319472448726,
+         "err_pct": 7.907090290996023
+        },
+        "E": {
+         "value": -7.1518203715551945,
+         "err_pct": -122.21966194804469
+        }
+       },
+       "n1": {
+        "D": {
+         "value": 23.69542120947872,
+         "err_pct": 56.137461844219295
+        },
+        "E": {
+         "value": 22.12931344911975,
+         "err_pct": 45.81782715550705
+        }
+       },
+       "n0": {
+        "D": {
+         "value": -0.9643793959844935,
+         "err_pct": 18.700101501897354
+        },
+        "E": {
+         "value": -0.8855720680410043,
+         "err_pct": 25.343781146433624
+        }
+       }
       }
      },
      "commands": {
@@ -40017,24 +40257,25 @@
       "D_off0.2_seed2": "python.exe parameter_ekf/runs/run_ekf_impedance.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.2 --noise-seed 2 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\D_off0.2\\seed2 --mach-filter 0",
       "D_off0.5_seed0": "python.exe parameter_ekf/runs/run_ekf_impedance.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.5 --noise-seed 0 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\D_off0.5\\seed0 --mach-filter 0",
       "D_off0.5_seed1": "python.exe parameter_ekf/runs/run_ekf_impedance.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.5 --noise-seed 1 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\D_off0.5\\seed1 --mach-filter 0",
-      "D_off0.5_seed2": "python.exe parameter_ekf/runs/run_ekf_impedance.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.5 --noise-seed 2 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\D_off0.5\\seed2 --mach-filter 0"
+      "D_off0.5_seed2": "python.exe parameter_ekf/runs/run_ekf_impedance.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.5 --noise-seed 2 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\D_off0.5\\seed2 --mach-filter 0",
+      "E_off0.2_seed0": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.2 --noise-seed 0 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\E_off0.2\\seed0 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz",
+      "E_off0.2_seed1": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.2 --noise-seed 1 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\E_off0.2\\seed1 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz",
+      "E_off0.2_seed2": "python.exe bias_aware_ekf/runs/run_baekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --assim-dt 0.01 --a0 1.0 --b0 0.0 --p0-a 0.25 --p0-b 0.25 --q-param 0 --q-state 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --report-times 5,10,20 --estimate a,b,d1,d0,n1,n0 --imp-offset 0.2 --noise-seed 2 --truth-path results\\parameter_ekf\\impedance_estimation\\truth_M0.15_T20.npz --outdir results\\parameter_ekf\\impedance_estimation\\E_off0.2\\seed2 --mach-filter 0 --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz"
      }
     }
    },
    "provenance": {
-    "git_sha": "d8e4a7a759a7be6103d953999be3581002570316",
+    "git_sha": "cda1eaf93e3940ce3a373cefcc9d0bc3bf3086f9",
     "git_dirty": true,
-    "command": "python.exe parameter_ekf/runs/impedance_estimation.py --workers 9",
+    "command": "python.exe parameter_ekf/runs/impedance_estimation.py",
     "argv": [
-     "parameter_ekf/runs/impedance_estimation.py",
-     "--workers",
-     "9"
+     "parameter_ekf/runs/impedance_estimation.py"
     ],
-    "utc": "2026-10-15T21:56:49+00:00",
+    "utc": "2026-10-18T14:33:26+00:00",
     "python": "3.12.9",
     "numpy": "1.26.4",
     "hostname": "DESKTOP-I38R235",
-    "wall_seconds": 206.92,
+    "wall_seconds": 1.54,
     "forcing_key": "bb_s2026_r0.2"
    }
   }
@@ -66566,6 +66807,72 @@
    "51_c_profile": {
     "file": "results/figures/51_c_profile.pdf",
     "caption": "Reconstructed c(x) = a + bx at t = 20 against the truth, filters and line styles as in figure 50."
+   },
+   "52_summary_cases": {
+    "file": "results/figures/52_summary_cases.pdf",
+    "caption": "Every filter case on the same data (truth M = 0.15, 10 mics, t = 20, noise 2 %, medians of three seeds; impedance cases from a prior 20 % off): matched filter Mach shaded blue, filter at M = 0 shaded orange. Estimating a, b is exact with the right model; the missing mean flow breaks it, the bias model repairs most of a, b, and with the impedance in the state as well the bias-aware filter diverges (d0 driven below zero early in every seed; the time is in the table).",
+    "table": [
+     [
+      "0.15",
+      "0.15",
+      "no",
+      "a, b",
+      "-0.01",
+      "+0.07",
+      "\u2013",
+      "0.97"
+     ],
+     [
+      "0.15",
+      "0",
+      "no",
+      "a, b",
+      "+19.27",
+      "-58.90",
+      "\u2013",
+      "6.89"
+     ],
+     [
+      "0.15",
+      "0",
+      "yes",
+      "a, b",
+      "+3.31",
+      "-12.02",
+      "\u2013",
+      "2.82"
+     ],
+     [
+      "0.15",
+      "0.15",
+      "no",
+      "a, b + impedance (C)",
+      "-0.01",
+      "+0.07",
+      "6.4",
+      "0.97"
+     ],
+     [
+      "0.15",
+      "0",
+      "no",
+      "a, b + impedance (D)",
+      "+21.44",
+      "-68.63",
+      "376.4",
+      "5.82"
+     ],
+     [
+      "0.15",
+      "0",
+      "yes",
+      "a, b + impedance (E)",
+      "diverged",
+      "diverged",
+      "diverged",
+      "\u2013"
+     ]
+    ]
    }
   }
  },

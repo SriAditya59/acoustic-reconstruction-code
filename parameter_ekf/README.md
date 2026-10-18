@@ -12,7 +12,7 @@ plugs it into `runs/run_ekf.py` through `bias_aware_ekf/runs/run_baekf.py`.
 | `runs/run_ekf.py` | one filter run, chunked and resumable; `report.json`, `ab_history.npz`, `PROVENANCE.json`, with `--log-fields` also `fields.npz` |
 | `runs/compare_ekf_runs.py` | overlay and tabulate several runs |
 | `runs/run_ekf_impedance.py` | `run_ekf.py` with the outlet impedance in the state: `--estimate` (from a, b, d₁, d₀, n₁, n₀), `--imp-offset` (prior offset, sign alternating, variance its square); an unstable outlet filter (d₁ or d₀ ≤ 0) stops the run with `diverged.json` |
-| `runs/impedance_estimation.py` | runs B (impedance only), C (all six), D (all six, filter M = 0) × prior offsets 5 / 20 / 50 % × noise seeds 0–2 and summarises against the Cramér–Rao bound |
+| `runs/impedance_estimation.py` | runs B (impedance only), C (all six), D (all six, filter M = 0) × prior offsets 5 / 20 / 50 %, and E (D at 20 % with the ESN, through `bias_aware_ekf/runs/run_baekf.py`), × noise seeds 0–2 and summarises against the Cramér–Rao bound |
 | `runs/impedance_sensitivity.py` | can the outlet impedance coefficients be learned? Finite-difference sensitivity of the mic pressures to (a, b, d₁, d₀, n₁, n₀), Fisher information and Cramér–Rao bound, solver runs only (13, under a minute); the EKF is not touched |
 | `tests/test_ekf.py`, `test_baekf_plugin.py`, `test_forcing_registry.py` | filter, `--log-fields` default unchanged, bridge, registry |
 
@@ -57,7 +57,9 @@ Results (`results/results.json`, `filters/parameter_ekf/…` and `studies/*`; ma
   nine runs: a small systematic offset, cause not tested. Under the mean-flow error (D, filter M = 0)
   the runs finish from 5 and 20 % but wrong and overconfident: d₁ +67 … +71 %, n₀ −195 … −376 %,
   a +21.6 % and b −69 % (worse than the a, b-only filter's +19.3 % / −58.9 %), errors 20–700 σ with
-  σ at 0.8–2.2× the bound; from 50 % all three drive d₀ negative by t ≈ 1.3 and diverge.
+  σ at 0.8–2.2× the bound; from 50 % all three drive d₀ negative by t ≈ 1.3 and diverge. E (D at
+  20 % with the ESN bias model): all three diverge, d₀ < 0 at t = 1.15 with the bias live; until then
+  a, b are much closer than D's at the same instant (+1.8 % / +14 % against +16 % / −33 %).
 - Figures 30–32, 50, 51 (`deliverables/filter_runs`): matched, 10 and 5 mics, medians within 0.1 % (every seed within
   0.4 %); filter at M = 0 on M = 0.15 data, a +18 … 19 %, b −47 … −59 %.
 

@@ -123,6 +123,11 @@ FIGURES = {
         "truth's Mach (blue), EKF at M = 0 (orange), bias-aware EKF at M = 0 (green); 10 mics solid, "
         "5 mics dashed; truth M = 0.15, noise seed 0.",
     "51_c_profile": "Reconstructed c(x) = a + bx at t = 20 against the truth, filters and line styles as in figure 50.",
+    "52_summary_cases": "Every filter case on the same data (truth M = 0.15, 10 mics, t = 20, noise 2 %, medians "
+        "of three seeds; impedance cases from a prior 20 % off): matched filter Mach shaded blue, filter at "
+        "M = 0 shaded orange. Estimating a, b is exact with the right model; the missing mean flow breaks "
+        "it, the bias model repairs most of a, b, and with the impedance in the state as well the bias-aware "
+        "filter diverges (d0 driven below zero early in every seed; the time is in the table).",
 }
 FIELD_FIGS = [f for f in FIGURES if f[:2] in ("20", "21", "22", "23", "24", "25", "26", "27",
                                                "30", "31", "32", "40", "41", "42")]
@@ -612,6 +617,34 @@ def draw(plt, name, work, cache):
         fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="outside lower center", ncol=4,
                    fontsize=fp.FONT - 2)
         return fig
+    if fid == "52":
+        rows = summary_rows(cache["results"])
+        fig, ax = fp.figure(plt, 1)
+        a = ax[0, 0]
+        a.axis("off")
+        light = {True: "#dce9f8", False: "#fbe3d6"}           # matched: palette blue, light; mismatched: orange
+        tab = a.table(cellText=[r["cells"] for r in rows], colLabels=SUMMARY_HEAD, loc="upper center",
+                      cellLoc="center", colLoc="center",
+                      colWidths=[0.07, 0.07, 0.06, 0.28, 0.12, 0.12, 0.15, 0.09])
+        tab.auto_set_font_size(False)
+        tab.set_fontsize(fp.FONT - 1)
+        tab.scale(1.0, 1.35)
+        notes = [r["note"] for r in rows if r.get("note")]
+        if notes:
+            a.text(0.5, 0.0, "; ".join(notes), transform=a.transAxes, ha="center", va="bottom",
+                   fontsize=fp.FONT - 1, color=SERIES[7])
+        for (r, c), cell in tab.get_celld().items():
+            cell.set_edgecolor(INK2)
+            cell.set_linewidth(0.4)
+            if r == 0:
+                cell.set_text_props(weight="bold")
+                cell.set_height(cell.get_height() * 1.7)      # two-line headers
+                continue
+            row = rows[r - 1]
+            cell.set_facecolor(light[row["matched"]])
+            if row["diverged"] and c >= 4:
+                cell.set_text_props(color=SERIES[7], weight="bold")
+        return fig
     if fid == "51":
         d = cache["filter"]
         fig, ax = fp.figure(plt, 1)
@@ -627,10 +660,53 @@ def draw(plt, name, work, cache):
     raise KeyError(name)
 
 
+# rows of figure 52: (truth M, filter M, bias, estimated, where the numbers are)
+SUMMARY_ROWS = (("0.15", "0.15", "no", "a, b", ("filter_runs", "EKFMatchedTen")),
+                ("0.15", "0", "no", "a, b", ("filter_runs", "EKFMismatchedTen")),
+                ("0.15", "0", "yes", "a, b", ("filter_runs", "BaEKFMismatchedTen")),
+                ("0.15", "0.15", "no", "a, b + impedance (C)", ("impedance", "C_off0.2")),
+                ("0.15", "0", "no", "a, b + impedance (D)", ("impedance", "D_off0.2")),
+                ("0.15", "0", "yes", "a, b + impedance (E)", ("impedance", "E_off0.2")))
+SUMMARY_HEAD = ("truth\nM", "filter\nM", "bias", "estimated", "a error\n[%]", "b error\n[%]",
+                "worst imped.\nerror [%]", "innov.\n/ σ")
+
+
+def summary_rows(doc):
+    """Figure 52's cells, every value read from results.json; a case whose runs all diverged says so."""
+    imp = doc["studies"]["impedance_estimation"]["files"][
+        "parameter_ekf/impedance_estimation/impedance_estimation.json"]["groups"]
+    fr = doc["deliverables"]["filter_runs"]["groups"]
+    rows = []
+    for tm, fm, bias, est, (src, key) in SUMMARY_ROWS:
+        g = fr[key] if src == "filter_runs" else imp[key]
+        n_div = g.get("n_diverged", 0)
+        if src == "impedance" and "params" not in g:
+            t = [r["t_failed"] for r in g["runs"].values() if r["status"] == "diverged"]
+            note = "%s: %d of %d seeds diverged (%s at t = %.2f)" % (
+                est, n_div, g["n_seeds"], "d0 < 0" if all("d0 = -" in r["message"] for r in g["runs"].values()
+                                                           if r["status"] == "diverged") else "unstable",
+                float(np.median(t)))
+            rows.append(dict(cells=[tm, fm, bias, est] + ["diverged"] * 3 + ["–"], diverged=True,
+                             matched=tm == fm, note=note))
+            continue
+        if src == "filter_runs":
+            a, b, innov, worst = (g["a_err_pct"]["median"], g["b_err_pct"]["median"],
+                                  g["innov_rms_over_sigma"]["median"], None)
+        else:
+            a, b, innov = g["a"]["err_pct"]["median"], g["b"]["err_pct"]["median"], g["innov_over_sigma"]["median"]
+            worst = max(abs(v["err_pct"]["median"]) for v in g["params"].values())
+        cells = ["%+.2f" % a, "%+.2f" % b, "–" if worst is None else "%.1f" % worst, "%.2f" % innov]
+        if n_div:
+            cells[0] += " (%d diverged)" % n_div
+        rows.append(dict(cells=[tm, fm, bias, est] + cells, diverged=False, matched=tm == fm))
+    return rows
+
+
 # data file behind each figure, for --check
 def sources(name):
     fid = name[:2]
-    if fid in ("10",):
+    if fid in ("10", "52"):
+        # 52 is drawn from results.json itself; --check compares its cells instead
         return []
     if fid in ("11", "12"):
         return [FIELDS / "setup.npz"]
@@ -686,6 +762,8 @@ def check():
         src, m = FIGS / ("%s.pdf" % n), MEDIA / ("%s.pdf" % n)
         if not (src.exists() and m.exists() and m.read_bytes() == src.read_bytes()):
             bad.append("report/thesis/media/%s.pdf missing or not the current figure" % n)
+    if dl.get("figures", {}).get("52_summary_cases", {}).get("table") != [r["cells"] for r in summary_rows(doc)]:
+        bad.append("52_summary_cases: its cells differ from results.json")
     extra = sorted(p.name for p in FIGS.iterdir() if p.stem not in FIGURES and p.name != "README.md")
     bad += ["%s: not one of the 19 figures" % e for e in extra]
     if not XLSX.exists():
@@ -724,7 +802,7 @@ def main():
     new["filter_runs"] = filter_numbers(work)
     # the field runs are checked against the stored numbers, never against ones made just now
     new["field_runs"] = gate(work, dl.get("filter_runs") or new["filter_runs"])
-    cache = dict(filter=filter_fields(work), setup=setup_data(work))
+    cache = dict(filter=filter_fields(work), setup=setup_data(work), results=doc)
     new["field_runs"]["integrated_squared_error"] = field_errors(cache["filter"])
     new["field_runs"]["squared_error_colour_limits"] = list(error_limits(cache["filter"]))
     nums, cache["junting"] = case_junting()
@@ -754,6 +832,8 @@ def main():
         plt.close(fig)
         shutil.copy2(FIGS / ("%s.pdf" % name), MEDIA / ("%s.pdf" % name))
         new["figures"][name] = dict(file="results/figures/%s.pdf" % name, caption=caption)
+        if name == "52_summary_cases":
+            new["figures"][name]["table"] = [r["cells"] for r in summary_rows(doc)]
         print("wrote", name, flush=True)
     (FIGS / "README.md").write_text(readme(), encoding="utf-8")
     new["about"] = ("written by env/tools/export_figures.py; the runs behind filter_runs and field_runs "
