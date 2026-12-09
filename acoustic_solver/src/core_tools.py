@@ -234,7 +234,7 @@ def bounded_energy(t, E, t_skip: float = 0.0) -> dict:
 
 
 def exchange_term_sign(ubar, c_x) -> int:
-    """Sign of the exchange term in dE/dt = -(flux) + ubar int (c_x/c) P^2 dx.
+    """Sign of the exchange term in dE/dt = -(flux) - ubar int (c_x/c) U^2 dx.
 
     Physics, not a leak: a uniform ubar with varying c does not satisfy
     rho ubar = const. Returned as +1 source / -1 sink / 0 none so a test can
@@ -242,7 +242,7 @@ def exchange_term_sign(ubar, c_x) -> int:
     """
     ubar = np.asarray(ubar, float)
     c_x = np.asarray(c_x, float)
-    val = float(np.mean(ubar * c_x))
+    val = -float(np.mean(ubar * c_x))
     if abs(val) < 1e-14:
         return 0
     return 1 if val > 0 else -1

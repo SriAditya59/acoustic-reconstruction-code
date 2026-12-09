@@ -2,8 +2,8 @@
  "about": {
   "what": "Every number of the thesis project in one file. See results/README.md.",
   "harvested_by": "env/tools/harvest_results.py",
-  "harvested_utc": "2026-12-09T20:39:01+00:00",
-  "git_sha": "6ef104b3a249cd4a46d91e25daa0810fd54c77d6",
+  "harvested_utc": "2026-12-09T22:01:50+00:00",
+  "git_sha": "b9918916060302d4871e01c4a91e73964027b25a",
   "python": "3.12.9",
   "numpy": "1.26.4",
   "n_source_files": 427,
@@ -448,10 +448,10 @@
   "reflection_error_victor_case": 0.014750473739789386,
   "anechoic_residual_junting_case": 3.544831266384836e-17,
   "anechoic_residual_mach": 6.947330906944917e-05,
-  "headtohead_correlation_victor_t20": 0.9773987589597408,
+  "headtohead_correlation_victor_t20": 0.9899030808530614,
   "victor_usable_until": 40,
   "victor_energy_slope": 0.41414668477421884,
-  "ours_final_energy_victor_case_t200": 0.09838061401813089,
+  "ours_final_energy_victor_case_t200": 0.08084622917383533,
   "growth_rate_victor": 0.19327215407543363,
   "growth_rate_victor_unstable_modes": 22,
   "growth_rate_victor_modes": 103,
@@ -715,17 +715,17 @@
       "victor_blew_up": false,
       "T": 20.0,
       "victor_dt": 1e-05,
-      "correlation": -0.0951009352433429,
-      "best_fit_amplitude_ratio": -0.03266104482187789,
-      "rel_rms_difference": 1.087782187307204
+      "correlation": 0.03232251360581776,
+      "best_fit_amplitude_ratio": 0.013324003064669725,
+      "rel_rms_difference": 1.069241667391523
      },
      "corrected_b0_equals_dsdt": {
       "victor_blew_up": false,
       "T": 20.0,
       "victor_dt": 1e-05,
-      "correlation": 0.9773987589597408,
-      "best_fit_amplitude_ratio": 0.9767151082391959,
-      "rel_rms_difference": 0.2125355359093489
+      "correlation": 0.9899030808530614,
+      "best_fit_amplitude_ratio": 1.1873345611462103,
+      "rel_rms_difference": 0.2529818503596554
      },
      "passed": true,
      "note": "Q5 RESOLVED: his formulation expects ds/dt at the inlet; his notebook's active line feeds s(t), so his inlet integrates the signal. Driving his scheme with 2*(gamma/c0)*ds/dt reconciles the two."
@@ -737,80 +737,80 @@
       {
        "t_from": 5,
        "t_to": 10,
-       "correlation": 0.9947222820624232,
-       "amplitude_ratio": 0.8587130607011507,
-       "rel_rms_difference": 0.16675583056474394
+       "correlation": 0.9957773281042783,
+       "amplitude_ratio": 1.20422447686367,
+       "rel_rms_difference": 0.2324493923944506
       },
       {
        "t_from": 10,
        "t_to": 20,
-       "correlation": 0.9797826864896998,
-       "amplitude_ratio": 1.0025668110923829,
-       "rel_rms_difference": 0.20473315620202182
+       "correlation": 0.9951029620260388,
+       "amplitude_ratio": 1.1731595634240837,
+       "rel_rms_difference": 0.2087187577974601
       },
       {
        "t_from": 20,
        "t_to": 30,
-       "correlation": 0.9881645557799513,
-       "amplitude_ratio": 0.949632440345834,
-       "rel_rms_difference": 0.1557831099172908
+       "correlation": 0.9940624741071831,
+       "amplitude_ratio": 1.2067880717429715,
+       "rel_rms_difference": 0.2453785724982546
       },
       {
        "t_from": 30,
        "t_to": 40,
-       "correlation": 0.9578772806914053,
-       "amplitude_ratio": 0.9699622840278834,
-       "rel_rms_difference": 0.2923482357339506
+       "correlation": 0.9733718453632659,
+       "amplitude_ratio": 1.1930886089730266,
+       "rel_rms_difference": 0.34092610889398395
       },
       {
        "t_from": 40,
        "t_to": 50,
-       "correlation": 0.46080865755968503,
-       "amplitude_ratio": 0.9954308325111036,
-       "rel_rms_difference": 1.9171664227971421
+       "correlation": 0.4629710274339239,
+       "amplitude_ratio": 1.2175637976865703,
+       "rel_rms_difference": 2.3411971927762125
       },
       {
        "t_from": 50,
        "t_to": 60,
-       "correlation": 0.06858387014532104,
-       "amplitude_ratio": 0.9736281172914287,
-       "rel_rms_difference": 14.162765236425999
+       "correlation": 0.06999478971199737,
+       "amplitude_ratio": 1.1621501340242772,
+       "rel_rms_difference": 16.56345215464453
       },
       {
        "t_from": 60,
        "t_to": 80,
-       "correlation": 0.0006472007924908276,
-       "amplitude_ratio": 0.8983587808301402,
-       "rel_rms_difference": 1388.067823022703
+       "correlation": 0.0006506010362530063,
+       "amplitude_ratio": 1.1455869334702387,
+       "rel_rms_difference": 1760.8128962270534
       },
       {
        "t_from": 80,
        "t_to": 100,
-       "correlation": -5.8308133623520575e-06,
-       "amplitude_ratio": -0.7288861915524188,
-       "rel_rms_difference": 125005.92049746527
+       "correlation": -1.5387025650712514e-06,
+       "amplitude_ratio": -0.23409956132652218,
+       "rel_rms_difference": 152140.87936683613
       },
       {
        "t_from": 100,
        "t_to": 150,
-       "correlation": 1.5898401767131312e-05,
-       "amplitude_ratio": 150476.61961034968,
-       "rel_rms_difference": 9464889730.076385
+       "correlation": 1.1754170625729179e-05,
+       "amplitude_ratio": 137065.76199171587,
+       "rel_rms_difference": 11661032186.455332
       },
       {
        "t_from": 150,
        "t_to": 200,
-       "correlation": -8.402669025492193e-07,
-       "amplitude_ratio": -663542398.3866858,
-       "rel_rms_difference": 789680512672363.0
+       "correlation": -1.8878234523006725e-06,
+       "amplitude_ratio": -1837566659.4078941,
+       "rel_rms_difference": 973378446574794.5
       }
      ],
      "victor_usable_until": 40,
      "victor_log_energy_slope": 0.41414668477421884,
      "victor_final_energy": 6.877015785465485e+30,
      "victor_max_abs_p": 1.1498177414139052e+16,
-     "ours_final_energy": 0.09838061401813089,
-     "ours_max_abs_p": 2.691801945071409,
+     "ours_final_energy": 0.08084622917383533,
+     "ours_max_abs_p": 2.191379391297483,
      "passed": true
     },
     "D_with_mean_flow": {
@@ -945,17 +945,17 @@
     }
    },
    "solver_vs_victor/victor_case/PROVENANCE.json": {
-    "git_sha": "6ef104b3a249cd4a46d91e25daa0810fd54c77d6",
+    "git_sha": "b9918916060302d4871e01c4a91e73964027b25a",
     "git_dirty": true,
     "command": "python.exe predecessor_benchmarks/solver_vs_victor/compare_victor_reference.py",
     "argv": [
      "predecessor_benchmarks/solver_vs_victor/compare_victor_reference.py"
     ],
-    "utc": "2026-12-09T20:24:47+00:00",
+    "utc": "2026-12-09T21:59:13+00:00",
     "python": "3.12.9",
     "numpy": "1.26.4",
     "hostname": "DESKTOP-I38R235",
-    "wall_seconds": 934.03
+    "wall_seconds": 368.5
    },
    "solver_vs_victor/victor_case/field_plots/field_comparison_report.json": {
     "outlet": "impedance",
@@ -963,12 +963,12 @@
      "pressure": {
       "correlation": 0.9999999999999998,
       "amplitude_ratio": 1.0,
-      "rel_rms_difference": 3.655474887795832e-15
+      "rel_rms_difference": 3.2999728095676247e-15
      },
      "velocity": {
       "correlation": 1.0,
       "amplitude_ratio": 1.0,
-      "rel_rms_difference": 3.2200921290317654e-15
+      "rel_rms_difference": 2.9121999441155673e-15
      },
      "window": [
       185.0,
@@ -978,14 +978,14 @@
     "used_victor_forcing_file": true,
     "victor_case": {
      "pressure": {
-      "correlation": 0.977398758959741,
-      "amplitude_ratio": 0.9767151082391968,
-      "rel_rms_difference": 0.2126842999358676
+      "correlation": 0.9899030808530614,
+      "amplitude_ratio": 1.1873345611462103,
+      "rel_rms_difference": 0.21091571092580452
      },
      "velocity": {
-      "correlation": 0.6692508568510808,
-      "amplitude_ratio": 0.9659159801620215,
-      "rel_rms_difference": 0.7434117236019703
+      "correlation": 0.6141969114944511,
+      "amplitude_ratio": 1.1132636743068423,
+      "rel_rms_difference": 0.791622996756544
      },
      "window": [
       0.0,
@@ -1003,36 +1003,24 @@
      "local_M_min": 0.16666666666666669,
      "local_M_max": 0.3750000000000001,
      "energy_finite": true
-    },
-    "forcing_key": {
-     "junting_panel": "bb_s2026_r5",
-     "victor_panels": "victor_wave600",
-     "new_case_panel": "bb_s2026_r5"
-    },
-    "forcing_key_how": "compare_field_plots.py: broadband_forcing (Junting, new case), load_victor_forcing (Victor)"
+    }
    },
    "solver_vs_victor/victor_case/field_plots/PROVENANCE.json": {
-    "git_sha": "f2a060da303978bc4996d4655d18ebd59984859b",
+    "git_sha": "b9918916060302d4871e01c4a91e73964027b25a",
     "git_dirty": true,
-    "command": "python.exe comparisons_codes_all/solver_vs_victor/compare_field_plots.py",
+    "command": "python.exe predecessor_benchmarks/solver_vs_victor/compare_field_plots.py",
     "argv": [
-     "comparisons_codes_all/solver_vs_victor/compare_field_plots.py"
+     "predecessor_benchmarks/solver_vs_victor/compare_field_plots.py"
     ],
-    "utc": "2026-10-12T12:15:41+00:00",
+    "utc": "2026-12-09T21:54:19+00:00",
     "python": "3.12.9",
     "numpy": "1.26.4",
     "hostname": "DESKTOP-I38R235",
-    "wall_seconds": 318.95,
-    "forcing_key": {
-     "junting_panel": "bb_s2026_r5",
-     "victor_panels": "victor_wave600",
-     "new_case_panel": "bb_s2026_r5"
-    }
+    "wall_seconds": 74.53
    },
    "acoustic_solver/self_verification/v3_verification_report.json": {
     "A_collapse": {
      "junting_vs_analytical": 0.0022873550395644663,
-     "c2_placements_agree_at_constant_c": 2.5153490401663703e-16,
      "victor_ubar_is_exactly_zero": 0.0,
      "passed": true
     },
@@ -1246,13 +1234,6 @@
      },
      "passed": true
     },
-    "E_victor": {
-     "c2_placement_comparison": {
-      "max_abs_dudt_density_based": 0.6834285714285713,
-      "max_abs_dudt_pressure_based": 1.723005230555177e-15,
-      "max_abs_difference": 0.6834285714285713
-     }
-    },
     "F_new_case": {
      "cases": [
       {
@@ -1305,17 +1286,17 @@
     }
    },
    "acoustic_solver/self_verification/PROVENANCE.json": {
-    "git_sha": "6ef104b3a249cd4a46d91e25daa0810fd54c77d6",
+    "git_sha": "b9918916060302d4871e01c4a91e73964027b25a",
     "git_dirty": true,
     "command": "python.exe acoustic_solver/runs/run_v3_verification.py",
     "argv": [
      "acoustic_solver/runs/run_v3_verification.py"
     ],
-    "utc": "2026-12-09T20:15:01+00:00",
+    "utc": "2026-12-09T22:01:46+00:00",
     "python": "3.12.9",
     "numpy": "1.26.4",
     "hostname": "DESKTOP-I38R235",
-    "wall_seconds": 347.58
+    "wall_seconds": 136.6
    },
    "acoustic_solver/self_verification/main_new_case/main_new_case_report.json": {
     "anechoic_outlet": {
@@ -34749,8 +34730,7 @@
     "kind": "group directory: summaries of the runs below",
     "commands": [
      "python parameter_ekf/runs/compare_ekf_runs.py results/parameter_ekf/sweep_mach/M0.0 results/parameter_ekf/sweep_mach/M0.1 results/parameter_ekf/sweep_mach/M0.2 results/parameter_ekf/sweep_mach/M0.3 --labels M=0,M=0.1,M=0.2,M=0.3 --out results/parameter_ekf/sweep_mach/mach_sweep --title 'Mach sweep'"
-    ],
-    "note": "rerun with c^2 outside the gradient"
+    ]
    }
   },
   "sweep_mics": {
@@ -34849,8 +34829,7 @@
     "kind": "group directory: summaries of the runs below",
     "commands": [
      "python parameter_ekf/runs/compare_ekf_runs.py results/parameter_ekf/sweep_mach/M0.0 results/parameter_ekf/sweep_mics/n5 results/parameter_ekf/sweep_mics/n3 --labels '10 mics,5 mics,3 mics' --out results/parameter_ekf/sweep_mics/mic_sweep --title 'Microphone sweep'"
-    ],
-    "note": "rerun with c^2 outside the gradient"
+    ]
    }
   },
   "ablation_Q": {
@@ -35502,8 +35481,7 @@
     "kind": "group directory: summaries of the runs below",
     "commands": [
      "python parameter_ekf/runs/compare_ekf_runs.py results/parameter_ekf/bias_stage2a_mismatch/mis_M0.1 results/parameter_ekf/bias_stage2a_mismatch/mis_M0.2 results/parameter_ekf/bias_stage2a_mismatch/mis_M0.3 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.1 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.2 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.3 --labels 'M=0.1 filter M=0,M=0.2 filter M=0,M=0.3 filter M=0,M=0.1 matched,M=0.2 matched,M=0.3 matched' --out results/parameter_ekf/bias_stage2a_mismatch/stage2a --title 'Stage 2A' --times 5,20,50,100"
-    ],
-    "note": "rerun with c^2 outside the gradient"
+    ]
    }
   },
   "stage2b": {
@@ -36139,8 +36117,7 @@
       "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n4/off_M0.1 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.1 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.1 --labels 'bias off (filter M=0),ESN bias on (filter M=0),matched control (filter M=0.1)' --out results/bias_aware_ekf/bias_stage2b_esn/n4/stage2b_M0.1 --title 'Stage 2B, 4 ducts, M = 0.1'",
       "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n4/off_M0.2 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.2 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.2 --labels 'bias off (filter M=0),ESN bias on (filter M=0),matched control (filter M=0.2)' --out results/bias_aware_ekf/bias_stage2b_esn/n4/stage2b_M0.2 --title 'Stage 2B, 4 ducts, M = 0.2'",
       "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n4/off_M0.3 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.3 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.3 --labels 'bias off (filter M=0),ESN bias on (filter M=0),matched control (filter M=0.3)' --out results/bias_aware_ekf/bias_stage2b_esn/n4/stage2b_M0.3 --title 'Stage 2B, 4 ducts, M = 0.3'"
-     ],
-     "note": "rerun with c^2 outside the gradient"
+     ]
     },
     "bias_aware_ekf/bias_stage2b_esn/PROVENANCE.json": {
      "kind": "group directory",
@@ -36172,8 +36149,7 @@
      "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n20/off_M0.1 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.1 results/bias_aware_ekf/bias_stage2b_esn/n20/on_M0.1 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.1 --labels 'bias off (filter M=0),ESN on - 4 ducts,ESN on - 20 ducts,matched control (filter M=0.1)' --out results/bias_aware_ekf/bias_stage2b_esn/n20/stage2b_n20_M0.1 --title 'Stage 2B, 20 ducts, M = 0.1'",
      "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n20/off_M0.2 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.2 results/bias_aware_ekf/bias_stage2b_esn/n20/on_M0.2 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.2 --labels 'bias off (filter M=0),ESN on - 4 ducts,ESN on - 20 ducts,matched control (filter M=0.2)' --out results/bias_aware_ekf/bias_stage2b_esn/n20/stage2b_n20_M0.2 --title 'Stage 2B, 20 ducts, M = 0.2'",
      "python parameter_ekf/runs/compare_ekf_runs.py results/bias_aware_ekf/bias_stage2b_esn/n20/off_M0.3 results/bias_aware_ekf/bias_stage2b_esn/n4/on_M0.3 results/bias_aware_ekf/bias_stage2b_esn/n20/on_M0.3 results/parameter_ekf/bias_stage2a_mismatch/mat_M0.3 --labels 'bias off (filter M=0),ESN on - 4 ducts,ESN on - 20 ducts,matched control (filter M=0.3)' --out results/bias_aware_ekf/bias_stage2b_esn/n20/stage2b_n20_M0.3 --title 'Stage 2B, 20 ducts, M = 0.3'"
-    ],
-    "note": "rerun with c^2 outside the gradient"
+    ]
    }
   },
   "bandwidth_sweep": {
@@ -52186,52 +52162,52 @@
      {
       "t_from": 0,
       "t_to": 20,
-      "correlation": 0.9783445589252125,
+      "correlation": 0.9907301663103241,
       "max_abs_p_victor": 1.3439882872285944,
-      "max_abs_p_ours": 1.3561253218497509,
+      "max_abs_p_ours": 1.0585591229233529,
       "max_abs_u_victor": 1.4515180931220937,
-      "max_abs_u_ours": 1.3477208489662282
+      "max_abs_u_ours": 0.9361298472106143
      },
      {
       "t_from": 20,
       "t_to": 30,
-      "correlation": 0.9877404872438165,
+      "correlation": 0.9937292736494878,
       "max_abs_p_victor": 1.7289732483061244,
-      "max_abs_p_ours": 1.7157497871934175,
+      "max_abs_p_ours": 1.3273555225291256,
       "max_abs_u_victor": 1.5377232333110376,
-      "max_abs_u_ours": 1.0505993708111314
+      "max_abs_u_ours": 0.7991708746570205
      },
      {
       "t_from": 30,
       "t_to": 40,
-      "correlation": 0.9412029282438124,
+      "correlation": 0.9563983171465933,
       "max_abs_p_victor": 1.9605488440360337,
-      "max_abs_p_ours": 1.8594360417684042,
+      "max_abs_p_ours": 1.426566566227386,
       "max_abs_u_victor": 1.8534565624901187,
-      "max_abs_u_ours": 1.4514986506316612
+      "max_abs_u_ours": 0.8886864068618356
      },
      {
       "t_from": 40,
       "t_to": 45,
-      "correlation": 0.5682007110040062,
+      "correlation": 0.5747946213262682,
       "max_abs_p_victor": 4.349764341578399,
-      "max_abs_p_ours": 1.2358048118105869,
+      "max_abs_p_ours": 1.036215350263533,
       "max_abs_u_victor": 3.761751885830826,
-      "max_abs_u_ours": 1.311526095959732
+      "max_abs_u_ours": 0.9549634447378098
      },
      {
       "t_from": 45,
       "t_to": 50,
-      "correlation": 0.3200461708624524,
+      "correlation": 0.32059991071426636,
       "max_abs_p_victor": 14.327559213304909,
-      "max_abs_p_ours": 2.1303629513781708,
+      "max_abs_p_ours": 1.6163503377293447,
       "max_abs_u_victor": 11.859786819318595,
-      "max_abs_u_ours": 1.303433773313613
+      "max_abs_u_ours": 1.0110669979865923
      }
     ],
-    "max_abs_p_ratio_45_50": 6.725407613775929,
+    "max_abs_p_ratio_45_50": 8.864142184318977,
     "energy_victor_t50": 11.395258301619734,
-    "energy_ours_t50": 0.428559308989515,
+    "energy_ours_t50": 0.24156264693811655,
     "growth_rate_victor": 0.19327215407543363,
     "expected_amplification_t50": 15734.447621084288
    },
@@ -54847,14 +54823,6 @@
     "file": "results/figures/27_solver_impedance_M015.pdf",
     "caption": "As figure 24 with the orifice impedance outlet and mean flow M = 0.15."
    },
-   "28_solver_convergence": {
-    "file": "results/figures/28_solver_convergence.pdf",
-    "caption": "Grid convergence of the pressure: c = 1, M = 0 against the exact travelling wave, and c = 1.2 - 0.4x, M = 0.2 against a run on 801 nodes. The dotted line has slope three."
-   },
-   "29_operator_spectra": {
-    "file": "results/figures/29_operator_spectra.pdf",
-    "caption": "Eigenvalues of the semi-discrete operators for c = 1.2 - 0.4x, 51 nodes and the orifice outlet: Victor's operator and this solver at M = 0 (left, full range), and enlarged near the imaginary axis with this solver also at M = 0.15 (right). Positive real parts are growing modes."
-   },
    "30_ekf_pressure": {
     "file": "results/figures/30_ekf_pressure.pdf",
     "caption": "Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference."
@@ -54952,10 +54920,6 @@
       "\u2013"
      ]
     ]
-   },
-   "53_bandwidth_sweep": {
-    "file": "results/figures/53_bandwidth_sweep.pdf",
-    "caption": "Parameter error (left; median and range over three noise seeds) and final b (right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20."
    }
   }
  },

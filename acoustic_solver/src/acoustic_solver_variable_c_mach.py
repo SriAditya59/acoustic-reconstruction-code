@@ -1,27 +1,29 @@
 """1D LEE with variable c(x) and mean flow, SBP-SAT + RK4.
 
     p_t = -ubar p_x - gamma u_x
-    u_t = -ubar u_x - ubar_x u - (1/gamma) d(c^2 p)/dx
+    u_t = -ubar u_x - ubar_x u - (c^2/gamma) p_x
 
-c^2 sits inside the gradient: the momentum equation differentiates the
-pressure and p' = c(x)^2 rho', so with c varying it cannot come out. Barrero
-made the same choice. Both placements agree exactly at constant c, so nothing in
-the comparison with Yao et al. depends on it. ubar = 0 gives Barrero's system,
-ubar = 0 and c = 1 that of Yao et al.
+c^2 multiplies the pressure gradient (Eq. 2.4): it comes from
+1/rho_bar = c^2/(gamma p_bar) with uniform mean pressure, and 1/rho_bar is not
+differentiated. ubar = 0 gives Barrero's system, ubar = 0 and c = 1 that of
+Yao et al.
 
 Symmetrised so the energy is a plain L2 norm and A is symmetric:
-    inside :  P = c p / sqrt(gamma),  U = sqrt(gamma) u
-    outside:  P = p / sqrt(gamma),    U = sqrt(gamma) u / c
-Either way E = 0.5 int (P^2 + U^2) dx, q_t + A q_x + B0 q = 0 with
-A = [[ubar, c], [c, ubar]]. Only B0 differs between the placements.
+    P = p / sqrt(gamma),  U = sqrt(gamma) u / c
+E = 0.5 int (P^2 + U^2) dx = 0.5 int (p^2/gamma + gamma u^2/c^2) dx, the
+acoustic energy, and q_t + A q_x + B0 q = 0 with A = [[ubar, c], [c, ubar]].
+U carries the factor 1/c, so the convective term ubar u_x becomes
+ubar U_x + ubar (c_x/c) U; that is the ubar (c_x/c) entry of B0.
 
 Split form, because A q_x with variable A does not telescope into a boundary
 term and the leftover volume terms leak energy:
     A q_x == 0.5 [A q_x + (A q)_x] - 0.5 A_x q
 The discrete energy rate then matches the continuous one term for term:
-    dE/dt = -(flux) + ubar int (c_x/c) P^2 dx + 0.5 int ubar_x (P^2 - U^2) dx
-Both volume terms are physical. The first is non-zero whenever a uniform ubar
-meets a varying c; the second vanishes for uniform mean flow.
+    dE/dt = -(flux) - int ubar (c_x/c) U^2 dx + 0.5 int ubar_x (P^2 - U^2) dx
+Both volume terms are physical. The first is non-zero whenever the mean flow
+meets a varying c and adds energy where ubar c_x < 0, as in the thesis duct, at
+a rate bounded by 2 max(-ubar c_x/c) E; the second vanishes for uniform mean
+flow.
 
 A has eigenvalues ubar +/- c with eigenvectors (1,1) and (1,-1), so
 w+ = (P+U)/2 goes downstream and w- = (P-U)/2 upstream. The SAT penalises the
@@ -90,8 +92,6 @@ class MachConfig:
     c0: float = 1.0
     c_a: float = 1.2
     c_b: float = -0.4
-
-    c2_placement: str = "inside"    # inside is the physical model
 
     mach: float = 0.0
     mach_mode: str = "uniform"      # uniform | linear | const_mass_flux
@@ -176,14 +176,8 @@ class LEEOperator:
         self.sig_out = self.c[-1] - self.ubar[-1]
         self.hi0, self.hiN = 1.0 / h[0], 1.0 / h[-1]
 
-        if cfg.c2_placement not in ("inside", "outside"):
-            raise ValueError("c2_placement must be 'inside' or 'outside'")
-        self.inside = (cfg.c2_placement == "inside")
-        # only the f <-> w+ scale differs between the placements
-        if self.inside:
-            self.w_in_scale = np.sqrt(cfg.gamma)
-        else:
-            self.w_in_scale = np.sqrt(cfg.gamma) / self.c[0]
+        # w+ = sqrt(gamma) f / c at the inlet
+        self.w_in_scale = np.sqrt(cfg.gamma) / self.c[0]
 
         if cfg.outlet not in ("anechoic", "impedance"):
             raise ValueError("outlet must be 'anechoic' or 'impedance'")
@@ -217,13 +211,9 @@ class LEEOperator:
         D_AqU = D @ AqU
         AxqP = 0.5 * (ubar_x * P + c_x * U)
         AxqU = 0.5 * (c_x * P + ubar_x * U)
-        # B0 q, the only place the two placements differ
-        if self.inside:
-            B0P = -ubar * (c_x / c) * P
-            B0U = c_x * P
-        else:
-            B0P = c_x * U
-            B0U = ubar_x * U
+        # B0 q; ubar c_x/c comes from the 1/c in U
+        B0P = c_x * U
+        B0U = (ubar_x + ubar * c_x / c) * U
 
         P_t = -0.5 * (A_DqP + D_AqP) + AxqP - B0P
         U_t = -0.5 * (A_DqU + D_AqU) + AxqU - B0U
@@ -276,11 +266,7 @@ class LEEOperator:
     def sym_scale(self) -> np.ndarray:
         """s with Q = s * [p, u, s1, s2]: the physical-to-symmetrised map."""
         g = self.cfg.gamma
-        ones = np.ones(self.nx)
-        if self.inside:
-            sp, su = self.c / np.sqrt(g), np.sqrt(g) * ones
-        else:
-            sp, su = ones / np.sqrt(g), np.sqrt(g) / self.c
+        sp, su = np.ones(self.nx) / np.sqrt(g), np.sqrt(g) / self.c
         return np.concatenate([sp, su, [1.0, 1.0]])
 
 
@@ -344,7 +330,6 @@ def solve_mach(cfg: MachConfig,
     x, dx, H, c, ubar = op.x, op.dx, op.H, op.c, op.ubar
     forcing_fn = op.forcing_fn
     gamma = cfg.gamma
-    inside = op.inside
 
     dt = op.dt_cfl()
     n_steps = int(round(cfg.T / dt))
@@ -353,11 +338,9 @@ def solve_mach(cfg: MachConfig,
     nq = op.nq                               # [P, U, s1, s2]
     Q = np.zeros(nq)
     if p0 is not None:
-        Q[:cfg.nx] = (c * np.asarray(p0) / np.sqrt(gamma)) if inside \
-            else (np.asarray(p0) / np.sqrt(gamma))
+        Q[:cfg.nx] = np.asarray(p0) / np.sqrt(gamma)
     if u0 is not None:
-        Q[cfg.nx:2 * cfg.nx] = (np.sqrt(gamma) * np.asarray(u0)) if inside \
-            else (np.sqrt(gamma) * np.asarray(u0) / c)
+        Q[cfg.nx:2 * cfg.nx] = np.sqrt(gamma) * np.asarray(u0) / c
 
     stride = max(1, int(round(cfg.save_dt / dt)))
     n_save = n_steps // stride + 1
@@ -406,12 +389,8 @@ def solve_mach(cfg: MachConfig,
     t_save, f_save = t_save[:k], f_save[:k]
 
     c_rows = c[rows]
-    if inside:
-        p_f = np.sqrt(gamma) * P_f / c_rows[:, None]
-        u_f = U_f / np.sqrt(gamma)
-    else:
-        p_f = np.sqrt(gamma) * P_f
-        u_f = (c_rows[:, None] / np.sqrt(gamma)) * U_f
+    p_f = np.sqrt(gamma) * P_f
+    u_f = (c_rows[:, None] / np.sqrt(gamma)) * U_f
 
     if verbose:
         print(f"[solver] done. final energy = {energy_t[-1]:.6e}")

@@ -10,7 +10,7 @@ leans on structure instead, in decreasing order of what each handle proves:
     C  energy         no forcing, one pulse. The sign of the exchange term is
                       predicted from the continuous identity, then measured.
     D  convergence    error must fall at ~3rd order with the full physics on.
-    E  Barrero's scheme  quantify the c^2 placement and the time integrator.
+    E  Barrero's scheme  why his explicit Euler integrator cannot be stable.
     F  the new case   variable c and variable M with the orifice outlet. No
                       reference exists, so: stability, coherent spectra, and a
                       sensible drift away from the no-flow R.
@@ -39,7 +39,6 @@ from acoustic_solver.src.acoustic_solver_variable_c_mach import (MachConfig, sol
 from acoustic_solver.src.forcing_plotting import broadband_forcing, ForcingInterpolator
 from acoustic_solver.src import forcing_plotting as pl
 from acoustic_solver.src import core_tools as tools
-from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
 
 RESULTS = ROOT / "results" / "acoustic_solver" / "self_verification"
 FIGS = RESULTS / "figures"
@@ -106,15 +105,6 @@ def main(quick: bool = False):
     coll["junting_vs_analytical"] = e_j
     print(f"   M = 0, c = 1  vs analytical travelling wave : {e_j:.3e}")
 
-    # A2: the two c^2 placements must agree identically at constant c.
-    r_out = solve_mach(MachConfig(c_profile="constant", mach=0.0,
-                                  c2_placement="outside", **base),
-                       forcing_fn=fn, verbose=False)
-    e_place = float(np.max(np.abs(r_j.p - r_out.p)))
-    coll["c2_placements_agree_at_constant_c"] = e_place
-    print(f"   c^2 inside vs outside, at c = 1            : {e_place:.3e}"
-          "   (must be round-off)")
-
     # A3: M = 0, variable c -> Barrero's system; the mean-flow terms must switch
     #     themselves off exactly.
     r_v = solve_mach(MachConfig(c_profile="linear", mach=0.0, **base),
@@ -124,7 +114,7 @@ def main(quick: bool = False):
     print(f"   M = 0, variable c: max |u_bar|             : "
           f"{np.max(np.abs(ub)):.3e}")
 
-    coll["passed"] = bool(e_j < 5e-3 and e_place < 1e-12)
+    coll["passed"] = bool(e_j < 5e-3)
     rep["A_collapse"] = coll
     print(f"   -> {'PASS' if coll['passed'] else 'FAIL'}")
 
@@ -197,10 +187,10 @@ def main(quick: bool = False):
     print(f"   -> {'PASS' if rep['C_energy']['passed'] else 'FAIL'}")
     print("   With no forcing there is no NUMERICAL energy source, so every")
     print("   'none' or 'sink' case must decay monotonically to machine")
-    print("   precision -- and does. The 'source' case (u_bar < 0 against")
-    print("   dc/dx < 0) is PREDICTED to gain energy by")
-    print("     dE/dt = -(flux) + u_bar * int (c_x/c) P^2 dx,")
-    print("   and it does. Every sign was predicted before it was measured.")
+    print("   precision -- and does. The 'source' cases (u_bar > 0 against")
+    print("   dc/dx < 0) are PREDICTED to gain energy by")
+    print("     dE/dt = -(flux) - u_bar * int (c_x/c) U^2 dx,")
+    print("   and they do. Every sign was predicted before it was measured.")
 
     # -------------------------------------------------------------------- D
     print("\n[D]  GRID CONVERGENCE")
@@ -236,20 +226,8 @@ def main(quick: bool = False):
                         "Convergence: variable $c(x)$ and varying $M(x)$")
 
     # -------------------------------------------------------------------- E
-    print("\n[E]  AUDIT OF VICTOR'S SCHEME (c^2 placement + time integration)")
+    print("\n[E]  AUDIT OF VICTOR'S SCHEME (time integration)")
     print("-" * 72)
-    ut = vic.c2_placement_comparison()
-    rep["E_victor"] = {"c2_placement_comparison": ut}
-    print("   Placement of c^2 (settled 19 Aug 2026: INSIDE the gradient, as")
-    print("   Victor coded it).")
-    print(f"     density-based  (c^2 inside  d/dx): max|du/dt| = "
-          f"{ut['max_abs_dudt_density_based']:.4f}   <-- the physical model")
-    print(f"     pressure-based (c^2 outside d/dx): max|du/dt| = "
-          f"{ut['max_abs_dudt_pressure_based']:.2e}   (comparison only)")
-    print(f"     difference between them          : "
-          f"{ut['max_abs_difference']:.4f}  = |(c^2)_x p| / gamma")
-    print("   -> they coincide identically for constant c, which is why the")
-    print("      entire Junting comparison is unaffected.")
     print("   Explicit Euler amplifies imaginary eigenvalues by")
     print("   sqrt(1 + (dt w)^2) > 1 every step: unconditionally unstable, so")
     print("   no time step is small enough -- a smaller dt only slows it down.")

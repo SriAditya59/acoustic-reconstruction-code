@@ -196,7 +196,7 @@ def case_victor():
                               c_a=VICTOR["c_a"], c_b=VICTOR["c_b"],
                               forcing_fn=victor_inlet_drive(fn, VICTOR["gamma"], VICTOR["c_a"]),
                               z1p=VICTOR["z1p"], z2p=VICTOR["z2p"], z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                              c2_placement="inside", integrator="euler", save_dt=0.005, verbose=False)
+                              integrator="euler", save_dt=0.005, verbose=False)
         tv = rv["t"]
         po = np.array([np.interp(tv, ro.t, r) for r in ro.p])
         uo = np.array([np.interp(tv, ro.t, r) for r in ro.u])
@@ -398,7 +398,8 @@ def field_errors(d):
     for key in FIELD_RUNS:
         for q in ("p", "u"):
             e = (d["%s_%s" % (key, q)] - d["%s_%s_true" % (key, q)]) ** 2
-            out["%s_%s" % (key, q)] = float(np.trapz(np.trapz(e, d["x"], axis=0), d["%s_t" % key]))
+            trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
+            out["%s_%s" % (key, q)] = float(trapz(trapz(e, d["x"], axis=0), d["%s_t" % key]))
     for q in ("p", "u"):
         out["ratio_%s_ekf_over_baekf" % q] = out["ekf_%s" % q] / out["baekf_%s" % q]
     return out
@@ -631,7 +632,7 @@ def draw(plt, name, work, cache):
         tab.scale(1.0, 1.35)
         notes = [r["note"] for r in rows if r.get("note")]
         if notes:
-            a.text(0.5, 0.0, "; ".join(notes), transform=a.transAxes, ha="center", va="bottom",
+            a.text(0.5, 0.0, "\n".join(notes), transform=a.transAxes, ha="center", va="bottom",
                    fontsize=fp.FONT - 1, color=SERIES[7])
         for (r, c), cell in tab.get_celld().items():
             cell.set_edgecolor(INK2)

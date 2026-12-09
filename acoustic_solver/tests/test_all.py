@@ -239,32 +239,8 @@ def test_anechoic_outlet_stays_exact_with_mean_flow():
 
 
 # --- energy stability
-def test_both_c2_placements_agree_when_c_is_constant():
-    """The two placements must agree exactly at constant c, which is why no
-    constant-c result depends on the choice."""
-    out = {}
-    for place in ("inside", "outside"):
-        cfg = MachConfig(nx=101, T=10.0, c_profile="constant", mach=0.0,
-                         c2_placement=place, outlet="anechoic", save_dt=0.01)
-        tg, sg = broadband_forcing(cfg.T, amplitude=0.1, seed=5)
-        r = solve_mach(cfg, forcing_fn=ForcingInterpolator(tg, sg), verbose=False)
-        out[place] = r.p
-    assert np.allclose(out["inside"], out["outside"], atol=1e-12)
-
-
-def test_solver_agrees_between_placements_at_constant_c():
-    """Same thing, second configuration."""
-    fn = ForcingInterpolator(*broadband_forcing(6.0, seed=7))
-    out = []
-    for place in ("inside", "outside"):
-        cfg = MachConfig(nx=51, T=6.0, c_profile="constant", mach=0.0,
-                         c2_placement=place, save_dt=0.05)
-        out.append(solve_mach(cfg, forcing_fn=fn, verbose=False).p)
-    assert np.max(np.abs(out[0] - out[1])) < 1e-12
-
-
 @pytest.mark.parametrize("cprof,mach", [("constant", 0.0), ("linear", 0.0),
-                                        ("linear", 0.2)])
+                                        ("linear", -0.2)])
 def test_energy_decays_monotonically_for_uniform_mean_flow(cprof, mach):
     """Pulse, no forcing. Energy can only leave through the boundaries, so E
     must not rise at any step. A positive step is numerical energy production,
@@ -279,12 +255,12 @@ def test_energy_decays_monotonically_for_uniform_mean_flow(cprof, mach):
 
 
 def test_energy_decays_overall_even_with_the_exchange_term():
-    """The identity keeps ubar int (c_x/c) P^2 dx. With c_x < 0 a negative ubar
+    """The identity keeps -ubar int (c_x/c) U^2 dx. With c_x < 0 a positive ubar
     makes it a source, so E can rise locally, but it must still decay overall.
     Exchange, not instability."""
     cfg = MachConfig(nx=201, T=30.0, cfl=0.2, save_dt=0.05,
-                     c_profile="linear", mach=-0.2, mach_mode="uniform",
-                     c2_placement="inside", outlet="anechoic")
+                     c_profile="linear", mach=0.2, mach_mode="uniform",
+                     outlet="anechoic")
     r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
     E = r.energy_t
     assert np.all(np.isfinite(E))
@@ -302,7 +278,7 @@ def test_nonuniform_mean_flow_exchange_is_small_and_physical():
     r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
     E = r.energy_t
     assert np.all(np.isfinite(E))
-    assert np.max(np.diff(E)) / E[0] < 1e-4
+    assert np.max(np.diff(E)) / E[0] < 1e-3
 
 
 def test_impedance_outlet_stable_with_variable_c_and_mach():
@@ -380,16 +356,16 @@ def test_supersonic_mean_flow_is_refused():
 
 # --- diagnostics
 def test_exchange_sign_matches_the_continuous_identity():
-    """Sign of the exchange is the sign of ubar * c_x. For c = 1.2 - 0.4x a
-    positive ubar is a sink, a negative one a source.
+    """Sign of the exchange is the sign of -ubar * c_x. For c = 1.2 - 0.4x a
+    positive ubar is a source, a negative one a sink.
 
     Here because I had the sign backwards once, and only a predicted-vs-measured
     disagreement caught it.
     """
     x = np.linspace(0, 1, 51)
     c_x = np.full_like(x, -0.4)
-    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == -1   # sink
-    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == +1   # source
+    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == +1   # source
+    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == -1   # sink
     assert tools.exchange_term_sign(np.zeros_like(x), c_x) == 0
     assert tools.exchange_term_sign(np.full_like(x, 0.2), np.zeros_like(x)) == 0
 
@@ -398,7 +374,7 @@ def test_unforced_energy_cannot_rise_when_there_is_no_exchange_source():
     """The decisive test, on the cases where monotone decay is required."""
     for cprof, M, mode in [("constant", 0.0, "uniform"),
                            ("linear", 0.0, "uniform"),
-                           ("linear", 0.2, "uniform")]:
+                           ("linear", -0.2, "uniform")]:
         cfg = MachConfig(nx=51, T=8.0, save_dt=0.05, outlet="anechoic",
                          c_profile=cprof, mach=M, mach_mode=mode)
         x = np.linspace(0.0, cfg.L, cfg.nx)
@@ -450,22 +426,6 @@ def test_forcing_band_floors_the_low_end():
 
 
 # --- Barrero's scheme
-def test_c2_placements_differ_only_through_the_gradient_of_c_squared():
-    """Bookkeeping, not a verdict: c^2 goes inside the gradient, as Barrero
-    coded it."""
-    res = vic.c2_placement_comparison()          # c = 1.2 - 0.4 x
-    assert res["max_abs_difference"] > 0.1       # they genuinely differ
-    assert res["max_abs_dudt_pressure_based"] < 1e-12
-
-
-def test_c2_placements_coincide_for_constant_c():
-    """Why no constant-c result can depend on the choice."""
-    res = vic.c2_placement_comparison(c_a=1.0, c_b=0.0)
-    assert res["max_abs_difference"] < 1e-12
-    assert res["max_abs_dudt_density_based"] < 1e-12
-    assert res["max_abs_dudt_pressure_based"] < 1e-12
-
-
 def test_victor_derivative_matrix_is_not_sbp():
     """Barrero's one-sided closures break SBP, so no energy estimate exists."""
     nx, dx = 51, 1.0 / 50

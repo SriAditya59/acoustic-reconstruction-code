@@ -95,8 +95,7 @@ def main(quick: bool = False):
     def cfg_of(T, outlet="impedance", nx=VICTOR["nx"]):
         return MachConfig(L=VICTOR["L"], nx=nx, gamma=VICTOR["gamma"],
                           c_profile="linear", c_a=VICTOR["c_a"],
-                          c_b=VICTOR["c_b"], c2_placement="inside",
-                          mach=VICTOR["mach"], mach_mode="uniform",
+                          c_b=VICTOR["c_b"], mach=VICTOR["mach"], mach_mode="uniform",
                           T=T, cfl=0.2, save_dt=0.005, outlet=outlet,
                           z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
                           z1u=VICTOR["z1u"], z2u=VICTOR["z2u"])
@@ -211,7 +210,7 @@ def main(quick: bool = False):
                                 forcing_fn=ffn,
                                 z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
                                 z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                                c2_placement="inside", integrator="euler",
+                                integrator="euler",
                                 save_dt=0.01, verbose=False)
         if vres["blew_up"]:
             rows_c[tag] = {"victor_blew_up": True,
@@ -268,7 +267,7 @@ def main(quick: bool = False):
                               forcing_fn=dforcing,
                               z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
                               z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                              c2_placement="inside", integrator="euler",
+                              integrator="euler",
                               save_dt=0.05, verbose=False)
     o_full = solve_mach(cfg_of(T_full), forcing_fn=forcing_fn, verbose=False)
 

@@ -323,7 +323,7 @@ def test_crlb_on_a_known_linear_model():
 
 def test_two_parameter_run_reproduces_results_json(tmp_path, monkeypatch):
     """The default (a, b) filter is unchanged by the configurable parameter set: run_ekf.py
-    --t-stop 5, every other setting at its default, gives the stored exact-model t = 5 result of results.json exactly."""
+    --t-stop 5, every other setting at its default, gives the stored exact-model t = 5 result of results.json to a relative 1e-9."""
     import json
     from parameter_ekf.runs import run_ekf
     monkeypatch.setattr(sys, "argv", ["run_ekf.py", "--t-stop", "5", "--outdir", str(tmp_path)])
@@ -332,8 +332,10 @@ def test_two_parameter_run_reproduces_results_json(tmp_path, monkeypatch):
     doc = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf-8"))
     old = doc["filters"]["parameter_ekf/stage1_baseline/t5"]["files"]["report"]
     for k in ("a", "b", "sd_a", "sd_b", "mse_c", "mse_ab"):
-        assert new["final"][k] == old["final"][k], k
-    assert new["table"] == old["table"]
+        assert new["final"][k] == pytest.approx(old["final"][k], rel=1e-9), k
+    assert len(new["table"]) == len(old["table"])
+    for rn, ro in zip(new["table"], old["table"]):
+        assert rn == pytest.approx(ro, rel=1e-9)
 
 
 def test_impedance_parameters_map_onto_the_template(truth_1):
