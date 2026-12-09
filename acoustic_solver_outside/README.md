@@ -43,11 +43,53 @@ Energy is E = ½∫(p²/γ + γu²/c²)dx.
 At constant c the two solutions agree to 1e-16. In the symmetrised norm the outside operator's
 energy rate is ≤ 2e-16 at M = 0, 0.15 and 0.3.
 
+## Filter runs with the outside form
+
+`runs/with_outside.py` runs any script of the repository with the outside solver in place of
+the old one, so truth, forecast model and ESN training ducts all use Eq. 2.4:
+
+```
+python acoustic_solver_outside/runs/with_outside.py parameter_ekf/runs/run_ekf.py <args>
+python acoustic_solver_outside/runs/with_outside.py bias_aware_ekf/runs/run_baekf.py <args>
+python acoustic_solver_outside/runs/with_outside.py bias_aware_ekf/runs/train_bias_esn.py <args>
+python acoustic_solver_outside/runs/collect_filter_results.py     # table below
+```
+
+Case: the bandwidth-sweep case He = 2.33, truth M = 0.15, filter M = 0, 10 mics, impedance
+outlet, T = 20, prior (a₀, b₀) = (1, 0), noise seeds 0 to 2. True values a = 1.2, b = −0.4. The
+inside numbers are the stored ones in `results/results.json`; the inside EKF run was also
+repeated here and reproduces them (a = 1.4316, b = −0.6361).
+
+| | seed | inside a, b | outside a, b | mse_ab inside → outside |
+|---|---|---|---|---|
+| bias off | 0 | 1.4316, −0.6361 | 1.4646, −0.6291 | 0.0547 → 0.0613 |
+| bias off | 1 | 1.4313, −0.6356 | 1.3913, −0.4369 | 0.0545 → 0.0190 |
+| bias off | 2 | 1.4300, −0.6327 | 1.2231, +0.0389 | 0.0535 → 0.0966 |
+| bias on | 0 | 1.2436, −0.4553 | 1.2715, −0.4432 | 0.00248 → 0.00349 |
+| bias on | 1 | 1.2430, −0.4536 | 1.2752, −0.4090 | 0.00236 → 0.00287 |
+| bias on | 2 | 1.2423, −0.4471 | 1.2658, −0.3535 | 0.00200 → 0.00325 |
+
+- Median mse_ab, bias off over bias on: 23.0 inside, 18.9 outside. The bias-aware filter still
+  helps by about the same factor.
+- Matched Mach number (truth and filter M = 0.15, outside): a = 1.1992, b = −0.3987,
+  mse_ab = 1.1e-6.
+- Without the bias model the outside runs scatter much more between noise seeds (a from 1.22 to
+  1.46, b from −0.63 to +0.04) than the inside runs (all near 1.43, −0.635). I have not looked
+  for the reason.
+- The outside ESN was trained on 20 outside-form ducts with a reduced grid (18 candidates:
+  ρ 0.9, 0.99; σ_in 1e-4, 1e-3, 1e-2; tikh 1e-9, 1e-6, 1e-4) against 72 for the stored one.
+  It picked ρ = 0.9, σ_in = 1e-3, tikh = 1e-6.
+- The seeds change only the observation noise; the truth is the same in all three.
+- Run folders are in `results/runs/` (reports and logs; the chunk files are git-ignored).
+
 ## Open
 
 - With mean flow (M > 0) and c′ ≠ 0 the symmetrised outside form has the extra term
   ū (c′/c) u in u_t (deviation 2e-10 once it is included, 2.5e-2 without). At M = 0 it is
   exactly Eq. 2.4. Whether that term is the intended mean-flow model has to be decided before
-  any M > 0 result is quoted from the outside form.
-- `parameter_ekf/` and `bias_aware_ekf/` still import the old solver. The filter runs of
-  chapters 4 to 6 have not been repeated with the outside form.
+  the M > 0 results above are quoted.
+- Only one case is repeated: He = 2.33, M = 0.15, three seeds. The Mach sweep, the microphone
+  sweep, the Q ablation, the long runs to T = 100 and T = 200, the mismatch study (stage 2) and
+  the bandwidth sweep are not repeated.
+- `parameter_ekf/` and `bias_aware_ekf/` themselves are unchanged and still default to the
+  inside form when run directly.

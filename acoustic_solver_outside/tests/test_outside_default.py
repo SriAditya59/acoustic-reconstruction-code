@@ -74,3 +74,14 @@ def test_outside_symmetrised_energy_rate_is_nonpositive_with_mean_flow():
         n = 2 * cfg.nx
         HA = np.concatenate([h, h])[:, None] * op.matrix()[:n, :n]
         assert np.linalg.eigvalsh(0.5 * (HA + HA.T)).max() < 1e-12
+
+
+def test_launcher_puts_the_outside_solver_under_the_filter():
+    import subprocess
+    code = ("import sys; sys.path.insert(0, %r);"
+            "from acoustic_solver_outside.runs import with_outside; with_outside.install();"
+            "from parameter_ekf.src import ekf; print(ekf.MachConfig().c2_placement)"
+            % str(ROOT))
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                         cwd=ROOT, check=True)
+    assert out.stdout.strip() == "outside"
