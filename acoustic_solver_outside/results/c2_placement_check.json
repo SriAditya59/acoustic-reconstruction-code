@@ -1,0 +1,42 @@
+{
+  "pulse_constant_c_M0": {
+    "inside": {
+      "E_max_over_E0": 1.0,
+      "largest_rise_over_E0": -2.0580886067491248e-23,
+      "n_rising_steps": 0,
+      "E_end_over_E0": 1.9482705458776845e-19
+    },
+    "outside": {
+      "E_max_over_E0": 1.0,
+      "largest_rise_over_E0": -2.0580887053521015e-23,
+      "n_rising_steps": 0,
+      "E_end_over_E0": 1.948270545530707e-19
+    },
+    "max_abs_p_difference": 9.71445146547012e-17
+  },
+  "pulse_linear_c_M0": {
+    "inside": {
+      "E_max_over_E0": 1.0489690664797626,
+      "largest_rise_over_E0": 0.0023130170685166677,
+      "n_rising_steps": 38,
+      "E_end_over_E0": 3.8463453937825306e-10
+    },
+    "outside": {
+      "E_max_over_E0": 1.0,
+      "largest_rise_over_E0": -1.7998896788777636e-11,
+      "n_rising_steps": 0,
+      "E_end_over_E0": 3.8509109079362873e-10
+    },
+    "max_abs_p_difference": 0.014707891663963822
+  },
+  "outside_symmetrised_energy_rate_max_eig": {
+    "M=0": 1.9005762603431412e-16,
+    "M=0.15": 1.844234095312542e-16,
+    "M=0.3": 1.9247828131773057e-16
+  },
+  "outside_mean_flow_term": {
+    "M": 0.15,
+    "dev_from_plain_outside": 0.025140433695984843,
+    "dev_with_extra_term": 2.2837332025460455e-10
+  }
+}
