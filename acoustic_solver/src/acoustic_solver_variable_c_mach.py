@@ -1,27 +1,42 @@
 """1D LEE with variable c(x) and mean flow, SBP-SAT + RK4.
 
     p_t = -ubar p_x - gamma u_x
-    u_t = -ubar u_x - ubar_x u - (1/gamma) d(c^2 p)/dx
+    u_t = -ubar u_x - ubar_x u - (c^2/gamma) p_x                     (thesis Eq. 2.4)
 
-c^2 sits inside the gradient: the momentum equation differentiates the
-pressure and p' = c(x)^2 rho', so with c varying it cannot come out. Barrero
-made the same choice. Both placements agree exactly at constant c, so nothing in
-the comparison with Yao et al. depends on it. ubar = 0 gives Barrero's system,
-ubar = 0 and c = 1 that of Yao et al.
+c^2 multiplies the gradient. It comes from 1/rho_bar = c^2/(gamma p_bar) with
+uniform mean pressure, and 1/rho_bar is not differentiated. At ubar = 0 this
+gives p_tt = d/dx (c^2 p_x), Barrero's written Eqs. 2.9-2.10, and the acoustic
+energy 0.5 int (p^2/gamma + gamma u^2/c^2) dx changes only through the
+boundaries. docs/c2_derivation.md has the derivation.
+
+c2_placement="inside", u_t = ... - (1/gamma) d(c^2 p)/dx, is kept only to
+reproduce Barrero's code (np.tile(c, (n, 1))**2 * D, i.e. D(c^2 p)) and the
+submitted results. It differs by (2 c c_x/gamma) p and does not conserve the
+acoustic energy. Both placements agree exactly at constant c, so the comparison
+with Yao et al. (c = 1, ubar = 0) does not depend on it.
+
+Non-uniform ubar (mach_mode "linear", "const_mass_flux"): the outside form keeps
+ubar_x u, the inside form does not, and neither has the gamma ubar_x p term of
+the pressure equation. The thesis uses uniform ubar only.
 
 Symmetrised so the energy is a plain L2 norm and A is symmetric:
-    inside :  P = c p / sqrt(gamma),  U = sqrt(gamma) u
     outside:  P = p / sqrt(gamma),    U = sqrt(gamma) u / c
+    inside :  P = c p / sqrt(gamma),  U = sqrt(gamma) u
 Either way E = 0.5 int (P^2 + U^2) dx, q_t + A q_x + B0 q = 0 with
-A = [[ubar, c], [c, ubar]]. Only B0 differs between the placements.
+A = [[ubar, c], [c, ubar]]. Only B0 differs between the placements. In the
+outside form the convective term ubar u_x becomes ubar U_x + ubar (c_x/c) U,
+because U carries the factor 1/c; that is the ubar (c_x/c) entry of B0.
 
 Split form, because A q_x with variable A does not telescope into a boundary
 term and the leftover volume terms leak energy:
     A q_x == 0.5 [A q_x + (A q)_x] - 0.5 A_x q
-The discrete energy rate then matches the continuous one term for term:
-    dE/dt = -(flux) + ubar int (c_x/c) P^2 dx + 0.5 int ubar_x (P^2 - U^2) dx
-Both volume terms are physical. The first is non-zero whenever a uniform ubar
-meets a varying c; the second vanishes for uniform mean flow.
+The discrete energy rate then matches the continuous one term for term. For
+uniform ubar:
+    outside: dE/dt = -(flux) - ubar int (c_x/c) U^2 dx
+    inside : dE/dt = -(flux) + ubar int (c_x/c) P^2 dx
+The volume term is physical, the effect of a uniform ubar meeting a varying c.
+In the outside form it adds energy when ubar c_x < 0, as in the thesis duct,
+at a rate bounded by 2 ubar max(-c_x/c) E.
 
 A has eigenvalues ubar +/- c with eigenvectors (1,1) and (1,-1), so
 w+ = (P+U)/2 goes downstream and w- = (P-U)/2 upstream. The SAT penalises the
@@ -91,7 +106,7 @@ class MachConfig:
     c_a: float = 1.2
     c_b: float = -0.4
 
-    c2_placement: str = "inside"    # inside is the physical model
+    c2_placement: str = "outside"   # Eq. 2.4; "inside" only to reproduce Barrero's code
 
     mach: float = 0.0
     mach_mode: str = "uniform"      # uniform | linear | const_mass_flux
@@ -223,7 +238,7 @@ class LEEOperator:
             B0U = c_x * P
         else:
             B0P = c_x * U
-            B0U = ubar_x * U
+            B0U = (ubar_x + ubar * c_x / c) * U
 
         P_t = -0.5 * (A_DqP + D_AqP) + AxqP - B0P
         U_t = -0.5 * (A_DqU + D_AqU) + AxqU - B0U

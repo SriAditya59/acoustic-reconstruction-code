@@ -196,7 +196,8 @@ def case_victor():
                               c_a=VICTOR["c_a"], c_b=VICTOR["c_b"],
                               forcing_fn=victor_inlet_drive(fn, VICTOR["gamma"], VICTOR["c_a"]),
                               z1p=VICTOR["z1p"], z2p=VICTOR["z2p"], z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                              c2_placement="inside", integrator="euler", save_dt=0.005, verbose=False)
+                              c2_placement="inside",  # his code's form, D(c^2 p)
+                              integrator="euler", save_dt=0.005, verbose=False)
         tv = rv["t"]
         po = np.array([np.interp(tv, ro.t, r) for r in ro.p])
         uo = np.array([np.interp(tv, ro.t, r) for r in ro.u])

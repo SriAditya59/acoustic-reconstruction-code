@@ -107,10 +107,10 @@ def main(quick: bool = False):
     print(f"   M = 0, c = 1  vs analytical travelling wave : {e_j:.3e}")
 
     # A2: the two c^2 placements must agree identically at constant c.
-    r_out = solve_mach(MachConfig(c_profile="constant", mach=0.0,
-                                  c2_placement="outside", **base),
-                       forcing_fn=fn, verbose=False)
-    e_place = float(np.max(np.abs(r_j.p - r_out.p)))
+    r_in = solve_mach(MachConfig(c_profile="constant", mach=0.0,
+                                 c2_placement="inside", **base),
+                      forcing_fn=fn, verbose=False)
+    e_place = float(np.max(np.abs(r_j.p - r_in.p)))
     coll["c2_placements_agree_at_constant_c"] = e_place
     print(f"   c^2 inside vs outside, at c = 1            : {e_place:.3e}"
           "   (must be round-off)")
@@ -240,12 +240,12 @@ def main(quick: bool = False):
     print("-" * 72)
     ut = vic.c2_placement_comparison()
     rep["E_victor"] = {"c2_placement_comparison": ut}
-    print("   Placement of c^2 (settled 19 Aug 2026: INSIDE the gradient, as")
-    print("   Victor coded it).")
-    print(f"     density-based  (c^2 inside  d/dx): max|du/dt| = "
-          f"{ut['max_abs_dudt_density_based']:.4f}   <-- the physical model")
-    print(f"     pressure-based (c^2 outside d/dx): max|du/dt| = "
-          f"{ut['max_abs_dudt_pressure_based']:.2e}   (comparison only)")
+    print("   Placement of c^2: outside the gradient in the thesis model (Eq. 2.4)")
+    print("   and in his written equations; inside in his code, D(c^2 p).")
+    print(f"     his code       (c^2 inside  d/dx): max|du/dt| = "
+          f"{ut['max_abs_dudt_density_based']:.4f}")
+    print(f"     thesis model   (c^2 outside d/dx): max|du/dt| = "
+          f"{ut['max_abs_dudt_pressure_based']:.2e}   <-- the physical model")
     print(f"     difference between them          : "
           f"{ut['max_abs_difference']:.4f}  = |(c^2)_x p| / gamma")
     print("   -> they coincide identically for constant c, which is why the")

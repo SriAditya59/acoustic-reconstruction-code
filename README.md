@@ -15,7 +15,6 @@ version of the filter learns its own model error with an echo state network (ESN
 | folder | contents |
 |---|---|
 | `acoustic_solver/` | the linearised Euler solver with variable c(x) and uniform mean flow: SBP(4,2) operators, SAT boundary conditions, RK4 (`src/acoustic_solver_variable_c_mach.py`); verification scripts in `runs/`, tests in `tests/` |
-| `acoustic_solver_outside/` | the same solver with c² outside the gradient (Eq. 2.4) as default, and the inside/outside energy check; the submitted folders are unchanged |
 | `parameter_ekf/` | the extended Kalman filter on that solver, which estimates the field together with (a, b) and, optionally, the outlet impedance (`src/ekf.py`); run scripts in `runs/` |
 | `bias_aware_ekf/` | the ESN bias model and the bias-aware filter (`src/bias_esn.py`); training and sweep scripts in `runs/` |
 | `predecessor_benchmarks/` | re-implementations of the two earlier solvers (Yao et al.; Barrero) used for the solver comparisons, and the multi-microphone method as a cross-check |

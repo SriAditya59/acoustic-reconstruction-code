@@ -183,12 +183,13 @@ def main(quick=False, outlet="impedance", window=15.0):
                             c_b=VICTOR["c_b"], forcing_fn=fn_v_corrected,
                             z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
                             z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                            c2_placement="inside", integrator="euler",
+                            c2_placement="inside",  # his code's form, D(c^2 p)
+                            integrator="euler",
                             save_dt=0.01, verbose=True)
 
     cfg_v = MachConfig(L=VICTOR["L"], nx=VICTOR["nx"], gamma=VICTOR["gamma"],
                        c_profile="linear", c_a=VICTOR["c_a"], c_b=VICTOR["c_b"],
-                       c2_placement="inside", mach=0.0, mach_mode="uniform",
+                       mach=0.0, mach_mode="uniform",
                        T=T_v, cfl=0.2, save_dt=0.005, outlet="impedance",
                        z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
                        z1u=VICTOR["z1u"], z2u=VICTOR["z2u"])
@@ -221,7 +222,7 @@ def main(quick=False, outlet="impedance", window=15.0):
     print("    scheme cannot reach (explicit Euler is unconditionally unstable).")
     cfg_vl = MachConfig(L=VICTOR["L"], nx=VICTOR["nx"], gamma=VICTOR["gamma"],
                         c_profile="linear", c_a=VICTOR["c_a"],
-                        c_b=VICTOR["c_b"], c2_placement="inside", mach=0.0,
+                        c_b=VICTOR["c_b"], mach=0.0,
                         mach_mode="uniform", T=T, cfl=0.2, save_dt=0.005,
                         outlet="impedance", z1p=VICTOR["z1p"],
                         z2p=VICTOR["z2p"], z1u=VICTOR["z1u"],
@@ -243,7 +244,7 @@ def main(quick=False, outlet="impedance", window=15.0):
     print("    compare against -- that is the point.")
     cfg_n = MachConfig(nx=51, T=T, cfl=0.2, save_dt=0.005, outlet=outlet,
                        c_profile="linear", c_a=1.2, c_b=-0.4,
-                       c2_placement="inside", mach=0.2, mach_mode="linear",
+                       mach=0.2, mach_mode="linear",
                        mach_b=0.5, amplitude=0.1)
     fn_n = ForcingInterpolator(*broadband_forcing(T, amplitude=0.1, seed=2026))
     r_n = solve_mach(cfg_n, forcing_fn=fn_n, verbose=True)

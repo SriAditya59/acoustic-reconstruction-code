@@ -53,7 +53,7 @@ def main(quick: bool = False):
     def cfg_of(outlet, T_run=T):
         return MachConfig(nx=NX, T=T_run, cfl=0.2, save_dt=0.005,
                           c_profile="linear", c_a=1.2, c_b=-0.4,
-                          c2_placement="inside", mach=MACH,
+                          mach=MACH,
                           mach_mode="uniform", outlet=outlet, amplitude=0.1)
 
     print("=" * 70)
