@@ -74,8 +74,12 @@ repeated here and reproduces them (a = 1.4316, b = −0.6361).
 - Matched Mach number (truth and filter M = 0.15, outside): a = 1.1992, b = −0.3987,
   mse_ab = 1.1e-6.
 - Without the bias model the outside runs scatter much more between noise seeds (a from 1.22 to
-  1.46, b from −0.63 to +0.04) than the inside runs (all near 1.43, −0.635). I have not looked
-  for the reason.
+  1.46, b from −0.63 to +0.04) than the inside runs (all near 1.43, −0.635). The outside seeds
+  all fix c at x ≈ 0.36 (c = 1.231 to 1.239, true 1.056) and disagree on the slope. Run to
+  T = 100 (`results/runs/T100_off_seed*`), seed 0 ends at (1.520, −0.803) and seed 2 at
+  (1.204, +0.084), both with c(0.36) = 1.23: the filter locks into different points along a
+  weakly determined direction, with a quoted sd of about 4e-4. The inside runs converge to the
+  same point by t ≈ 10. Why the two forms differ in this is not established.
 - The outside ESN was trained on 20 outside-form ducts with a reduced grid (18 candidates:
   ρ 0.9, 0.99; σ_in 1e-4, 1e-3, 1e-2; tikh 1e-9, 1e-6, 1e-4) against 72 for the stored one.
   It picked ρ = 0.9, σ_in = 1e-3, tikh = 1e-6.
