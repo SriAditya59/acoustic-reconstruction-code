@@ -4,9 +4,9 @@ New solver on the case neither predecessor has: variable c(x) = 1.2 - 0.4x
 and non-zero Mach, T = 200, both outlets.
 
 anechoic  R_out = 0, so whatever |R| is left is the discretisation error of
-          the boundary treatment. That is the floor no reconstruction method
-          can beat.
-impedance Junting's orifice fit. Measured R(He) is compared with the model,
+          the boundary treatment, the floor no reconstruction method can go
+          below.
+impedance the orifice fit of Yao et al. Measured R(He) is compared with the model,
           though with mean flow and dc/dx the two are not expected to match:
           the duct itself is now partly reflective.
 

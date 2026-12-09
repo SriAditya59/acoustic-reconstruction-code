@@ -52,7 +52,7 @@ def check_sbp_property(H, D, tol: float = 1e-12) -> float:
 # --- characteristic waves -------------------------------------------------
 # f downstream, g upstream, Yao & Silva Eq. 8:
 #   f = 0.5 (c/gamma p + u),  g = 0.5 (c/gamma p - u)
-# Victor drops the c (thesis Eq. 2.14); the two agree at c = 1.
+# Barrero drops the c (his thesis, Eq. 2.14); the two agree at c = 1.
 
 def pu_to_fg(p, u, gamma: float = 1.4, c=1.0):
     """Split into f, g. Works on scalars, snapshots or (nx, nt) fields."""
@@ -78,7 +78,7 @@ def fg_to_pu(f, g, gamma: float = 1.4, c=1.0):
 
 
 def victor_to_yao(f_v, g_v, c=1.0):
-    """Victor's f, g -> ours. Identity at c = 1."""
+    """Barrero's f, g -> ours. Identity at c = 1."""
     c = np.asarray(c)
     f_v = np.asarray(f_v)
     g_v = np.asarray(g_v)
@@ -90,7 +90,7 @@ def victor_to_yao(f_v, g_v, c=1.0):
 # --- orifice impedance ----------------------------------------------------
 # Yao & Silva Eq. 28 / Table 1. Z(0) = z2u/z2p < 0, so |R(0)| = 1.037: the
 # published fit is slightly ACTIVE near DC. Not a coding error, but it is why
-# a naive time-domain outlet destabilises so easily. Open question Q1.
+# a naive time-domain outlet destabilises so easily.
 
 Z1P, Z2P, Z1U, Z2U = 3.464, 32.78, 7.588, -0.5931
 
@@ -167,7 +167,7 @@ def forcing_band(forcing_series: np.ndarray, dt: float,
     """Band where the forcing PSD exceeds frac of its peak.
 
     Scoring a transfer function outside the excited band divides noise by
-    noise. Using Junting's band on Victor's narrowband record once gave 107%
+    noise. Using the band of Yao et al. on Barrero's narrowband record once gave 107%
     error; on the right band the same run gives 1.6%. The floor matters too,
     since the orifice fit is non-passive near DC.
     """
@@ -188,7 +188,7 @@ def forcing_band(forcing_series: np.ndarray, dt: float,
 
 
 def band_mask(he: np.ndarray, he_lo: float = 0.15, he_hi: float = 2.2):
-    """Defaults are Junting's band; for other records use forcing_band()."""
+    """Defaults are the band of Yao et al.; for other records use forcing_band()."""
     return (he >= he_lo) & (he <= he_hi)
 
 

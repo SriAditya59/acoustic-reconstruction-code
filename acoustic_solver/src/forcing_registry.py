@@ -60,7 +60,7 @@ def record(key, T):
         d = np.genfromtxt(VICTOR_CSV, delimiter=",", skip_header=1, usecols=(0, 1))
         if d[-1, 0] < T:
             raise ValueError("victor_wave600 ends at t = %g < T = %g" % (d[-1, 0], T))
-        # his record starts at t = 0.0343; his np.interp holds f(0.0343) on [0, 0.0343),
+        # Barrero's record starts at t = 0.0343; his np.interp holds f(0.0343) on [0, 0.0343),
         # so the same value is prepended at t = 0
         keep = d[:, 0] <= T + 1.0
         return np.concatenate([[0.0], d[keep, 0]]), np.concatenate([[d[0, 1]], d[keep, 1]])

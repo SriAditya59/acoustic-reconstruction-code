@@ -1,45 +1,30 @@
 # references/
 
-**This folder is an input. Never delete it.** The thesis depends on everything here.
+Fixed inputs; nothing in this folder is changed by the code. Two sections below also exist in
+machine-readable form: `reference_values.json` and `forcing/forcing_registry.json`.
 
-Read-only inputs. The machine-readable mirrors of the sections below are files:
-`reference_values.json` and `forcing/forcing_registry.json`.
+| path | contents |
+|---|---|
+| `victor_original/` | Barrero's code as handed over, kept read-only for the solver comparison; SHA-256 of all 58 files in `victor_original.sha256`. Third-party code, not included in the submission |
+| `forcing/wave_forcing600_1.csv` | Barrero's forcing record, sha256 `b42a7f…` |
+| `forcing/forcing_registry.json` | every forcing record and the results it belongs to (section "Forcing registry" below) |
+| `reference_values.json` | every published number of the earlier work, mirrored from the section "Reference values" below; `env/tools/harvest_results.py` checks that each value of Yao et al. appears in this README and copies the values into `results/results.json` |
 
-| path | what | in git |
-|---|---|---|
-| `pdfs/Master_Thesis_Barrero.pdf` | Victor's thesis, md5 `1a781d91…`, sha256 `ada53e07…` | no (third party) |
-| `pdfs/ssrn-5847090.pdf` | Yao et al. preprint, md5 `3cc98396…`, sha256 `97da5f88…` | no (third party) |
-| `victor_original/` | Victor's complete code drop, as received ("Final Code_victor orginal", renamed: the space and typo break shell commands). **Read-only.** SHA-256 of all 58 files: `victor_original.sha256` | no (third party) |
-| `forcing/wave_forcing600_1.csv` | Victor's forcing record, sha256 `b42a7f…` | yes |
-| `forcing/forcing_registry.json` | every forcing record and which results it belongs to (section "Forcing registry" below) | yes |
-| `reference_values.json` | every published predecessor number, mirrored from the section "Reference values" below; `env/tools/harvest_results.py` checks each Junting `text` appears verbatim in this README and copies the values into `results/results.json` | yes |
+No code imports from `victor_original/`: `predecessor_benchmarks/solver_vs_victor/` re-implements
+his scheme and his operator. His notebooks load `../data_forcing/wave_forcing600 1.csv` (with a
+space instead of an underscore); that file has the same SHA-256 as
+`forcing/wave_forcing600_1.csv`.
 
-`victor_original/` is unchanged since it arrived: its SHA-256 list, taken before the first
-extraction on 2026-10-12, matched again after every later move. No code imports from it:
-`predecessor_benchmarks/solver_vs_victor/` re-implements his scheme and his operator.
+## Reference values: published numbers of the earlier work
 
-His notebooks load `../data_forcing/wave_forcing600 1.csv` (a space, not an underscore).
-Every copy of that record on this machine has the same SHA-256 as
-`forcing/wave_forcing600_1.csv`, including `Victor_finalcode/data_forcing/wave_forcing600 1.csv`
-from the first handover.
-
-## Reference values: published predecessor numbers
-
-Every published number this repo is checked against, each with its source.
+Every published number this repository is compared against, with its source.
 Format: **value** | document | section / equation / table | page.
 
-Verified on 2026-10-11 against the PDFs on this machine (outside the repo, not copied in):
+- **[V]** Victor Barrero, master's thesis, TUM 2026. Pages are given as *printed page (PDF page)*.
+- **[J]** Junting Yao et al., preprint, SSRN 5847090. Printed page = PDF page.
 
-- **[V]** Victor Barrero, master's thesis: `../Mayneed/files/Master_Thesis_Barrero.pdf`
-  (md5 `1a781d913476e37ffee126dd850f7a93`; `../Mayneed/files/old/` holds an identical copy).
-  Pages are given as *printed page (PDF page)*.
-- **[J]** Junting Yao et al., preprint, SSRN 5847090: `../Mayneed/files/ssrn-5847090.pdf`
-  (md5 `3cc98396375df57e17dc277727c53624`). Printed page = PDF page.
-
-Every line below was checked against the PDF text (pdftotext), and eq. 6.9 also against
-the rendered page, because pdftotext drops the ξ glyph. Nothing here is `[unverified-locally]`.
-Where the task prompt's seeded value differs from the document, the document's value is
-used and the difference is marked **PROMPT DIFFERS**.
+Every line was checked against the text of the PDF, and eq. 6.9 also against the rendered page,
+because text extraction drops the ξ glyph.
 
 ### Junting Yao et al. [J]
 
@@ -61,19 +46,17 @@ used and the difference is marked **PROMPT DIFFERS**.
 | mics | 10 at x = 0.02, 0.12, 0.22 … 0.92 (spacing 0.1; inlet and outlet excluded) | §4.1; App. E, eq. (E.2) | 18; 54 |
 | noise | white Gaussian, SNR = 10 dB, spatially and temporally uncorrelated | §4.1 | 18 |
 
-Length scale, two derivations (arithmetic on the values above, not printed in [J]):
-from time, L = T̃·c_ref/T = 0.583 × 343 / 200 = 0.9998 m;
+The duct length is not printed in [J], but follows from the values above in two ways:
+from the time, L = T̃·c_ref/T = 0.583 × 343 / 200 = 0.9998 m;
 from the forcing band, L = He·c_ref/freq = 2.33 × 343 / 800 = 0.999 m. [J] never defines He;
-this second derivation assumes He = f L / c. With He = 2π f L / c it would give 0.159 m,
-which contradicts the first, so the two agree only under He = f L / c.
-**PROMPT DIFFERS:** the prompt seeds "T = 200 ↔ 0.5835 s" and derives 1.001 m; [J] prints
-"≈ 0.583 s". The conclusion L ≈ 1 m is unchanged.
+the second derivation assumes He = f L / c. With He = 2π f L / c it would give 0.159 m, which
+contradicts the first, so the two agree only with He = f L / c.
 
-#### Published method results [J] — Table 2, p. 38
+#### Published method results [J], Table 2, p. 38
 
-Metric: **accuracy η = 1 − RMSE / RMS_ref** of the reconstructed field, over t = 175–200
-(Table 2 caption). These are field-reconstruction accuracies, not errors in a
-reflection coefficient and not errors in c(x).
+Metric: **accuracy η = 1 − RMSE / RMS_ref** of the reconstructed field over t = 175–200
+(Table 2 caption). These are field-reconstruction accuracies, not errors in a reflection
+coefficient or in c(x).
 
 | field | EKF | PINN | MMM |
 |---|---|---|---|
@@ -82,11 +65,11 @@ reflection coefficient and not errors in c(x).
 | u, no noise | 97.92 % | 83.59 % | 17.44 % |
 | u, noise (10 dB) | 91.84 % | 49.27 % | 15.84 % |
 
-Reflection coefficient R_out (§4.4, pp. 38–42): reported only as figures, no number.
+The reflection coefficient R_out (§4.4, pp. 38–42) is reported only in figures, without a number.
 The text says MMM "performs well in this case, particularly in phase estimation" (p. 42).
 
-Internal inconsistency in [J]: the conclusion (§5, p. 42) says the EKF maintains "over 96%
-accuracy even in the presence of measurement noise"; Table 2 gives 91.84 % for u with noise.
+One inconsistency in [J]: the conclusion (§5, p. 42) says the EKF keeps "over 96% accuracy even
+in the presence of measurement noise", while Table 2 gives 91.84 % for u with noise.
 
 ### Victor Barrero, master's thesis [V]
 
@@ -101,33 +84,24 @@ accuracy even in the presence of measurement noise"; Table 2 gives 91.84 % for u
 | §6.2 convective BaEKF: time | T_total = 25, Nt = 10⁵ per unit, Δt = 10⁻⁵, M = 0.15 | §6.2 | 49–50 (60–61) |
 | §6.2 ESN training data | auxiliary ensemble of L = 10 non-convective realizations | §6.2.2 | 51 (62) |
 | §6.2 ESN size | N_units = 50 | §6.2.2 | 52 (63) |
-| measurement noise (prose; **code**: §6.3 EKF noise-free, BaEKF σ = 0.02·max\|y\|) | σ = 0.02 absolute: y_raw = y_true + ε, ε ~ N(0, σ²); §6.3 reuses "the same … noise model" | §6.2.2; §6.3.2 | 51 (62); 65 (76) |
+| measurement noise (text; in the **code** the §6.3 EKF is noise-free and the BaEKF uses σ = 0.02·max\|y\|) | σ = 0.02 absolute: y_raw = y_true + ε, ε ~ N(0, σ²); §6.3 reuses "the same … noise model" | §6.2.2; §6.3.2 | 51 (62); 65 (76) |
 | §6.2 covariances | R = 4·10⁻⁶; Qx = 5·10⁻⁶, Q_zi = 5·10⁻⁵, Q_c = 5·10⁻⁶; Q_b = 5·10⁻⁶ | §6.2 | 53 (64) |
 | Fig. 6.23 caption | "Bias estimation of the second microphone at x = 0.12" | §6.2 | 59 (70) |
 | §6.3 mismatch case | truth convective LEE at M = 0.15; both filters non-convective (M = 0) | §6.3, §6.3.3 | 64 (75), 66 (77) |
 | §6.3 time | T_total = 20 (20 units of T = 1), Nt = 10⁵ per unit, Δt = 10⁻⁵ | §6.3.1 | 64 (75) |
 | §6.3 grid | Nx = 51, Δx = 0.02, sixth-order central FD | §6.3.1 | 64 (75) |
-| §6.3 outlet | impedance z fixed at Junting's values, not estimated | §6.3.1 | 65 (76) |
-| §6.3 covariances (prose; **his code differs**, see below) | P = 5·10⁻¹, R = 5·10⁻⁴, Qx = 5·10⁻⁶, Q_c = 5·10⁻⁶, Q_b = 5·10⁻⁶, γ = 1.0 | §6.3.3 | 66 (77) |
-| **§6.3 headline** | **MSE_c,BaEKF = 5.677·10⁻⁴, MSE_c,EKF = 6.029·10⁻⁴**, "at the final iteration" | §6.3.3 | 71 (82) |
+| §6.3 outlet | impedance z fixed at the values of Yao et al., not estimated | §6.3.1 | 65 (76) |
+| §6.3 covariances (text; **his code differs**) | P = 5·10⁻¹, R = 5·10⁻⁴, Qx = 5·10⁻⁶, Q_c = 5·10⁻⁶, Q_b = 5·10⁻⁶, γ = 1.0 | §6.3.3 | 66 (77) |
+| **§6.3 main result** | **MSE_c,BaEKF = 5.677·10⁻⁴, MSE_c,EKF = 6.029·10⁻⁴**, "at the final iteration" | §6.3.3 | 71 (82) |
 
-The §6.1 Δt (10⁻⁶) differs from §6.2/§6.3 (10⁻⁵).
+The time step of §6.1 (10⁻⁶) differs from that of §6.2 and §6.3 (10⁻⁵).
 
-#### Quotations [V], verbatim
+#### Quotations [V]
 
 - §6.3.2, p. 66 (77): *"This ensures that differences observed between EKF and BaEKF
   performance are solely attributable to the inclusion of the learned bias dynamics."*
 - §6.2, p. 59 (70), on Fig. 6.23: *"the ESN bias model accurately predicts the bias over time"*.
-- §6.2, p. 59 (70): *"The bias is estimated according to the model bias obtained from the
-  ESN training."*
 - §6.3.3, p. 72 (83): *"The coefficients a and b converge toward their true values in all cases"*.
-- §7, p. 75 (86), limitations: *"Velocity-bias identifiability: The one-dimensional LEE do not
-  constrain constant velocity offsets, leading to an identifiability gap in short assimilation
-  windows. This structural ambiguity remains even under bias-aware formulations unless
-  additional physical constraints are imposed."*
-  **PROMPT DIFFERS:** the prompt quotes this as "do not constrain convective velocity bias …"
-  and ends the sentence at "formulations." The thesis says *constant velocity offsets* and the
-  sentence continues *"unless additional physical constraints are imposed."* Use the thesis text.
 
 <!-- forcing registry BEGIN: generated by env/tools/build_forcing_registry.py -->
 ## Forcing registry

@@ -12,7 +12,7 @@ from parameter_ekf.src import ekf as E
 
 
 def test_victor_record_is_his_file():
-    """Same bytes as his record (sha256 in the registry), first value held from t = 0."""
+    """Same bytes as Barrero's record (sha256 in the registry), first value held from t = 0."""
     assert hashlib.sha256(VICTOR_CSV.read_bytes()).hexdigest().startswith("b42a7f23517")
     t, s = record("victor_wave600", 20.0)
     d = np.genfromtxt(VICTOR_CSV, delimiter=",", skip_header=1, usecols=(0, 1))

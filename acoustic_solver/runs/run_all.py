@@ -1,5 +1,5 @@
 """Run every solver validation driver.
-    python acoustic_solver/runs/run_all.py            # full, ~2 h (Victor's T = 200 is pure Python)
+    python acoustic_solver/runs/run_all.py            # full, ~2 h (Barrero's scheme to T = 200 is pure Python)
     python acoustic_solver/runs/run_all.py --quick    # ~4 min smoke test, checks will fail
     python acoustic_solver/runs/run_all.py --zip      # full, then write submission.zip
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 from env.tools.provenance import write_provenance
 
-# code and results live in different trees since move 3
+# code and results live in separate folders
 JUN, JUN_R = "predecessor_benchmarks/solver_vs_junting", "results/solver_vs_junting"
 VIC, VIC_R = "predecessor_benchmarks/solver_vs_victor", "results/solver_vs_victor"
 # (name, driver, report it writes); order matters only for readability
@@ -42,8 +42,8 @@ SCRIPTS = [
      "results/acoustic_solver/self_verification/v3_verification_report.json"),
 ]
 
-# numbers the full run must reproduce; loose tolerances, these are tripwires
-# for "something moved", not accuracy checks
+# numbers the full run must reproduce; the tolerances are loose: these catch a changed result,
+# they are not accuracy checks
 EXPECTED = [
     (JUN_R + "/junting_case/junting_comparison_report.json", ["reflection_vs_model",
                                         "mean_relative_complex_error"],
@@ -143,7 +143,7 @@ def main(quick=False, do_zip=False, skip_tests=False):
     failed = [n for n, ok, _ in rows if not ok]
     if do_zip and not failed and not missing:
         stamp = time.strftime("%Y%m%d")
-        # nothing but the project notes and conftest.py sits at the root
+        # nothing but README.md and conftest.py sits at the root
         out = LOGS.parent / f"submission_{stamp}.zip"
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for pattern in ("new_*/src/*.py", "new_*/runs/*.py", "new_*/tests/*.py",

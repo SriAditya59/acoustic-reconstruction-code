@@ -1,4 +1,4 @@
-"""Stage 1: plain EKF for (a, b) on our own solver's data. Chunked and resumable.
+"""Plain EKF for (a, b) on data from this solver. Chunked and resumable.
 
     python parameter_ekf/runs/run_ekf.py --t-stop 5
     python parameter_ekf/runs/run_ekf.py --t-stop 5 --nx 41 --outdir results/parameter_ekf/ekf_nx41
@@ -316,7 +316,7 @@ def run(args, load_bias=None, check_bias=None, impedance_prior=None):
                     a_err_sigma=float((a - a_true) / sd_a) if sd_a > 0 else None,
                     b_err_sigma=float((b - b_true) / sd_b) if sd_b > 0 else None,
                     mse_c=mse, rms_c=float(np.sqrt(mse)),
-                    # Victor's section 6.3 "MSE_c" is this parameter MSE
+                    # Barrero's section 6.3 "MSE_c" is this parameter MSE
                     mse_ab=E.mse_ab(a, b, a_true, b_true),
                     mse_c_mics=mse_m, rms_c_mics=float(np.sqrt(mse_m)),
                     innov_rms_window=float(np.sqrt(np.mean(hist["innov_rms"][w] ** 2))))

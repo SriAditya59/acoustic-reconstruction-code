@@ -1,14 +1,14 @@
-"""Direct collapse check: the new solver at c = 1, M = 0 against src/junting_reference.py.
+"""Direct collapse check: the new solver at c = 1, M = 0 against junting_reference.py.
 
     python predecessor_benchmarks/solver_vs_junting/solver_collapse.py
 
 Both are SBP(4,2) + SAT + RK4, so with the same grid, step, forcing and outlet
 they should agree to round-off; anything larger means the variable-c / mean-flow
-code changed Junting's case. Runs nx = 51, T = 20, cfl 0.2, save_dt 0.005, the
+code changed the case of Yao et al. Runs nx = 51, T = 20, cfl 0.2, save_dt 0.005, the
 same broadband forcing, for the anechoic and the orifice outlet, and reports the
 relative RMS difference of p and u over every saved sample, and the step sizes.
 
-Victor's case is not checked here: src/victor_reference.py is his FD6 + Euler
+Barrero's case is not checked here: victor_reference.py is his FD6 + Euler
 scheme, so the new solver at M = 0 can only reproduce his equations, not his
 numbers. That collapse is the exactly-zero mean flow at M = 0
 (run_v3_verification.py, A_collapse/victor_ubar_is_exactly_zero) plus the

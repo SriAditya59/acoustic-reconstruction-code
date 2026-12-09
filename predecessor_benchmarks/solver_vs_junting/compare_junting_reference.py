@@ -1,6 +1,6 @@
 """
 python predecessor_benchmarks/solver_vs_junting/compare_junting_reference.py 
-Junting's benchmark. Same duct, grid, bandwidth and T = 200 as Yao & Silva,
+The benchmark of Yao et al. Same duct, grid, bandwidth and T = 200 as Yao & Silva,
 on the reference solver (constant c, no mean flow).
 
     A  passivity check of the published orifice coefficients
@@ -8,8 +8,8 @@ on the reference solver (constant c, no mean flow).
        with g == 0. Turns "looks plausible" into a number.
     C  grid convergence of that error. If it falls like dx^3 the residue is
        discretisation error, not a bug.
-    D  orifice outlet: measured R(He) against the model. This is the step that
-       failed in June; the outlet is now a reflection filter on the incoming
+    D  orifice outlet: measured R(He) against the model. An earlier outlet
+       treatment failed here; the outlet is now a reflection filter on the incoming
        characteristic rather than an ODE on the boundary pressure.
 """
 

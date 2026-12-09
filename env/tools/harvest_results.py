@@ -10,12 +10,12 @@ verbatim copies, `filters` carries a flat summary per run and `solver` / `headli
 numbers the thesis quotes. Nothing is computed except where a field says so in
 `derived_at_harvest`.
 
-Not harvested: the filter-level comparisons with Victor's code (results/baekf_vs_victor
-except the open-loop bias check, results/ekf_vs_victor); they were closed and moved out
-(the project notes, "Not pursued"). The one key of the bandwidth-sweep summary that quoted his
+Not harvested: the filter-level comparisons with Barrero's code (results/baekf_vs_victor
+except the open-loop bias check, results/ekf_vs_victor); they were dropped
+(README.md, "Not pursued"). The one key of the bandwidth-sweep summary that quoted his
 published value, published_BaEKF_mse_ab, is dropped for the same reason.
 
-This is a one-way door: after the prune the source files are gone, and running this
+This could run only once: the source files have since been removed, and running it
 again would find nothing. The `deliverables` block (written by export_figures.py) is
 kept when the file is rewritten.
 """
@@ -289,7 +289,7 @@ def headline(solver, filters, studies):
 
 
 def published():
-    """Junting's published numbers, verbatim from references/reference_values.json; each
+    """The published numbers of Yao et al., verbatim from references/reference_values.json; each
     entry's text must appear in references/README.md, section "Reference values"."""
     ref = json.loads((ROOT / "references/reference_values.json").read_text(encoding="utf-8"))
     md = (ROOT / "references/README.md").read_text(encoding="utf-8")
@@ -318,7 +318,7 @@ def build():
             paths="keys of filters/studies/solver/models are paths relative to results/ as they were "
                   "at harvest time (after the 2026-10-12 rename); the command of each run is quoted "
                   "verbatim from its PROVENANCE.json and may name older folders",
-            not_harvested="filter-level comparisons with Victor's code (the project notes, 'Not pursued')"),
+            not_harvested="filter-level comparisons with Victor's code (README.md, 'Not pursued')"),
         provenance=dict(note="each run's PROVENANCE.json is under filters/<run>/files/PROVENANCE; "
                              "study, solver and model provenance next to their files"),
         forcing=dict(keys_used_by_filter_runs=keys, registry=reg),
@@ -392,7 +392,7 @@ def main():
             print("  ", r)
         sys.exit(1 if missing or changed else 0)
     if OUT.exists() and len(sources()) < len(json.loads(OUT.read_text(encoding="utf-8"))["index"]):
-        # the per-run tree was pruned on 2026-10-13: a full harvest now would drop most of results.json
+        # the per-run folders no longer exist: a full harvest now would drop most of results.json
         raise SystemExit("fewer source files than results.json indexes: the harvested tree is gone; "
                          "file new studies with --add-study")
     doc, src = build()

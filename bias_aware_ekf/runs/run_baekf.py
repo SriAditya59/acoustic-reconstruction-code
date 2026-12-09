@@ -1,7 +1,7 @@
 """Bias-aware EKF: run_ekf.py with the ESN bias model plugged in. Same arguments.
 
     python bias_aware_ekf/runs/run_baekf.py --mach 0.15 --mach-filter 0 --t-stop 20 \\
-        --bias-esn results/bias_aware_ekf/bias_esn_training/n20_M0.15/esn_M0.15.npz \\
+        --bias-esn results/models/esn_n20_M0.15_baekfmics_bb.npz \\
         --outdir results/bias_aware_ekf/<run>
 
 Everything except the bias model (truth, observations, chunks, resume, report) is

@@ -152,7 +152,7 @@ def entries():
     def add(name, fmt, fn):
         E.append((name, fmt, fn))
 
-    # published, Junting
+    # published, Yao et al.
     for f, fl in (("p", "P"), ("u", "U")):
         for n, nl in (("clean", "Clean"), ("noisy", "Noisy")):
             for m in ("EKF", "PINN", "MMM"):

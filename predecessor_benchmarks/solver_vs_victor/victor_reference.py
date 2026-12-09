@@ -1,4 +1,4 @@
-"""Victor's scheme re-implemented """
+"""Barrero's scheme, re-implemented."""
 
 from __future__ import annotations
 

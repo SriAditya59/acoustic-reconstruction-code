@@ -2,37 +2,35 @@
 mmm.py
 ======
 
-The Multi-Microphone Method (MMM), the classical benchmark that the data-
-assimilation methods (EKF, PINN) are supposed to beat.
+The Multi-Microphone Method (MMM), the classical method the data-assimilation
+methods (EKF, PINN) are compared against.
 
-THE IDEA IN ONE PARAGRAPH
--------------------------
-You have pressure recordings at a handful of positions x_1 ... x_M along the
-duct.  You do NOT have velocity anywhere -- measuring acoustic velocity in a
-combustor is impractical, which is the whole reason this research exists.
-MMM assumes the field is a sum of two harmonic plane waves,
+Method
+------
+The input is pressure at a few positions x_1 ... x_M along the duct; velocity is
+not measured anywhere, since measuring acoustic velocity in a combustor is
+impractical. MMM assumes the field is a sum of two harmonic plane waves,
 
         (c/gamma) * p_hat(x, omega) = f0 * exp(-i k x)  +  g0 * exp(+i k x),
         k = omega / c
 
 For each frequency omega separately this is a linear system with two unknowns
 (f0, g0) and M equations -- one per microphone.  With M > 2 it is
-over-determined, so you solve it in the least-squares sense, and then the
-reflection coefficient at the outlet follows from
+over-determined and is solved in the least-squares sense. The reflection
+coefficient at the outlet then follows from
 
         R_out(omega) = g(L) / f(L) = (g0 * e^{+ikL}) / (f0 * e^{-ikL})
 
-STRENGTHS AND WEAKNESSES (this is what the thesis is comparing)
---------------------------------------------------------------
-+ Extremely cheap, no model of the interior needed, an industry standard.
-- It BAKES IN the plane-wave assumption.  Anything the assumption misses --
-  damping, mean flow, a varying speed of sound -- shows up as error.
+Strengths and weaknesses
+------------------------
++ Very cheap, needs no model of the interior, widely used in practice.
+- The plane-wave assumption is built in. Anything it misses (damping, mean
+  flow, a varying speed of sound) shows up as error.
 - It is ill-conditioned whenever k*dx_mic is close to a multiple of pi
   (including k -> 0).  At those frequencies the two columns
   [e^{-ikx}, e^{+ikx}] become nearly parallel and the least-squares solution
-  is dominated by noise.  Yao & Silva analyse this in their Appendix E; we
-  reproduce the condition number here so the effect is visible rather than
-  mysterious.
+  is dominated by noise. Yao & Silva analyse this in their Appendix E; the
+  condition number is returned here so the effect can be seen directly.
 """
 
 from __future__ import annotations
@@ -109,8 +107,8 @@ def mmm_reconstruct_fields(he, f0, g0, x, t, gamma=1.4, c=1.0):
 
     Useful for the field-reconstruction accuracy comparison against EKF/PINN.
     t is measured from the start of the record mmm_decompose was given.
-    The time factor is exp(+i omega t), the inverse of numpy's rfft; it was
-    exp(-i omega t) until 2026-10-11, which returned the field reversed in
+    The time factor is exp(+i omega t), the inverse of numpy's rfft; an earlier
+    version used exp(-i omega t), which returned the field reversed in
     time (predecessor_benchmarks/mmm_cross_check/test_mmm.py). Nothing called this function before the fix.
     """
     k = 2.0 * np.pi * he / c

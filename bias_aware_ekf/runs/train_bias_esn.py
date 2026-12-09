@@ -16,7 +16,7 @@ filter on a held-out duct from the test's prior, and the lowest innovation
 RMS over the last time units wins.
 Writes <outdir>/esn_M<M>.npz and a JSON summary. The mic positions are
 stored in the .npz (mic_x); run_ekf.py refuses an ESN whose mics differ from
-the run's. --convention thesis trains on Victor's eq. 6.10 set.
+the run's. --convention thesis trains on the mic set of Barrero's eq. 6.10.
 """
 
 import argparse
@@ -52,7 +52,7 @@ VAL = ((1.15, -0.5, 105),)
 
 def duct_forcing(args, seed):
     """A training duct's forcing, by registry key: its own broadband seed, the same seed
-    low-passed at --he-cut (the bandwidth sweep), or Victor's record shared by every duct
+    low-passed at --he-cut (the bandwidth sweep), or Barrero's record, shared by every duct
     (each keeps its own c(x) and noise seed)."""
     from acoustic_solver.src.forcing_registry import key_bandlimited, key_broadband, record
     if args["forcing"] == "victor_wave600":

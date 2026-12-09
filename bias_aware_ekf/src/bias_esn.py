@@ -1,4 +1,4 @@
-"""Echo state network bias model for src/ekf.py. Stage 2B.
+"""Echo state network bias model for parameter_ekf/src/ekf.py.
 
 The model's mic forecast y_model drives the reservoir; the readout is the
 forecast bias b_f, the part of the observation the model misses:
@@ -13,14 +13,14 @@ a wrong (a, b) leaves, which puts the parameters out of reach of the data
 again. Driven by y_model, the network can only represent a map from the
 model's own signal to its error, which is what missing physics is.
 
-Architecture follows Victor's EchoStateNetwork.py (read, not imported):
+The architecture follows Barrero's EchoStateNetwork.py (read, not imported):
 sparse W_in with one non-zero per row, U(-1, 1); Erdos-Renyi W, 3
 connections per unit, U(-1, 1), scaled to spectral radius 1 and then rho;
 input bias 0.1, output bias 1.0; ridge readout. Where this differs is said
 in ESNConfig.
 
 The reservoir state is ESN.r and nowhere else. forecast() advances it once
-per analysis time; update() only records the innovation. Nothing is caught.
+per analysis time; update() only records the innovation. No exception is caught.
 """
 
 from __future__ import annotations
@@ -32,15 +32,15 @@ import numpy as np
 
 @dataclass
 class ESNConfig:
-    n_units: int = 200         # Victor 50 (his run) / 100 (class default); 10 inputs with memory need more
-    rho: float = 0.9           # Victor: searched over (0.4, 0.9); chosen here by validation
-    sigma_in: float = 1e-2     # Victor: searched over 1e-7 .. 1e-3; chosen here by validation
-    leak: float = 1.0          # Victor has no leak term, i.e. 1.0
-    connect: int = 3           # Victor
-    bias_in: float = 0.1       # Victor
-    bias_out: float = 1.0      # Victor
-    n_wash: int = 50           # analysis steps; Victor 10 ESN steps of 3 model steps each
-    tikh: float = 1e-8         # Victor 1e-16; chosen here by validation
+    n_units: int = 200         # Barrero: 50 (his run) / 100 (class default); 10 inputs with memory need more
+    rho: float = 0.9           # Barrero: searched over (0.4, 0.9); chosen here by validation
+    sigma_in: float = 1e-2     # Barrero: searched over 1e-7 .. 1e-3; chosen here by validation
+    leak: float = 1.0          # Barrero has no leak term, i.e. 1.0
+    connect: int = 3           # as Barrero
+    bias_in: float = 0.1       # as Barrero
+    bias_out: float = 1.0      # as Barrero
+    n_wash: int = 50           # analysis steps; Barrero: 10 ESN steps of 3 model steps each
+    tikh: float = 1e-8         # Barrero: 1e-16; chosen here by validation
     seed: int = 0
 
 
@@ -225,9 +225,9 @@ class ESNBias:
 def assert_bias_live(bias) -> None:
     """Raise if a bias model never contributed over a run.
 
-    Victor's BaEKF shipped with a bias that was identically zero: two
+    Barrero's BaEKF code produced a bias that was identically zero: two
     swallowed exceptions kept get_current_bias from ever updating, so every
-    "bias-aware" run was a plain EKF (the project notes, "Not pursued"). This makes
+    "bias-aware" run was a plain EKF (README.md, "Not pursued"). This makes
     that failure impossible to report silently: a run whose bias model gave
     max|b_f| = 0 or max|J| = 0 throughout is an error, not a result.
     """

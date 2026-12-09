@@ -2,14 +2,14 @@
 python predecessor_benchmarks/solver_vs_victor/compare_field_plots.py 
 p(x,t) and u(x,t) side by side, reference solver against the new one.
 
-    1  Junting's case   c = 1, M = 0, orifice outlet.
-                        her solver | new solver
-    2  Victor's case    c(x) = 1.2 - 0.4x, M = 0, orifice, his forcing.
+    1  Yao et al.      c = 1, M = 0, orifice outlet.
+                        their solver | new solver
+    2  Barrero         c(x) = 1.2 - 0.4x, M = 0, orifice, his forcing.
                         his scheme (FD6 + Euler) | new solver
     3  the new case     variable c AND variable M(x), which neither
                         predecessor can run. Shown alone, p and u.
 
-Victor's scheme is driven with 2 (gamma/c0) ds/dt, the convention his
+Barrero's scheme is driven with 2 (gamma/c0) ds/dt, the convention his
 formulation expects. His notebook has that scaling commented out and
 feeds s(t) instead, which makes his inlet integrate the signal.
 """
@@ -128,7 +128,7 @@ def main(quick=False, outlet="impedance", window=15.0):
     rep = {"outlet": outlet}
     T = 40.0 if quick else 200.0
 
-    # ==================================================== 1. JUNTING'S CASE
+    # ==================================================== 1. CASE OF YAO ET AL.
     print("=" * 70)
     print(f"1.  JUNTING'S CASE: c = 1, M = 0, {outlet} outlet, T = {T:g}")
     print("=" * 70)
@@ -155,7 +155,7 @@ def main(quick=False, outlet="impedance", window=15.0):
                 f"Junting's case: c = 1, M = 0, {outlet} outlet",
                 "40_junting_vs_new", rep)
 
-    # ===================================================== 2. VICTOR'S CASE
+    # ===================================================== 2. BARRERO'S CASE
     T_v = 20.0                      # his own T_total for the EKF comparison
     dt_v = 1e-4 if quick else 1e-5  # his convective case uses 1e-5
     print("\n" + "=" * 70)
@@ -168,7 +168,7 @@ def main(quick=False, outlet="impedance", window=15.0):
     rep["used_victor_forcing_file"] = is_real
 
     # His formulation wants ds/dt at the inlet; his notebook's active line
-    # feeds s(t) instead, so his inlet integrates the signal (Q5, resolved).
+    # feeds s(t) instead, so his inlet integrates the signal.
     # The one-sided closure at node 0 halves the drive, hence the factor 2.
     from scipy.interpolate import CubicSpline
     _sp = CubicSpline(fn_v.t, fn_v.s).derivative()

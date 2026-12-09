@@ -1,4 +1,4 @@
-"""src/mmm.py on fields whose answer is known exactly.
+"""mmm.py on fields whose answer is known exactly.
     python -m pytest predecessor_benchmarks/mmm_cross_check/test_mmm.py -q
 """
 

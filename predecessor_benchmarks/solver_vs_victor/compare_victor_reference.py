@@ -1,11 +1,11 @@
 """python predecessor_benchmarks/solver_vs_victor/compare_victor_reference.py 
-His configuration, taken from his notebook: L = 1, nx = 51, gamma = 1.4,
+Barrero's configuration, taken from his notebook: L = 1, nx = 51, gamma = 1.4,
 c(x) = 1.2 - 0.4x, M = 0, anechoic inlet, orifice outlet (z1p = 3.464,
 z2p = 32.78, z1u = 7.588, z2u = -0.5931), his own broadband record.
 
 Only the numerics differ:
-Victor: FD6, 1st-order one-sided PDE and BC in one row explicit Euler, dt = 1e-6 t ~ 40   
-New_slover: SBP(4,2) interior, 2nd-order one-sided at the walls SAT, boundary row intact RK4, CFL = 0.2 200+
+Barrero:   FD6, 1st-order one-sided PDE and BC in one row explicit Euler, dt = 1e-6 t ~ 40   
+New solver: SBP(4,2) interior, 2nd-order one-sided at the walls SAT, boundary row intact RK4, CFL = 0.2 200+
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
 RESULTS = ROOT / "results" / "solver_vs_victor" / "victor_case"
 FIGS = RESULTS / "figures"
 
-# Victor's exact numbers, in one place so they cannot drift.
+# Barrero's settings, in one place so they cannot drift.
 VICTOR = dict(L=1.0, nx=51, gamma=1.4, c_a=1.2, c_b=-0.4, mach=0.0,
               z1p=3.464, z2p=32.78, z1u=7.588, z2u=-0.5931)
 
@@ -355,7 +355,7 @@ def main(quick: bool = False):
         _plt.close(fig)
         print(f"  -> {name}")
 
-    # --- side-by-side p(x,t), the same format as the Junting comparison ---
+    # --- side-by-side p(x,t), the same format as the comparison with Yao et al. ---
     # two windows: one where they still agree, one at the end. The end panels
     # cannot share a colour scale (his peak ~1e15 against our ~2.7), so each is
     # scaled to its own peak and the peak is printed on it

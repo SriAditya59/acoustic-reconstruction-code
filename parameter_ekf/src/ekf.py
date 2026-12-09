@@ -1,4 +1,4 @@
-"""Plain EKF for c(x) = a + b x on the SBP-SAT solver. Stage 1: no bias model.
+"""EKF for c(x) = a + b x on the SBP-SAT solver, with an optional bias model (see below).
 
 State x = [p (nx), u (nx), s1, s2, a, b], physical variables on the filter
 grid; s1, s2 are the impedance outlet's filter states (zero and inert for an
@@ -7,10 +7,9 @@ changes meaning when (a, b) move; p does not.
 
 The forecast between two observations is the solver itself, open loop, with
 (a, b) held fixed. Assimilation is every `assim_dt`, not every solver step:
-Victor corrected the 102-DOF state at every dt = 1e-5 step, so the state
+Barrero's filter corrected the 102-DOF state at every dt = 1e-5 step, so the state
 absorbed whatever a wrong c(x) produced and (a, b) never had to explain
-anything. Here a wrong c(x) runs
-free for a whole interval and shows up in the prediction.
+anything. Here a wrong c(x) runs free for a whole interval and shows up in the prediction.
 
 Parameters are constants: their process noise defaults to 0.
 
@@ -20,14 +19,14 @@ R(dt A) = I + z + z^2/2 + z^3/6 + z^4/24, z = dt A, and n steps give R^n.
 In physical variables Q = S q, so that block is S^-1 R^n S. Only the two
 parameter columns are differenced (central).
 
-Bias slot. `bias` is None in stage 1. A bias model is any object with
+Bias slot. `bias` is None for the plain EKF. A bias model is any object with
     forecast(y_model, t) -> (b_f, J)
         b_f  (n_obs,)         forecast bias, added to the model's mic pressures
         J    (n_obs, n_obs)   d b_f / d y_model
     update(innovation, t) -> None
         called after each analysis with the innovation y - (H x + b_f)
 The prediction is then y = H x + b_f and the linearised observation operator
-(I + J) H. Shapes are checked; nothing is caught.
+(I + J) H. Shapes are checked; no exception is caught.
 """
 
 from __future__ import annotations
@@ -410,7 +409,7 @@ def observations(truth: dict, assim_dt: float, n_mic: int = 10,
 def mse_c(a: float, b: float, a_true: float, b_true: float, x) -> float:
     """Mean squared error of c(x) = a + b x against the truth, over the nodes x.
 
-    Victor's thesis (section 6.3) reports this, not errors in a and b. The
+    Barrero's thesis reports this in section 6.1 (his 7.376e-8); section 6.3 reports mse_ab. The
     value depends on the nodes averaged over: run_ekf.py reports it on the
     filter grid (its nx nodes on [0, L]) as mse_c and on the mic positions
     as mse_c_mics, so a grid convention cannot silently change a comparison.
@@ -420,7 +419,7 @@ def mse_c(a: float, b: float, a_true: float, b_true: float, x) -> float:
 
 
 def mse_ab(a: float, b: float, a_true: float, b_true: float) -> float:
-    """Victor's "MSE_c" of thesis section 6.3: the mean squared error of the two
+    """Barrero's "MSE_c" of his thesis section 6.3: the mean squared error of the two
     parameters, 0.5 ((a - a_true)^2 + (b - b_true)^2)
     (his comparison/plot_comparison.ipynb, cell 16). Not an MSE over c(x);
     his 6.029e-4 / 5.677e-4 are in this metric, his 6.1 value 7.376e-8 in mse_c's.

@@ -1,4 +1,4 @@
-"""Victor's semi-discrete operator A, rebuilt from his notebook (it is not importable),
+"""Barrero's semi-discrete operator A, rebuilt from his notebook (it is not importable),
 for the eigenvalue stability analysis in victor_scheme_stability.py."""
 
 from __future__ import annotations

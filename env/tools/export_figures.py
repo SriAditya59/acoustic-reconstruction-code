@@ -1,4 +1,4 @@
-"""The 19 thesis figures and the workbook X1, recomputed from the code and the trained models alone.
+"""The 20 thesis figures and the data workbook, recomputed from the code and the trained models alone.
 
     python env/tools/export_figures.py              # compute what is missing, compare with results.json, draw
     python env/tools/export_figures.py --update     # store the numbers (first run, or a deliberate change)
@@ -14,7 +14,7 @@ figures can be redrawn without rerunning. Every number lands in results.json["de
 if one is already stored and the new value differs, this raises instead of overwriting.
 
 Figures: results/figures/<id>_<name>.pdf and .png, captions in results/figures/README.md,
-PDF copies in report/thesis/media/. Style and field maps: env/tools/field_plots.py.
+PDF copies in report/Report_final_v1/media/. Style and field maps: env/tools/field_plots.py.
 """
 
 import argparse
@@ -46,14 +46,14 @@ from env.tools.harvest_results import run_summary
 RESULTS = ROOT / "results" / "results.json"
 FIGS = ROOT / "results" / "figures"
 FIELDS = ROOT / "results" / "data" / "fields"
-MEDIA = ROOT / "report" / "thesis" / "media"
+MEDIA = ROOT / "report" / "Report_final_v1" / "media"
 XLSX = ROOT / "results" / "data" / "generated_data.xlsx"
 PY = sys.executable
 STYLES = ["-", "--", "-.", ":"]
 TEXTWIDTH = fp.FIGSIZE[0]
 
 A_TRUE, B_TRUE = 1.2, -0.4
-PROBE = 0.52                     # a node of the 51-point grid and one of Junting's mics
+PROBE = 0.52                     # a node of the 51-point grid and one of the mics of Yao et al.
 MIC_SIGNAL = 0.44                # in both mic sets
 MICS10 = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 MICS5 = (0.02, 0.22, 0.44, 0.78, 1.0)
@@ -61,7 +61,7 @@ ESN = {10: "results/models/esn_n20_M0.15_baekfmics_bb.npz",
        5: "results/models/esn_n20_M0.15_5mics_bb.npz"}
 SEEDS = (0, 1, 2)
 WINDOW = 15.0                    # the last time units of a t = 200 run shown in a field map
-# the truth every filter run and X1 share: M = 0.15, t = 20, 51 nodes, orifice outlet
+# the truth every filter run and the workbook share: M = 0.15, t = 20, 51 nodes, orifice outlet
 TRUTH = dict(a_true=A_TRUE, b_true=B_TRUE, mach=0.15, truth_nx=51, outlet="impedance",
              t_stop=20.0, forcing="broadband", forcing_seed=2026, t_ramp=0.2, he_cut=None)
 COMMON = ["--mach", "0.15", "--t-stop", "20", "--truth-nx", "51", "--forcing", "broadband",
@@ -157,7 +157,7 @@ def load(f):
 
 
 def case_junting():
-    """Junting's reference solver against ours at c = 1, M = 0, her orifice outlet, t = 200."""
+    """The reference solver of Yao et al. against ours at c = 1, M = 0, their orifice outlet, t = 200."""
     from predecessor_benchmarks.solver_vs_junting.junting_reference import SolverConfig, solve
     f = FIELDS / "solver_junting_t200.npz"
     if not f.exists():
@@ -180,7 +180,7 @@ def case_junting():
 
 
 def case_victor():
-    """Victor's scheme against ours on his duct, to t = 50; the map shows t = 0 to 20."""
+    """Barrero's scheme against ours on his duct, to t = 50; the map shows t = 0 to 20."""
     from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
     from predecessor_benchmarks.solver_vs_victor.compare_victor_reference import VICTOR, victor_inlet_drive
     f = FIELDS / "solver_victor_t50.npz"
@@ -419,7 +419,7 @@ def setup_data(work):
     return load(f)[1]
 
 
-# --- X1 ------------------------------------------------------------------------
+# --- data workbook (X1) ------------------------------------------------------------------------
 
 def col(i):
     s = ""
@@ -483,7 +483,7 @@ def write_xlsx(path, sheets):
 
 
 def make_x1(work):
-    """X1 from the mismatched truth, noise seed 0: what the filter runs of figures 30-51 saw."""
+    """The data workbook (X1) from the mismatched truth, noise seed 0: what the filter runs of figures 30-51 saw."""
     import hashlib
     from parameter_ekf.src import ekf as E
     truth = make_truth(work)
@@ -738,7 +738,7 @@ def compare(old, new, path=""):
 def readme():
     lines = ["# results/figures/: the thesis figures", "",
              "Written by `env/tools/export_figures.py` (style and field maps: `env/tools/field_plots.py`); "
-             "PDF copies in `report/thesis/media/`. One caption line each.", ""]
+             "PDF copies in `report/Report_final_v1/media/`. One caption line each.", ""]
     lines += ["- `%s`: %s" % (n, c) for n, c in FIGURES.items()]
     return "\n".join(lines) + "\n"
 
@@ -761,7 +761,7 @@ def check():
             bad.append("%s: caption missing from results.json" % n)
         src, m = FIGS / ("%s.pdf" % n), MEDIA / ("%s.pdf" % n)
         if not (src.exists() and m.exists() and m.read_bytes() == src.read_bytes()):
-            bad.append("report/thesis/media/%s.pdf missing or not the current figure" % n)
+            bad.append("report/Report_final_v1/media/%s.pdf missing or not the current figure" % n)
     if dl.get("figures", {}).get("52_summary_cases", {}).get("table") != [r["cells"] for r in summary_rows(doc)]:
         bad.append("52_summary_cases: its cells differ from results.json")
     extra = sorted(p.name for p in FIGS.iterdir() if p.stem not in FIGURES and p.name != "README.md")

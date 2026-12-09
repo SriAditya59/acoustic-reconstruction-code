@@ -1,4 +1,4 @@
-"""Stage 1 EKF on our own solver.
+"""The EKF on data from this solver.
     python -m pytest parameter_ekf/tests/test_ekf.py -q
 """
 
@@ -99,7 +99,7 @@ def test_jacobian_matches_full_finite_difference(truth_1):
     assert np.max(np.abs(F[:m.nq, m.i_b])) > 1e-4
 
 
-# --- identifiability (adapted from the pre-reorg scripts/identifiability_and_stability.py, in git at 4999fee)
+# --- identifiability
 
 def test_mics_separate_a_open_loop(truth_1):
     cfg, tg, sg, tr = truth_1
@@ -194,7 +194,7 @@ def test_badly_shaped_bias_is_refused(truth_1):
         f.step(ob["t_obs"][0], ob["y_obs"][0])
 
 
-# --- MSE of c(x), the metric Victor reports ---------------------------------
+# --- MSE of c(x), the metric Barrero reports ---------------------------------
 
 def test_mse_c_by_hand():
     """MSE_c against values worked out by hand.
@@ -219,7 +219,7 @@ def test_mse_c_by_hand():
 
 def test_mse_ab_is_victors_parameter_metric():
     """mse_ab is 0.5 (da^2 + db^2): (1.3, -0.5) against (1.2, -0.4) gives 0.01.
-    His published 5.677e-4 comes from this formula, not from mse_c."""
+    Barrero's published 5.677e-4 comes from this formula, not from mse_c."""
     assert E.mse_ab(1.3, -0.5, 1.2, -0.4) == pytest.approx(0.01, rel=1e-12)
     assert E.mse_ab(1.2, -0.4, 1.2, -0.4) == 0.0
     # same pair, different metrics: 0.01 vs 0.01 * 101 / 300
@@ -323,7 +323,7 @@ def test_crlb_on_a_known_linear_model():
 
 def test_two_parameter_run_reproduces_results_json(tmp_path, monkeypatch):
     """The default (a, b) filter is unchanged by the configurable parameter set: run_ekf.py
-    --t-stop 5, every other setting at its default, gives Stage 1 t = 5 of results.json exactly."""
+    --t-stop 5, every other setting at its default, gives the stored exact-model t = 5 result of results.json exactly."""
     import json
     from parameter_ekf.runs import run_ekf
     monkeypatch.setattr(sys, "argv", ["run_ekf.py", "--t-stop", "5", "--outdir", str(tmp_path)])

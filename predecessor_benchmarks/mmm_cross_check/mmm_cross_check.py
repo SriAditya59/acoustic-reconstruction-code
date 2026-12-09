@@ -1,18 +1,18 @@
-"""MMM cross-check: run src/mmm.py (unchanged) on the cases the project notes quote.
+"""MMM cross-check: run mmm.py (unchanged) on the cases behind the two recorded MMM numbers.
 
     python predecessor_benchmarks/mmm_cross_check/mmm_cross_check.py            # ~10 min
     python predecessor_benchmarks/mmm_cross_check/mmm_cross_check.py --quick    # T = 50, smoke only
 
-Two MMM numbers circulate: 21 % (v1-v3 README, "Junting's configuration") and
-48-51 % (the 2026-09-22 note TUESDAY_22-09.md, in git at 4999fee; Victor's c(x) duct). This scores MMM on:
+Two MMM reflection errors had been recorded earlier in the project: 21 % for the duct
+of Yao et al. and 48-51 % for Barrero's c(x) duct. This scores MMM on:
 
-  J    Junting's duct: c = 1, M = 0, orifice outlet, broadband forcing, T = 200,
-       her 10 mics (0.02 .. 0.92). The v3 "21 %" case.
-  V    Victor's duct at M = 0: c = 1.2 - 0.4x, his forcing record, T = 200,
-       baekf mics, 10 / 5 / 3 mics. The noted "51.5 / 48.1 %" case.
-  S1   the Stage-1 EKF configuration (c = 1.2 - 0.4x, M = 0, broadband seed 2026,
-       baekf mics), at T = 200.
-  V63  Victor's 6.3 configuration (same c, M = 0.15, thesis mics), at T = 200.
+  J    the duct of Yao et al.: c = 1, M = 0, orifice outlet, broadband forcing, T = 200,
+       their 10 mics (0.02 .. 0.92). The "21 %" case.
+  V    Barrero's duct at M = 0: c = 1.2 - 0.4x, his forcing record, T = 200,
+       baekf mics, 10 / 5 / 3 mics. The "51.5 / 48.1 %" case.
+  S1   the setting of the exact-model EKF runs (c = 1.2 - 0.4x, M = 0, broadband
+       seed 2026, baekf mics), at T = 200.
+  V63  Barrero's section 6.3 setting (same c, M = 0.15, thesis mics), at T = 200.
   S1_T20, V63_T20   MMM on the T = 20 truth files the EKF actually used, to
        show whether a 20-unit record can be scored at all.
 
@@ -21,13 +21,13 @@ Metrics, for each case:
              orifice model (Yao & Silva eq. 28): the metric of both 21 % and 51.5 %.
              The same metric for R from the full field at the outlet is the anchor:
              it says how well R can be measured at all on that record.
-  accuracy   Junting's eta = 1 - RMSE / RMS_ref of the MMM-reconstructed p and u
-             fields over the last 12.5 % of the record (t = 175-200 at T = 200, her
-             window), noise-free and with 10 dB SNR white noise on the mics.
+  accuracy   the eta = 1 - RMSE / RMS_ref of Yao et al. for the MMM-reconstructed p
+             and u fields over the last 12.5 % of the record (t = 175-200 at T = 200,
+             their window), noise-free and with 10 dB SNR white noise on the mics.
   MSE_c, RMS_c, a/b error: not defined. MMM takes c as a given constant (here
              the duct mean) and estimates no c(x); there is nothing to score.
 
-MMM uses c = mean c and no mean flow in every case, as in that benchmark.
+MMM uses c = mean c and no mean flow in every case, as in the earlier benchmark.
 Writes results/mmm_cross_check/mmm_cross_check/{mmm_cross_check.json, PROVENANCE.json}.
 """
 
@@ -56,7 +56,7 @@ GAMMA = 1.4
 MICS_JUNTING = (0.02, 0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92)
 MICS_BAEKF = (0.02, 0.12, 0.22, 0.34, 0.44, 0.56, 0.66, 0.78, 0.88, 1.0)
 MICS_THESIS = (0.02, 0.12, 0.22, 0.34, 0.44, 0.54, 0.66, 0.76, 0.86, 0.98)
-SUBSETS = {10: list(range(10)), 5: [0, 2, 4, 7, 9], 3: [0, 4, 9]}   # as in the 2026-09-22 note
+SUBSETS = {10: list(range(10)), 5: [0, 2, 4, 7, 9], 3: [0, 4, 9]}   # as in the earlier benchmark
 
 
 def rel_complex_error(R, R_ref, m):
@@ -64,7 +64,7 @@ def rel_complex_error(R, R_ref, m):
 
 
 def snr_noise(p_mics, snr_db, seed):
-    """White Gaussian noise at the given SNR, per mic (Junting section 4.1)."""
+    """White Gaussian noise at the given SNR, per mic (Yao et al., section 4.1)."""
     rng = np.random.default_rng(seed)
     power = np.mean(p_mics ** 2, axis=1, keepdims=True)
     return rng.normal(size=p_mics.shape) * np.sqrt(power / 10 ** (snr_db / 10))
@@ -102,7 +102,7 @@ def score(name, x, t, p, u, c_x, mics, k0, band, he_max=3.0, subsets=(10,),
         rec["mmm"][n] = dict(mics=[float(v) for v in x[sel]],
                              R_err=rel_complex_error(R_m, tools.reflection(he_m), mm),
                              cond_median=float(np.median(cond[mm])), n_freq=int(mm.sum()))
-    # Junting's field accuracy, 10 mics, scored over the last window_frac of the record
+    # field accuracy as defined by Yao et al., 10 mics, scored over the last window_frac of the record
     tw = t[k0:] - t[k0]
     ks = t[k0:] >= t[-1] * (1.0 - window_frac) - 1e-9
     for tag, pm in (("no_noise", p[idx, k0:]),
@@ -145,7 +145,7 @@ def case_cx(name, T, mach, mics, forcing, subsets=(10,)):
 
 def filter_truth(mach):
     """The T = 20 truth of the filter runs (51 nodes, orifice outlet, bb_s2026_r0.2), made by
-    run_ekf.py's own truth function: Stage 1 at M = 0, figures 30-51 at M = 0.15. Kept in OUT."""
+    run_ekf.py's own truth function: the exact-model runs at M = 0, figures 30-51 at M = 0.15. Kept in OUT."""
     from argparse import Namespace
     from parameter_ekf.runs import run_ekf
     path = OUT / ("truth_M%g_T20.npz" % mach)

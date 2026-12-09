@@ -1,4 +1,4 @@
-"""Junting's reference solver: constant c, no mean flow, SBP-SAT + RK4.
+"""Reference solver of Yao et al.: constant c, no mean flow, SBP-SAT + RK4.
 
     p_t = -gamma u_x
     u_t = -(c^2/gamma) p_x
@@ -13,7 +13,7 @@ the incoming characteristic, which is also what the physics wants.
                 impedance -> g = R(s) f, the orifice model
 
 The impedance outlet is a reflection filter, not an ODE on the boundary
-pressure. The June version imposed Z(s) as a 2nd-order ODE for p at the last
+pressure. An earlier version imposed Z(s) as a 2nd-order ODE for p at the last
 node, which prescribes the full state instead of the incoming characteristic
 and fights the SAT for that node until the energy runs away. Here
 
@@ -38,11 +38,11 @@ from acoustic_solver.src.forcing_plotting import ForcingInterpolator
 @dataclass
 class SolverConfig:
     L: float = 1.0
-    nx: int = 51            # matches Junting
+    nx: int = 51            # as in Yao et al.
     gamma: float = 1.4
     c: float = 1.0
 
-    T: float = 200.0        # matches Junting
+    T: float = 200.0        # as in Yao et al.
     cfl: float = 0.2
     save_dt: float = 0.005
 

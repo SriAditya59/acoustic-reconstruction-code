@@ -98,7 +98,7 @@ def test_forcing_is_band_limited():
     assert out_band / in_band < 5e-3
 
 
-# --- junting's reference solver
+# --- reference solver of Yao et al.
 def test_anechoic_duct_reproduces_the_travelling_wave():
     """End-to-end physics check, short but complete."""
     cfg = SolverConfig(nx=101, T=12.0, cfl=0.2, save_dt=0.01, outlet="anechoic")
@@ -123,7 +123,7 @@ def test_anechoic_outlet_produces_no_upstream_wave():
 
 
 def test_impedance_outlet_is_stable():
-    """The June blow-up case. Must stay bounded now."""
+    """The case where an earlier outlet treatment blew up. Must stay bounded."""
     cfg = SolverConfig(nx=51, T=40.0, cfl=0.2, save_dt=0.02, outlet="impedance")
     res = solve(cfg, verbose=False)
     assert np.all(np.isfinite(res.energy_t))
@@ -184,8 +184,7 @@ def test_constant_c_produces_no_upstream_wave_at_all(mach):
 def test_variable_c_outlet_absorbs_but_medium_backscatters(mach):
     """With dc/dx the outlet still absorbs (g ~ 1e-7 at the last node) but g is
     not zero inside the duct: the gradient scatters sound backwards. Physics,
-    not an artefact, and it kills the exact decoupling. Worth a paragraph in
-    the thesis.
+    not an artefact, and it removes the exact decoupling.
     """
     cfg = MachConfig(nx=101, T=12.0, c_profile="linear", mach=mach,
                      outlet="anechoic", save_dt=0.01)
@@ -269,7 +268,7 @@ def test_solver_agrees_between_placements_at_constant_c():
 def test_energy_decays_monotonically_for_uniform_mean_flow(cprof, mach):
     """Pulse, no forcing. Energy can only leave through the boundaries, so E
     must not rise at any step. A positive step is numerical energy production,
-    which is what destroyed the June runs."""
+    which is what made an earlier version of the solver blow up."""
     cfg = MachConfig(nx=201, T=3.0, cfl=0.2, save_dt=0.002,
                      c_profile=cprof, mach=mach, mach_mode="uniform",
                      outlet="anechoic")
@@ -439,7 +438,7 @@ def test_forcing_band_tracks_a_narrowband_signal():
     x = np.sin(2 * np.pi * 0.5 * t) + 0.001 * rng.standard_normal(t.size)
     lo, hi = tools.forcing_band(x, dt)
     assert lo <= 0.5 <= hi
-    assert hi < 1.5                       # must NOT stretch to Junting's 2.2
+    assert hi < 1.5                       # must NOT stretch to the 2.2 of Yao et al.
 
 
 def test_forcing_band_floors_the_low_end():
@@ -450,10 +449,10 @@ def test_forcing_band_floors_the_low_end():
     assert lo >= 0.1
 
 
-# --- audit of victor's scheme
+# --- Barrero's scheme
 def test_c2_placements_differ_only_through_the_gradient_of_c_squared():
-    """Bookkeeping, not a verdict. Settled 19 Aug 2026: c^2 goes inside the
-    gradient, as Victor coded it."""
+    """Bookkeeping, not a verdict: c^2 goes inside the gradient, as Barrero
+    coded it."""
     res = vic.c2_placement_comparison()          # c = 1.2 - 0.4 x
     assert res["max_abs_difference"] > 0.1       # they genuinely differ
     assert res["max_abs_dudt_pressure_based"] < 1e-12
@@ -468,7 +467,7 @@ def test_c2_placements_coincide_for_constant_c():
 
 
 def test_victor_derivative_matrix_is_not_sbp():
-    """His one-sided closures break SBP, so no energy estimate exists."""
+    """Barrero's one-sided closures break SBP, so no energy estimate exists."""
     nx, dx = 51, 1.0 / 50
     D = vic.build_victor_D(nx, dx)
     H = np.eye(nx) * dx                       # the natural trapezoid-ish norm

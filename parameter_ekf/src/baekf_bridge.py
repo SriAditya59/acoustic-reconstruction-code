@@ -1,4 +1,4 @@
-"""Turn a run of our solver into the truth dict Victor's BaEKF notebook builds by hand."""
+"""Turn a run of our solver into the truth dict Barrero's BaEKF notebook builds by hand."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def resample_to_grid(t_src, field, t_dst):
 
 def observation_noise(y_true, std_obs: float = 0.02, seed: int = 0,
                       scaling: str = "global"):
-    """Victor scales by one global max; R0 is built from per-channel maxima.
+    """Barrero scales by one global max; R0 is built from per-channel maxima.
 
     Quiet channels therefore carry more noise than R assumes. 'global'
     reproduces that, 'per_channel' removes it.

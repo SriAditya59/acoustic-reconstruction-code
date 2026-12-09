@@ -1,4 +1,4 @@
-"""The bridge from our solver to Victor's BaEKF truth dict.
+"""The bridge from this solver to the truth dict of Barrero's BaEKF.
     python -m pytest parameter_ekf/tests/test_baekf_plugin.py -q
 """
 
@@ -126,7 +126,7 @@ def test_per_channel_scaling_quietens_the_quiet_channels():
     y = _chirp_field(nt=20001, t_stop=4.0)[1][[1, 20], :].T * np.array([1.0, 0.01])
     g = observation_noise(y, 0.02, 3, "global").std(axis=0)
     pc = observation_noise(y, 0.02, 3, "per_channel").std(axis=0)
-    assert np.isclose(g[0], g[1], rtol=0.1)          # victor: same noise everywhere
+    assert np.isclose(g[0], g[1], rtol=0.1)          # Barrero: same noise everywhere
     assert pc[1] < 0.05 * pc[0]                      # per-channel tracks the signal
     assert np.isclose(pc[0], g[0], rtol=0.1)         # loudest channel is unchanged
 

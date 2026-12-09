@@ -5,12 +5,12 @@ Verification of the new solver: variable c(x), varying Mach, energy-stable SBP-S
 With c and ubar both varying there is no analytical solution, so verification
 leans on structure instead, in decreasing order of what each handle proves:
     A  collapse       switch the new physics off and the predecessors' cases
-                      must come back exactly. Load-bearing.
+                      must come back exactly. The most important check.
     B  wave speed     uniform M, constant c -> speed exactly 1 + M.
     C  energy         no forcing, one pulse. The sign of the exchange term is
                       predicted from the continuous identity, then measured.
     D  convergence    error must fall at ~3rd order with the full physics on.
-    E  Victor audit   quantify the c^2 placement and the time integrator.
+    E  Barrero's scheme  quantify the c^2 placement and the time integrator.
     F  the new case   variable c and variable M with the orifice outlet. No
                       reference exists, so: stability, coherent spectra, and a
                       sensible drift away from the no-flow R.
@@ -97,7 +97,7 @@ def main(quick: bool = False):
     coll = {}
     base = dict(nx=51, T=T, save_dt=0.01, outlet="anechoic")
 
-    # A1: M = 0, c = 1 -> Junting's system, which has an analytical solution.
+    # A1: M = 0, c = 1 -> the system of Yao et al., which has an analytical solution.
     r_j = solve_mach(MachConfig(c_profile="constant", mach=0.0, **base),
                      forcing_fn=fn, verbose=False)
     Xg, Tg = np.meshgrid(r_j.x, r_j.t, indexing="ij")
@@ -115,7 +115,7 @@ def main(quick: bool = False):
     print(f"   c^2 inside vs outside, at c = 1            : {e_place:.3e}"
           "   (must be round-off)")
 
-    # A3: M = 0, variable c -> Victor's system; the mean-flow terms must switch
+    # A3: M = 0, variable c -> Barrero's system; the mean-flow terms must switch
     #     themselves off exactly.
     r_v = solve_mach(MachConfig(c_profile="linear", mach=0.0, **base),
                      forcing_fn=fn, verbose=False)

@@ -1,4 +1,4 @@
-"""Stage 2B: the ESN bias model.
+"""The ESN bias model.
     python -m pytest bias_aware_ekf/tests/test_bias_esn.py -q
 """
 
@@ -213,7 +213,7 @@ def test_trained_models_are_alive():
 
 def test_dead_bias_raises():
     """assert_bias_live refuses a bias model that never produced anything,
-    which is what Victor's BaEKF did in every run; a live one passes."""
+    which is what Barrero's BaEKF code did in every run; a live one passes."""
     esn = ESN(3, 3, ESNConfig(n_units=20, n_wash=2))
     dead = ESNBias(esn)                      # W_out = 0: b_f = 0 and J = 0
     for k in range(5):

@@ -41,7 +41,7 @@ COMMON = ["--mach", "0.15", "--mach-filter", "0", "--t-stop", "20", "--truth-nx"
           "--forcing", "bandlimited", "--std-obs", "0.02",
           "--report-times", "1,2,5,10,15,20",
           "--p0-state", "0", "--p0-a", "0.25", "--p0-b", "0.25", "--q-param", "0"]
-VICTOR_HE = 0.64            # 99 % of the power of Victor's record (victor_wave600) lies below this
+VICTOR_HE = 0.64            # 99 % of the power of Barrero's record (victor_wave600) lies below this
 
 
 def esn_path(cut):

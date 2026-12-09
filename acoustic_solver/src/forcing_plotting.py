@@ -21,7 +21,8 @@ def smooth_ramp(t: np.ndarray, t_ramp: float) -> np.ndarray:
 
     The duct starts at rest. Forcing that jumps straight to its first random
     value launches a real discontinuity, which converges at ~O(dx^0.5) and
-    hides the ~O(dx^3) of the scheme. Cost me a convergence study stuck at 0.5.
+    hides the ~O(dx^3) of the scheme. An earlier convergence study stalled at order
+    0.5 because of this.
     """
     tau = np.clip(np.asarray(t, dtype=float) / t_ramp, 0.0, 1.0)
     with np.errstate(divide="ignore", over="ignore", invalid="ignore"):

@@ -4,10 +4,10 @@
     u_t = -ubar u_x - ubar_x u - (1/gamma) d(c^2 p)/dx
 
 c^2 sits inside the gradient: the momentum equation differentiates the
-pressure and p' = c(x)^2 rho', so with c varying it cannot come out. Matches
-Victor. Both agree exactly at constant c, which is why nothing in the
-Junting comparison depends on the choice. ubar = 0 gives Victor's system,
-ubar = 0 and c = 1 gives Junting's.
+pressure and p' = c(x)^2 rho', so with c varying it cannot come out. Barrero
+made the same choice. Both placements agree exactly at constant c, so nothing in
+the comparison with Yao et al. depends on it. ubar = 0 gives Barrero's system,
+ubar = 0 and c = 1 that of Yao et al.
 
 Symmetrised so the energy is a plain L2 norm and A is symmetric:
     inside :  P = c p / sqrt(gamma),  U = sqrt(gamma) u
@@ -50,7 +50,7 @@ def c_constant(x, c0: float = 1.0):
 
 
 def c_linear(x, a: float = 1.2, b: float = -0.4):
-    """Victor's profile at a = 1.2, b = -0.4."""
+    """Barrero's profile at a = 1.2, b = -0.4."""
     return a + b * np.asarray(x, dtype=float)
 
 
