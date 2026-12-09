@@ -18,7 +18,7 @@ from acoustic_solver.src.forcing_plotting import (broadband_forcing, ForcingInte
                                   smooth_ramp)
 from predecessor_benchmarks.solver_vs_junting.junting_reference import SolverConfig, solve
 from acoustic_solver.src.acoustic_solver_variable_c_mach import (
-    MachConfig, solve_mach, build_operator, waves_mach, mean_velocity, local_mach,
+    MachConfig, solve_mach, waves_mach, mean_velocity, local_mach,
     c_linear)
 from predecessor_benchmarks.solver_vs_victor import victor_reference as vic
 
@@ -263,79 +263,28 @@ def test_solver_agrees_between_placements_at_constant_c():
     assert np.max(np.abs(out[0] - out[1])) < 1e-12
 
 
-def test_outside_is_the_default_placement():
-    assert MachConfig().c2_placement == "outside"
-
-
-def _acoustic_energy(r, gamma=1.4):
-    """0.5 int (p^2/gamma + gamma u^2/c^2) dx from the saved field."""
-    c = r.c[:, None]
-    e = 0.5 * (r.p ** 2 / gamma + gamma * r.u ** 2 / c ** 2)
-    return np.trapz(e, r.x, axis=0)
-
-
-def test_outside_keeps_the_acoustic_energy_and_inside_does_not():
-    """Pulse at M = 0 on c = 1.2 - 0.4x. The acoustic energy can only leave
-    through the anechoic ends in the outside form. The inside form adds
-    (2 c c_x/gamma) p to u_t and drives it above its start value."""
-    E = {}
-    for place in ("outside", "inside"):
-        cfg = MachConfig(nx=201, T=3.0, cfl=0.2, save_dt=0.005, c_profile="linear",
-                         mach=0.0, c2_placement=place, outlet="anechoic")
-        r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
-        E[place] = _acoustic_energy(r)
-    assert np.max(np.diff(E["outside"])) <= 1e-6 * E["outside"][0]
-    assert np.max(E["inside"]) > 1.01 * E["inside"][0]
-
-
-@pytest.mark.parametrize("mach", [0.0, 0.15, 0.3])
-def test_outside_operator_is_eq_2_4(mach):
-    """rhs of the outside form, mapped back to (p, u), against
-    p_t = -M p_x - gamma u_x, u_t = -M u_x - (c^2/gamma) p_x on smooth fields,
-    away from the boundary rows. Without the ubar (c_x/c) U entry of B0 the u_t
-    error would be max|M (c_x/c) u|, about 0.07 at M = 0.15."""
-    g = 1.4
-    cfg = MachConfig(nx=201, c_profile="linear", mach=mach, outlet="anechoic", T=1.0)
-    op = build_operator(cfg, forcing_fn=ZERO)
-    x, c, M = op.x, op.c, op.ubar
-    p = np.sin(2 * np.pi * x) * np.exp(-x)
-    u = np.cos(3 * np.pi * x)
-    px = (2 * np.pi * np.cos(2 * np.pi * x) - np.sin(2 * np.pi * x)) * np.exp(-x)
-    ux = -3 * np.pi * np.sin(3 * np.pi * x)
-    s = op.sym_scale()
-    dq = op.rhs_forced(s * np.concatenate([p, u, [0.0, 0.0]]), 0.0) / s
-    k = slice(8, cfg.nx - 8)
-    n = cfg.nx
-    assert np.max(np.abs(dq[:n][k] - (-M * px - g * ux)[k])) < 1e-5
-    assert np.max(np.abs(dq[n:2 * n][k] - (-M * ux - (c ** 2 / g) * px)[k])) < 1e-5
-
-
-@pytest.mark.parametrize("cprof,mach,place", [
-    ("constant", 0.0, "outside"), ("linear", 0.0, "outside"),
-    ("linear", -0.2, "outside"), ("linear", 0.2, "inside")])
-def test_energy_decays_monotonically_for_uniform_mean_flow(cprof, mach, place):
-    """Pulse, no forcing, volume term a sink (ubar c_x >= 0 outside,
-    ubar c_x <= 0 inside). Energy can only leave, so E must not rise at any
-    step. A positive step is numerical energy production, which is what made an
-    earlier version of the solver blow up."""
+@pytest.mark.parametrize("cprof,mach", [("constant", 0.0), ("linear", 0.0),
+                                        ("linear", 0.2)])
+def test_energy_decays_monotonically_for_uniform_mean_flow(cprof, mach):
+    """Pulse, no forcing. Energy can only leave through the boundaries, so E
+    must not rise at any step. A positive step is numerical energy production,
+    which is what made an earlier version of the solver blow up."""
     cfg = MachConfig(nx=201, T=3.0, cfl=0.2, save_dt=0.002,
                      c_profile=cprof, mach=mach, mach_mode="uniform",
-                     c2_placement=place, outlet="anechoic")
+                     outlet="anechoic")
     r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
     E = r.energy_t
     assert np.all(np.isfinite(E))
     assert np.max(np.diff(E)) <= 1e-12 * E[0]
 
 
-@pytest.mark.parametrize("mach,place", [(0.2, "outside"), (-0.2, "inside")])
-def test_energy_decays_overall_even_with_the_exchange_term(mach, place):
-    """The identity keeps -ubar int (c_x/c) U^2 dx (outside) or
-    +ubar int (c_x/c) P^2 dx (inside). With c_x < 0 it is a source for positive
-    ubar outside and negative ubar inside, so E can rise locally, but it must
-    still decay overall. Exchange, not instability."""
+def test_energy_decays_overall_even_with_the_exchange_term():
+    """The identity keeps ubar int (c_x/c) P^2 dx. With c_x < 0 a negative ubar
+    makes it a source, so E can rise locally, but it must still decay overall.
+    Exchange, not instability."""
     cfg = MachConfig(nx=201, T=30.0, cfl=0.2, save_dt=0.05,
-                     c_profile="linear", mach=mach, mach_mode="uniform",
-                     c2_placement=place, outlet="anechoic")
+                     c_profile="linear", mach=-0.2, mach_mode="uniform",
+                     c2_placement="inside", outlet="anechoic")
     r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
     E = r.energy_t
     assert np.all(np.isfinite(E))
@@ -346,11 +295,9 @@ def test_energy_decays_overall_even_with_the_exchange_term(mach, place):
 
 def test_nonuniform_mean_flow_exchange_is_small_and_physical():
     """rho*u = const means ubar varies, so a real exchange term appears. It has
-    to be there but tiny. Written for the inside form; the outside form with
-    non-uniform ubar still lacks gamma ubar_x p (module docstring) and is not
-    used in the thesis."""
+    to be there but tiny."""
     cfg = MachConfig(nx=201, T=3.0, cfl=0.2, save_dt=0.002,
-                     c_profile="linear", mach=0.2, c2_placement="inside",
+                     c_profile="linear", mach=0.2,
                      mach_mode="const_mass_flux", outlet="anechoic")
     r = solve_mach(cfg, forcing_fn=ZERO, p0=_gauss(cfg.nx), verbose=False)
     E = r.energy_t
@@ -433,32 +380,27 @@ def test_supersonic_mean_flow_is_refused():
 
 # --- diagnostics
 def test_exchange_sign_matches_the_continuous_identity():
-    """Sign of the exchange is the sign of -ubar * c_x outside, +ubar * c_x inside.
-    For c = 1.2 - 0.4x a positive ubar is a source outside and a sink inside.
+    """Sign of the exchange is the sign of ubar * c_x. For c = 1.2 - 0.4x a
+    positive ubar is a sink, a negative one a source.
 
     Here because I had the sign backwards once, and only a predicted-vs-measured
     disagreement caught it.
     """
     x = np.linspace(0, 1, 51)
     c_x = np.full_like(x, -0.4)
-    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == +1   # source
-    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == -1   # sink
-    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x, "inside") == -1
-    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x, "inside") == +1
+    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == -1   # sink
+    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == +1   # source
     assert tools.exchange_term_sign(np.zeros_like(x), c_x) == 0
     assert tools.exchange_term_sign(np.full_like(x, 0.2), np.zeros_like(x)) == 0
 
 
 def test_unforced_energy_cannot_rise_when_there_is_no_exchange_source():
-    """The decisive test, on the cases where monotone decay is required: the
-    volume term is a sink for ubar c_x >= 0 outside and ubar c_x <= 0 inside."""
-    for cprof, M, mode, place in [("constant", 0.0, "uniform", "outside"),
-                                  ("linear", 0.0, "uniform", "outside"),
-                                  ("linear", -0.2, "uniform", "outside"),
-                                  ("linear", 0.2, "uniform", "inside")]:
+    """The decisive test, on the cases where monotone decay is required."""
+    for cprof, M, mode in [("constant", 0.0, "uniform"),
+                           ("linear", 0.0, "uniform"),
+                           ("linear", 0.2, "uniform")]:
         cfg = MachConfig(nx=51, T=8.0, save_dt=0.05, outlet="anechoic",
-                         c_profile=cprof, mach=M, mach_mode=mode,
-                         c2_placement=place)
+                         c_profile=cprof, mach=M, mach_mode=mode)
         x = np.linspace(0.0, cfg.L, cfg.nx)
         d = tools.unforced_decay(solve_mach, cfg, x, strict=True)
         assert d["passed"], (cprof, M, mode, d)
@@ -509,9 +451,8 @@ def test_forcing_band_floors_the_low_end():
 
 # --- Barrero's scheme
 def test_c2_placements_differ_only_through_the_gradient_of_c_squared():
-    """Barrero's code puts c^2 inside the gradient, D(c^2 p); his thesis and
-    the model here (Eq. 2.4) put it outside. On a uniform p only his form
-    gives a non-zero du/dt."""
+    """Bookkeeping, not a verdict: c^2 goes inside the gradient, as Barrero
+    coded it."""
     res = vic.c2_placement_comparison()          # c = 1.2 - 0.4 x
     assert res["max_abs_difference"] > 0.1       # they genuinely differ
     assert res["max_abs_dudt_pressure_based"] < 1e-12

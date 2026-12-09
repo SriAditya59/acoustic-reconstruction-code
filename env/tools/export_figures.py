@@ -1,4 +1,4 @@
-"""The thesis figures and the data workbook, recomputed from the code and the trained models alone.
+"""The 20 thesis figures and the data workbook, recomputed from the code and the trained models alone.
 
     python env/tools/export_figures.py              # compute what is missing, compare with results.json, draw
     python env/tools/export_figures.py --update     # store the numbers (first run, or a deliberate change)
@@ -109,11 +109,6 @@ FIGURES = {
     "25_solver_anechoic_M015": "As figure 24 with mean flow M = 0.15.",
     "26_solver_impedance_M0": "As figure 24 with the orifice impedance outlet.",
     "27_solver_impedance_M015": "As figure 24 with the orifice impedance outlet and mean flow M = 0.15.",
-    "28_solver_convergence": "Grid convergence of the pressure: c = 1, M = 0 against the exact travelling "
-        "wave, and c = 1.2 - 0.4x, M = 0.2 against a run on 801 nodes. The dotted line has slope three.",
-    "29_operator_spectra": "Eigenvalues of the semi-discrete operators for c = 1.2 - 0.4x, 51 nodes and the "
-        "orifice outlet: Victor's operator and this solver at M = 0 (left, full range), and enlarged near "
-        "the imaginary axis with this solver also at M = 0.15 (right). Positive real parts are growing modes.",
     "30_ekf_pressure": "Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes "
         "M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference.",
     "31_ekf_velocity": "Velocity, as figure 30.",
@@ -133,9 +128,6 @@ FIGURES = {
         "M = 0 shaded orange. Estimating a, b is exact with the right model; the missing mean flow breaks "
         "it, the bias model repairs most of a, b, and with the impedance in the state as well the bias-aware "
         "filter diverges (d0 driven below zero early in every seed; the time is in the table).",
-    "53_bandwidth_sweep": "Parameter error (left; median and range over three noise seeds) and final b "
-        "(right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) "
-        "and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20.",
 }
 FIELD_FIGS = [f for f in FIGURES if f[:2] in ("20", "21", "22", "23", "24", "25", "26", "27",
                                                "30", "31", "32", "40", "41", "42")]
@@ -199,15 +191,12 @@ def case_victor():
         ro = solve_mach(MachConfig(L=VICTOR["L"], nx=VICTOR["nx"], gamma=VICTOR["gamma"], c_profile="linear",
                                    c_a=VICTOR["c_a"], c_b=VICTOR["c_b"], mach=0.0, T=T, cfl=0.2,
                                    save_dt=0.005, outlet="impedance", z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
-                                   z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                                   c2_placement="inside"),  # his form, so only the schemes differ
-                       forcing_fn=fn, verbose=False)
+                                   z1u=VICTOR["z1u"], z2u=VICTOR["z2u"]), forcing_fn=fn, verbose=False)
         rv = vic.solve_victor(nx=VICTOR["nx"], L=VICTOR["L"], T=T, dt=1e-5, gamma=VICTOR["gamma"],
                               c_a=VICTOR["c_a"], c_b=VICTOR["c_b"],
                               forcing_fn=victor_inlet_drive(fn, VICTOR["gamma"], VICTOR["c_a"]),
                               z1p=VICTOR["z1p"], z2p=VICTOR["z2p"], z1u=VICTOR["z1u"], z2u=VICTOR["z2u"],
-                              c2_placement="inside",  # his code's form, D(c^2 p)
-                              integrator="euler", save_dt=0.005, verbose=False)
+                              c2_placement="inside", integrator="euler", save_dt=0.005, verbose=False)
         tv = rv["t"]
         po = np.array([np.interp(tv, ro.t, r) for r in ro.p])
         uo = np.array([np.interp(tv, ro.t, r) for r in ro.u])
@@ -260,21 +249,6 @@ def case_ours(case):
         w = r.t >= 200.0 - WINDOW
         save(f, nums, x=r.x, t=r.t[w], p=r.p[:, w], u=r.u[:, w])
     return load(f)
-
-
-def spectra():
-    """Eigenvalues of Victor's operator (growth = -lambda(A)) and of this solver at M = 0 and 0.15."""
-    from predecessor_benchmarks.solver_vs_victor import victor_scheme_stability as vs
-    f = FIELDS / "operator_spectra.npz"
-    if not f.exists():
-        disc = vs.build_discretisation(vs.DIMX, L=1.0, Rin=0.0, gamma=vs.GAMMA)
-        state = np.concatenate([np.zeros(2 * vs.DIMX + 1), [A_TRUE, B_TRUE]])
-        A_v = vs.build_A_from_state_ab(state, disc, vs.DIMX, *(vs.Z[k] for k in ("z_1p", "z_2p", "z_1u", "z_2u")))
-        ours = {m: np.linalg.eigvals(build_operator(MachConfig(nx=vs.DIMX, c_profile="linear", c_a=A_TRUE,
-                                                               c_b=B_TRUE, mach=m, outlet="impedance",
-                                                               T=1.0)).matrix()) for m in (0.0, 0.15)}
-        save(f, {}, victor=-np.linalg.eigvals(A_v), ours_M0=ours[0.0], ours_M015=ours[0.15])
-    return load(f)[1]
 
 
 # --- filter runs --------------------------------------------------------------
@@ -611,37 +585,6 @@ def draw(plt, name, work, cache):
     if fid in ("24", "25", "26", "27"):
         d = cache[name[len("24_solver_"):]]
         return fp.pair_maps(plt, d["x"], d["t"], d["p"], d["u"])
-    if fid == "28":
-        f = cache["results"]["solver"]["files"]
-        jun = f["solver_vs_junting/junting_case/junting_comparison_report.json"]["convergence"]["levels"]
-        var = f["acoustic_solver/self_verification/v3_verification_report.json"]["D_convergence"][
-            "uniform_mean_flow"]["levels"]
-        fig, ax = fp.figure(plt, 1)
-        a = ax[0, 0]
-        for lv, k, color, mk, label in ((jun, "rel_rms_error_p", SERIES[0], "o", r"$c = 1$, $M = 0$ vs. exact"),
-                                        (var, "rel_err", SERIES[1], "s", r"$c(x)$, $M = 0.2$, vs. 801 nodes")):
-            a.loglog([v["dx"] for v in lv], [v[k] for v in lv], color=color, marker=mk, ms=4, label=label)
-        dx = np.array([v["dx"] for v in jun])
-        a.loglog(dx, jun[0]["rel_rms_error_p"] * (dx / dx[0]) ** 3, color=INK, ls=":", lw=0.8, label="slope 3")
-        a.set_xlabel(r"$\Delta x$ [-]")
-        a.set_ylabel(r"rel. RMS error of $p$ [-]")
-        a.legend(loc="upper left", fontsize=fp.FONT - 2)
-        return fig
-    if fid == "29":
-        d = cache["spectra"]
-        fig, ax = fp.figure(plt, 2)
-        sets = ((d["victor"], SERIES[1], "o", "Victor's operator"), (d["ours_M0"], SERIES[0], "x", "this solver, $M = 0$"),
-                (d["ours_M015"], SERIES[2], "^", "this solver, $M = 0.15$"))
-        for i, a in enumerate(ax[0]):
-            for lam, color, mk, label in sets[:2] if i == 0 else sets:
-                a.plot(lam.real, lam.imag, ls="none", marker=mk, ms=2.5, color=color, label=label)
-            a.axvline(0.0, color=INK, lw=0.6)
-            a.set_xlabel(r"Re$(\lambda)$ [-]")
-        ax[0, 0].set_ylabel(r"Im$(\lambda)$ [-]")
-        ax[0, 1].set_xlim(-1.0, 0.4)
-        fig.legend(*ax[0, 1].get_legend_handles_labels(), loc="outside lower center", ncol=3,
-                   fontsize=fp.FONT - 2)
-        return fig
     if fid in ("30", "31", "40", "41"):
         d = cache["filter"]
         key = "ekf" if fid[0] == "3" else "baekf"
@@ -688,7 +631,7 @@ def draw(plt, name, work, cache):
         tab.scale(1.0, 1.35)
         notes = [r["note"] for r in rows if r.get("note")]
         if notes:
-            a.text(0.5, 0.0, "\n".join(notes), transform=a.transAxes, ha="center", va="bottom",
+            a.text(0.5, 0.0, "; ".join(notes), transform=a.transAxes, ha="center", va="bottom",
                    fontsize=fp.FONT - 1, color=SERIES[7])
         for (r, c), cell in tab.get_celld().items():
             cell.set_edgecolor(INK2)
@@ -701,34 +644,6 @@ def draw(plt, name, work, cache):
             cell.set_facecolor(light[row["matched"]])
             if row["diverged"] and c >= 4:
                 cell.set_text_props(color=SERIES[7], weight="bold")
-        return fig
-    if fid == "53":
-        from acoustic_solver.src.forcing_registry import SWEEP_HE
-        g = cache["results"]["studies"]["bandwidth_sweep"]["files"][
-            "bias_aware_ekf/bandwidth_sweep/summary.json"]["groups"]
-        fig, ax = fp.figure(plt, 2)
-        for bias, color, label in (("off", SERIES[1], "EKF, filter M = 0"), ("on", SERIES[2], "BaEKF, filter M = 0")):
-            rows = [(c, g.get("He%g_prior1_0_%s" % (c, bias))) for c in SWEEP_HE]
-            rows = [(c, r) for c, r in rows if r is not None and "mse_ab" in r]
-            he = np.array([c for c, _ in rows])
-            med = np.array([r["mse_ab"]["median"] for _, r in rows])
-            lo = np.array([r["mse_ab"]["min"] for _, r in rows])
-            hi = np.array([r["mse_ab"]["max"] for _, r in rows])
-            ax[0, 0].errorbar(he, med, yerr=[med - lo, hi - med], color=color, marker="o", ms=3.5, capsize=2,
-                              label=label)
-            ax[0, 1].plot(he, [r["b"]["median"] for _, r in rows], color=color, marker="o", ms=3.5, label=label)
-        ax[0, 1].axhline(B_TRUE, color=INK, ls="--", lw=0.8, label="truth")
-        ax[0, 0].set_yscale("log")
-        ax[0, 0].set_ylabel(r"$\frac{1}{2}[(a - a_t)^2 + (b - b_t)^2]$ [-]")
-        ax[0, 1].set_ylabel(r"$b(t = 20)$, median [-]")
-        for a in ax[0]:
-            a.set_xscale("log")
-            a.set_xticks(SWEEP_HE)
-            a.set_xticklabels(["%g" % c for c in SWEEP_HE])
-            a.minorticks_off()
-            a.set_xlabel(r"forcing cut-off He$_{cut}$ [-]")
-        ax[0, 0].legend(loc="upper left", fontsize=fp.FONT - 2)
-        ax[0, 1].legend(loc="lower left", fontsize=fp.FONT - 2)
         return fig
     if fid == "51":
         d = cache["filter"]
@@ -790,11 +705,9 @@ def summary_rows(doc):
 # data file behind each figure, for --check
 def sources(name):
     fid = name[:2]
-    if fid in ("10", "28", "52", "53"):
-        # drawn from results.json itself; for 52 --check compares its cells instead
+    if fid in ("10", "52"):
+        # 52 is drawn from results.json itself; --check compares its cells instead
         return []
-    if fid == "29":
-        return [FIELDS / "operator_spectra.npz"]
     if fid in ("11", "12"):
         return [FIELDS / "setup.npz"]
     if fid in ("20", "21"):
@@ -852,7 +765,7 @@ def check():
     if dl.get("figures", {}).get("52_summary_cases", {}).get("table") != [r["cells"] for r in summary_rows(doc)]:
         bad.append("52_summary_cases: its cells differ from results.json")
     extra = sorted(p.name for p in FIGS.iterdir() if p.stem not in FIGURES and p.name != "README.md")
-    bad += ["%s: not one of the %d figures" % (e, len(FIGURES)) for e in extra]
+    bad += ["%s: not one of the 19 figures" % e for e in extra]
     if not XLSX.exists():
         bad.append("results/data/generated_data.xlsx missing")
     else:
@@ -889,7 +802,7 @@ def main():
     new["filter_runs"] = filter_numbers(work)
     # the field runs are checked against the stored numbers, never against ones made just now
     new["field_runs"] = gate(work, dl.get("filter_runs") or new["filter_runs"])
-    cache = dict(filter=filter_fields(work), setup=setup_data(work), spectra=spectra(), results=doc)
+    cache = dict(filter=filter_fields(work), setup=setup_data(work), results=doc)
     new["field_runs"]["integrated_squared_error"] = field_errors(cache["filter"])
     new["field_runs"]["squared_error_colour_limits"] = list(error_limits(cache["filter"]))
     nums, cache["junting"] = case_junting()

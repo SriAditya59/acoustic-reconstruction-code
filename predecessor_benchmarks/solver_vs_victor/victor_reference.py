@@ -35,7 +35,7 @@ def solve_victor(nx: int = 51, L: float = 1.0, T: float = 1.0,
                  forcing_fn=None,
                  z1p: float = 3.464, z2p: float = 32.78,
                  z1u: float = 7.588, z2u: float = -0.5931,
-                 c2_placement: str = "inside",     # his code; his thesis writes it outside
+                 c2_placement: str = "inside",
                  integrator: str = "euler",
                  save_dt: float = 0.002,
                  verbose: bool = True):
@@ -131,8 +131,8 @@ def c2_placement_comparison(nx: int = 51, gamma: float = 1.4,
                             c_a: float = 1.2, c_b: float = -0.4):
     """The two placements on a uniform p field.
 
-        density_based  (inside, his code):     du/dt = -(1/gamma) d(c^2 p)/dx
-        pressure_based (outside, thesis Eq. 2.4): du/dt = -(c^2/gamma) dp/dx
+        density_based  (inside ):  du/dt = -(1/gamma) d(c^2 p)/dx
+        pressure_based (outside):  du/dt = -(c^2/gamma) dp/dx
 
     They differ by -(1/gamma) (c^2)_x p, which vanishes at constant c.
     in the density-based form a uniform p is not a uniform rho'.
