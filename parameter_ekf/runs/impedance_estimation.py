@@ -197,12 +197,13 @@ def summarise(outdir):
 
 def at_failure(outdir):
     """D and E side by side at E's last analysis before it diverged (when it did): E's state from
-    diverged.json, D's from its own history at the same instant, per seed, then medians."""
+    diverged.json, D's from its own history at the same instant, per seed, then medians. None if
+    either E finished or D diverged as well."""
     true = dict(a=1.2, b=-0.4)
     rows = {}
     for s in SEEDS:
         de = run_dir(outdir, "E", 0.2, s) / "diverged.json"
-        if not de.exists():
+        if not de.exists() or not (run_dir(outdir, "D", 0.2, s) / "ab_history.npz").exists():
             return None
         dv = json.loads(de.read_text())
         t = dv["t_last_analysis"]

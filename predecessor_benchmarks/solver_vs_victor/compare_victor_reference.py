@@ -92,10 +92,11 @@ def main(quick: bool = False):
     forcing_fn, is_real = load_victor_forcing(T_load)
     report["used_victor_forcing_file"] = is_real
 
-    def cfg_of(T, outlet="impedance", nx=VICTOR["nx"]):
+    # the head-to-head runs (C, E) take his c^2 placement so the two differ only in the scheme
+    def cfg_of(T, outlet="impedance", nx=VICTOR["nx"], c2_placement="outside"):
         return MachConfig(L=VICTOR["L"], nx=nx, gamma=VICTOR["gamma"],
                           c_profile="linear", c_a=VICTOR["c_a"],
-                          c_b=VICTOR["c_b"],
+                          c_b=VICTOR["c_b"], c2_placement=c2_placement,
                           mach=VICTOR["mach"], mach_mode="uniform",
                           T=T, cfl=0.2, save_dt=0.005, outlet=outlet,
                           z1p=VICTOR["z1p"], z2p=VICTOR["z2p"],
@@ -198,7 +199,7 @@ def main(quick: bool = False):
     print("  integrates the signal. Both are run; the corrected one is fair.")
 
     dt_v = 1e-4 if quick else 1e-5          # his convective case uses 1e-5
-    ours = solve_mach(cfg_of(T_victor), forcing_fn=forcing_fn, verbose=False)
+    ours = solve_mach(cfg_of(T_victor, c2_placement="inside"), forcing_fn=forcing_fn, verbose=False)
 
     dforcing = victor_inlet_drive(forcing_fn, VICTOR["gamma"], VICTOR["c_a"])
 
@@ -272,7 +273,7 @@ def main(quick: bool = False):
                               c2_placement="inside",  # his code's form, D(c^2 p)
                               integrator="euler",
                               save_dt=0.05, verbose=False)
-    o_full = solve_mach(cfg_of(T_full), forcing_fn=forcing_fn, verbose=False)
+    o_full = solve_mach(cfg_of(T_full, c2_placement="inside"), forcing_fn=forcing_fn, verbose=False)
 
     # Window-by-window agreement: this is what dates the loss of meaning.
     edges = [(5, 10), (10, 20), (20, 30), (30, 40), (40, 50), (50, 60),

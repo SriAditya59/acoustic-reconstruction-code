@@ -233,8 +233,9 @@ def bounded_energy(t, E, t_skip: float = 0.0) -> dict:
             "passed": bool(finite and np.isfinite(ratio) and ratio < 3.0)}
 
 
-def exchange_term_sign(ubar, c_x) -> int:
-    """Sign of the exchange term in dE/dt = -(flux) + ubar int (c_x/c) P^2 dx.
+def exchange_term_sign(ubar, c_x, c2_placement: str = "outside") -> int:
+    """Sign of the exchange term: dE/dt = -(flux) - ubar int (c_x/c) U^2 dx for c^2
+    outside the gradient (Eq. 2.4), + ubar int (c_x/c) P^2 dx for Barrero's inside form.
 
     Physics, not a leak: a uniform ubar with varying c does not satisfy
     rho ubar = const. Returned as +1 source / -1 sink / 0 none so a test can
@@ -242,7 +243,7 @@ def exchange_term_sign(ubar, c_x) -> int:
     """
     ubar = np.asarray(ubar, float)
     c_x = np.asarray(c_x, float)
-    val = float(np.mean(ubar * c_x))
+    val = float(np.mean(ubar * c_x)) * (-1.0 if c2_placement == "outside" else 1.0)
     if abs(val) < 1e-14:
         return 0
     return 1 if val > 0 else -1

@@ -171,7 +171,7 @@ def main(quick: bool = False):
         c_arr = cfg.build_c(x)
         ub = mean_velocity(x, c_arr, M, mode, mach_b=mb)
         c_x = np.gradient(c_arr, x)
-        sign = tools.exchange_term_sign(ub, c_x)
+        sign = tools.exchange_term_sign(ub, c_x, cfg.c2_placement)
 
         # PREDICT first, then measure.  Where the base flow supplies energy
         # (sign = +1) a strict monotone-decay test would be wrong: the growth
@@ -197,10 +197,10 @@ def main(quick: bool = False):
     print(f"   -> {'PASS' if rep['C_energy']['passed'] else 'FAIL'}")
     print("   With no forcing there is no NUMERICAL energy source, so every")
     print("   'none' or 'sink' case must decay monotonically to machine")
-    print("   precision -- and does. The 'source' case (u_bar < 0 against")
-    print("   dc/dx < 0) is PREDICTED to gain energy by")
-    print("     dE/dt = -(flux) + u_bar * int (c_x/c) P^2 dx,")
-    print("   and it does. Every sign was predicted before it was measured.")
+    print("   precision. A 'source' case (u_bar > 0 with dc/dx < 0) is")
+    print("   PREDICTED to gain energy by")
+    print("     dE/dt = -(flux) - u_bar * int (c_x/c) U^2 dx,")
+    print("   and is checked for it. Every sign is predicted before it is measured.")
 
     # -------------------------------------------------------------------- D
     print("\n[D]  GRID CONVERGENCE")

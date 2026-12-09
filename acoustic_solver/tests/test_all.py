@@ -433,16 +433,18 @@ def test_supersonic_mean_flow_is_refused():
 
 # --- diagnostics
 def test_exchange_sign_matches_the_continuous_identity():
-    """Sign of the exchange is the sign of ubar * c_x. For c = 1.2 - 0.4x a
-    positive ubar is a sink, a negative one a source.
+    """Sign of the exchange is the sign of -ubar * c_x outside, +ubar * c_x inside.
+    For c = 1.2 - 0.4x a positive ubar is a source outside and a sink inside.
 
     Here because I had the sign backwards once, and only a predicted-vs-measured
     disagreement caught it.
     """
     x = np.linspace(0, 1, 51)
     c_x = np.full_like(x, -0.4)
-    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == -1   # sink
-    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == +1   # source
+    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x) == +1   # source
+    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x) == -1   # sink
+    assert tools.exchange_term_sign(np.full_like(x, +0.2), c_x, "inside") == -1
+    assert tools.exchange_term_sign(np.full_like(x, -0.2), c_x, "inside") == +1
     assert tools.exchange_term_sign(np.zeros_like(x), c_x) == 0
     assert tools.exchange_term_sign(np.full_like(x, 0.2), np.zeros_like(x)) == 0
 
