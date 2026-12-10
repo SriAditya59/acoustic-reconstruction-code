@@ -35,7 +35,7 @@ def git_state():
 
 
 def repo_relative(arg):
-    """An argument that is an absolute path inside the repository, made relative to its root
+    """An argument that is an absolute path within the repository, made relative to its root
     ('/'-separated); any other argument unchanged."""
     p = Path(arg)
     if not p.is_absolute():
@@ -50,7 +50,7 @@ def write_provenance(outdir, argv, t_start=None, extra=None, git=None,
                      name="PROVENANCE.json"):
     """Write outdir/PROVENANCE.json. argv is sys.argv of the producing run;
     t_start (time.time() at launch) gives the wall time; git is git_state()
-    taken at launch (default: now, which is wrong if the tree changed since). Paths inside
+    taken at launch (default: now, which is wrong if the tree changed since). Paths within
     the repository are stored relative to its root."""
     sha, dirty = git_state() if git is None else git
     argv = [repo_relative(a) for a in argv]
