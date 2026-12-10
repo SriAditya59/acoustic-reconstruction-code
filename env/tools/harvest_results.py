@@ -67,7 +67,10 @@ SOLVER_FILES = ("solver_vs_junting/collapse/collapse.json",
 
 
 def rel(p):
-    """Path relative to results/, '/'-separated; the open-loop check under its new name."""
+    """Path relative to results/, '/'-separated; the open-loop check under its new name. A file
+    outside results/ (a study folder filed with --add-study) is named relative to the repository root."""
+    if not p.is_relative_to(RES):
+        return p.relative_to(ROOT).as_posix()
     r = p.relative_to(RES).as_posix()
     return r.replace(OPENLOOP_OLD, OPENLOOP_NEW, 1) if r.startswith(OPENLOOP_OLD) else r
 

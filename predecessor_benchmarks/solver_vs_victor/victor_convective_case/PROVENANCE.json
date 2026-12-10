@@ -1,0 +1,13 @@
+{
+  "git_sha": "2d9a16b63ee72f0d1fb4be2cadf4daaa7cc11c8a",
+  "git_dirty": false,
+  "command": "python.exe predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py",
+  "argv": [
+    "predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py"
+  ],
+  "utc": "2026-12-10T08:39:47+00:00",
+  "python": "3.12.9",
+  "numpy": "1.26.4",
+  "hostname": "DESKTOP-I38R235",
+  "wall_seconds": 132.85
+}

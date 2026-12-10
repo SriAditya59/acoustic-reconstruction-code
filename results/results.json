@@ -41804,6 +41804,238 @@
     "hostname": "DESKTOP-I38R235",
     "wall_seconds": 0.33
    }
+  },
+  "solver_vs_victor_convective": {
+   "runs": [],
+   "files": {
+    "predecessor_benchmarks/solver_vs_victor/victor_convective_case/report.json": {
+     "config": {
+      "L": 1.0,
+      "nx": 51,
+      "gamma": 1.4,
+      "c_a": 1.2,
+      "c_b": -0.4,
+      "mach": 0.15,
+      "z1p": 3.464,
+      "z2p": 32.78,
+      "z1u": 7.588,
+      "z2u": -0.5931,
+      "mach_meaning": "constant mean velocity 0.15 in both schemes",
+      "forcing_key": "victor_wave600",
+      "his_dt": 1e-05,
+      "save_dt": 0.005,
+      "his_inlet_drive": "2 (gamma/c0) ds/dt (victor_inlet_drive), as in the M = 0 comparison",
+      "ours": {
+       "scheme": "SBP(4,2)-SAT, RK4, CFL 0.2",
+       "mach_mode": "uniform"
+      }
+     },
+     "headtohead_t20": {
+      "p": {
+       "correlation": 0.9900350124902363,
+       "amplitude_ratio": 1.177236578518325,
+       "rel_rms_difference": 0.24382758565179666,
+       "max_abs_his": 1.3412933240305394,
+       "max_abs_ours": 1.0624211006607491
+      },
+      "u": {
+       "correlation": 0.6449440326594097,
+       "amplitude_ratio": 1.151409381078381,
+       "rel_rms_difference": 1.3727441100826774,
+       "max_abs_his": 1.4378814627828571,
+       "max_abs_ours": 0.9361663567256225
+      },
+      "as_coded_b0_equals_s": {
+       "p": {
+        "correlation": 0.02450802838960696,
+        "amplitude_ratio": 0.010431684867451788,
+        "rel_rms_difference": 1.0771764409110147,
+        "max_abs_his": 0.549465430250169,
+        "max_abs_ours": 1.0624211006607491
+       }
+      }
+     },
+     "windows": [
+      {
+       "t_from": 5,
+       "t_to": 10,
+       "p": {
+        "correlation": 0.9947839859738112,
+        "amplitude_ratio": 1.1119444093543525,
+        "rel_rms_difference": 0.15978593915083267,
+        "max_abs_his": 0.8988714107819679,
+        "max_abs_ours": 0.7942939386831747
+       },
+       "u": {
+        "correlation": 0.2002034909725273,
+        "amplitude_ratio": 0.2665016988786092,
+        "rel_rms_difference": 1.4963180991918832,
+        "max_abs_his": 0.8132069067871389,
+        "max_abs_ours": 0.5638540427158655
+       }
+      },
+      {
+       "t_from": 10,
+       "t_to": 20,
+       "p": {
+        "correlation": 0.9951436065926864,
+        "amplitude_ratio": 1.1751839456574018,
+        "rel_rms_difference": 0.21024195934502568,
+        "max_abs_his": 1.213692614862328,
+        "max_abs_ours": 1.0612722762974631
+       },
+       "u": {
+        "correlation": 0.710070054672254,
+        "amplitude_ratio": 1.20789800540147,
+        "rel_rms_difference": 1.2157034292232365,
+        "max_abs_his": 1.4378814627828571,
+        "max_abs_ours": 0.9361663567256225
+       }
+      },
+      {
+       "t_from": 20,
+       "t_to": 30,
+       "p": {
+        "correlation": 0.9908529892455187,
+        "amplitude_ratio": 1.1781340050609677,
+        "rel_rms_difference": 0.23974259434776662,
+        "max_abs_his": 1.685712321710586,
+        "max_abs_ours": 1.330758240642743
+       },
+       "u": {
+        "correlation": 0.8182345981361304,
+        "amplitude_ratio": 1.6880311283560867,
+        "rel_rms_difference": 1.3711210979946253,
+        "max_abs_his": 1.5232636456479112,
+        "max_abs_ours": 0.7970237010103105
+       }
+      },
+      {
+       "t_from": 30,
+       "t_to": 40,
+       "p": {
+        "correlation": 0.9241683014766623,
+        "amplitude_ratio": 1.1764221805182615,
+        "rel_rms_difference": 0.5172651543660399,
+        "max_abs_his": 2.41605295851386,
+        "max_abs_ours": 1.427247551234974
+       },
+       "u": {
+        "correlation": 0.6822884741406465,
+        "amplitude_ratio": 1.1681970431012987,
+        "rel_rms_difference": 1.2629916922179358,
+        "max_abs_his": 1.936429765972969,
+        "max_abs_ours": 0.8878334553704176
+       }
+      },
+      {
+       "t_from": 40,
+       "t_to": 50,
+       "p": {
+        "correlation": 0.23410317238843956,
+        "amplitude_ratio": 1.1802388068948109,
+        "rel_rms_difference": 4.904750218035704,
+        "max_abs_his": 24.840216795951797,
+        "max_abs_ours": 1.6219870385827975
+       },
+       "u": {
+        "correlation": 0.19824715311836708,
+        "amplitude_ratio": 1.0911244227514094,
+        "rel_rms_difference": 5.395388543556007,
+        "max_abs_his": 21.48272819012077,
+        "max_abs_ours": 1.0071523225602013
+       }
+      },
+      {
+       "t_from": 50,
+       "t_to": 60,
+       "p": {
+        "correlation": 0.02907092935253527,
+        "amplitude_ratio": 1.1730266477777342,
+        "rel_rms_difference": 40.333820925762254,
+        "max_abs_his": 227.8556080026807,
+        "max_abs_ours": 2.099419358460118
+       },
+       "u": {
+        "correlation": 0.0278245130918639,
+        "amplitude_ratio": 1.559932303696021,
+        "rel_rms_difference": 56.04432894171439,
+        "max_abs_his": 187.0738518043157,
+        "max_abs_ours": 1.2045086059388754
+       }
+      }
+     ],
+     "whole_run": {
+      "t_from": 0.0,
+      "t_to": 200.0,
+      "p": {
+       "correlation": -7.487086982813304e-07,
+       "amplitude_ratio": -9415928387.67952,
+       "rel_rms_difference": 1.2576224116660986e+16,
+       "max_abs_his": 2.4912514489191245e+17,
+       "max_abs_ours": 2.193162740140575
+      },
+      "u": {
+       "correlation": -8.511341385860073e-07,
+       "amplitude_ratio": -14115294724.11464,
+       "rel_rms_difference": 1.6584101241156226e+16,
+       "max_abs_his": 2.0356769058930406e+17,
+       "max_abs_ours": 1.2045086059388754
+      }
+     },
+     "long_run": {
+      "T": 200.0,
+      "his_blew_up": false,
+      "his_blowup_time": null,
+      "his_t_end": 200.0,
+      "his_energy_end": 3.6941765280965626e+33,
+      "ours_energy_end": 0.07959600952864451,
+      "ours_energy_end_solver_norm": 0.09133804974146804,
+      "his_max_abs_p": 2.4912514489191245e+17,
+      "ours_max_abs_p": 2.19321135592262,
+      "his_log_energy_slope": 0.44896435064780454,
+      "energy_norm": "0.5 sum(p^2/gamma + gamma u^2/c^2) dx at the last saved instant, both"
+     },
+     "eigenvalues": {
+      "his_M015": {
+       "max_real_part": 0.19865209105144288,
+       "n_modes": 103,
+       "n_unstable_modes": 25,
+       "max_growth_with_euler_dt": 0.24814455393527282
+      },
+      "his_M0": {
+       "max_real_part": 0.19327215407536258,
+       "n_modes": 103,
+       "n_unstable_modes": 22,
+       "max_growth_with_euler_dt": 0.2318844787734338
+      },
+      "ours_M015": {
+       "max_real_part": -0.23188364593476507,
+       "n_modes": 104,
+       "n_unstable_modes": 0
+      },
+      "ours_M0": {
+       "max_real_part": -0.26045412710184834,
+       "n_modes": 104,
+       "n_unstable_modes": 0
+      },
+      "note": "his: eigenvalues of -A (dQ/dt = b - A Q); ours: of the semi-discrete operator; max_growth_with_euler_dt: ln|1 + dt lambda| / dt at dt = 1e-5"
+     }
+    }
+   },
+   "provenance": {
+    "git_sha": "2d9a16b63ee72f0d1fb4be2cadf4daaa7cc11c8a",
+    "git_dirty": false,
+    "command": "python.exe predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py",
+    "argv": [
+     "predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py"
+    ],
+    "utc": "2026-12-10T08:39:47+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 132.85
+   }
   }
  },
  "models": {
@@ -68046,6 +68278,10 @@
    "53_bandwidth_sweep": {
     "file": "results/figures/53_bandwidth_sweep.pdf",
     "caption": "Parameter error (left; median and range over three noise seeds) and final b (right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20."
+   },
+   "60_solver_victor_convective_p": {
+    "file": "results/figures/60_solver_victor_convective_p.pdf",
+    "caption": "Pressure at mean flow M = 0.15: Victor's convective scheme (FD6 + explicit Euler, dt = 1e-5, inlet driven by 2(gamma/c0) ds/dt) against ours on his duct (c = 1.2 - 0.4x, constant mean velocity 0.15, orifice outlet, his record victor_wave600), t = 0 to 20, and their difference. Numbers in predecessor_benchmarks/solver_vs_victor/victor_convective_case/report.json."
    }
   }
  },
@@ -68533,6 +68769,8 @@
   "acoustic_solver/static_state/PROVENANCE.json": "/studies/static_state/provenance",
   "acoustic_solver/static_state/static_state.json": "/studies/static_state/files/acoustic_solver~1static_state~1static_state.json",
   "bias_aware_ekf/openloop_check/openloop.json": "/studies/openloop_check/files/bias_aware_ekf~1openloop_check~1openloop.json",
-  "bias_aware_ekf/openloop_check/PROVENANCE.json": "/studies/openloop_check/provenance"
+  "bias_aware_ekf/openloop_check/PROVENANCE.json": "/studies/openloop_check/provenance",
+  "predecessor_benchmarks/solver_vs_victor/victor_convective_case/PROVENANCE.json": "/studies/solver_vs_victor_convective/provenance",
+  "predecessor_benchmarks/solver_vs_victor/victor_convective_case/report.json": "/studies/solver_vs_victor_convective/files/predecessor_benchmarks~1solver_vs_victor~1victor_convective_case~1report.json"
  }
 }

@@ -136,9 +136,13 @@ FIGURES = {
     "53_bandwidth_sweep": "Parameter error (left; median and range over three noise seeds) and final b "
         "(right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) "
         "and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20.",
+    "60_solver_victor_convective_p": "Pressure at mean flow M = 0.15: Victor's convective scheme (FD6 + "
+        "explicit Euler, dt = 1e-5, inlet driven by 2(gamma/c0) ds/dt) against ours on his duct (c = 1.2 - 0.4x, "
+        "constant mean velocity 0.15, orifice outlet, his record victor_wave600), t = 0 to 20, and their difference. "
+        "Numbers in predecessor_benchmarks/solver_vs_victor/victor_convective_case/report.json.",
 }
 FIELD_FIGS = [f for f in FIGURES if f[:2] in ("20", "21", "22", "23", "24", "25", "26", "27",
-                                               "30", "31", "32", "40", "41", "42")]
+                                               "30", "31", "32", "40", "41", "42", "60")]
 
 
 # --- solver cases -------------------------------------------------------------
@@ -257,6 +261,15 @@ def case_ours(case):
         w = r.t >= 200.0 - WINDOW
         save(f, nums, x=r.x, t=r.t[w], p=r.p[:, w], u=r.u[:, w])
     return load(f)
+
+
+def victor_convective():
+    """Fields of Barrero's convective scheme and ours, t <= 20, written by
+    predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py."""
+    f = FIELDS / "solver_victor_convective_t20.npz"
+    if not f.exists():
+        raise FileNotFoundError("%s: run predecessor_benchmarks/solver_vs_victor/compare_victor_convective.py" % f)
+    return dict(np.load(f))
 
 
 def spectra():
@@ -611,6 +624,10 @@ def draw(plt, name, work, cache):
         ref = "Junting's solver" if fid in ("20", "21") else "Victor's scheme"
         fig, _ = fp.compare_maps(plt, d["x"], d["t"], d["%s_ref" % q], d["%s_ours" % q], (ref, "this solver"), q)
         return fig
+    if fid == "60":
+        d = cache["victor_convective"]
+        fig, _ = fp.compare_maps(plt, d["x"], d["t"], d["p_ref"], d["p_ours"], ("Victor's scheme", "this solver"), "p")
+        return fig
     if fid in ("24", "25", "26", "27"):
         d = cache[name[len("24_solver_"):]]
         return fp.pair_maps(plt, d["x"], d["t"], d["p"], d["u"])
@@ -804,6 +821,8 @@ def sources(name):
         return [FIELDS / "solver_junting_t200.npz"]
     if fid in ("22", "23"):
         return [FIELDS / "solver_victor_t50.npz"]
+    if fid == "60":
+        return [FIELDS / "solver_victor_convective_t20.npz"]
     if fid in ("24", "25", "26", "27"):
         return [FIELDS / ("solver_%s.npz" % name[len("24_solver_"):])]
     return [FIELDS / "filter_fields.npz"]
@@ -892,7 +911,8 @@ def main():
     new["filter_runs"] = filter_numbers(work)
     # the field runs are checked against the stored numbers, never against ones made just now
     new["field_runs"] = gate(work, dl.get("filter_runs") or new["filter_runs"])
-    cache = dict(filter=filter_fields(work), setup=setup_data(work), spectra=spectra(), results=doc)
+    cache = dict(filter=filter_fields(work), setup=setup_data(work), spectra=spectra(),
+                 victor_convective=victor_convective(), results=doc)
     new["field_runs"]["integrated_squared_error"] = field_errors(cache["filter"])
     new["field_runs"]["squared_error_colour_limits"] = list(error_limits(cache["filter"]))
     nums, cache["junting"] = case_junting()
