@@ -3,6 +3,7 @@
 """
 
 import hashlib
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -10,10 +11,16 @@ import pytest
 from acoustic_solver.src.forcing_registry import VICTOR_CSV, check, key_broadband, record
 from parameter_ekf.src import ekf as E
 
+ROOT = Path(__file__).resolve().parents[2]
+
 
 def test_victor_record_is_his_file():
-    """Same bytes as Barrero's record (sha256 in the registry), first value held from t = 0."""
-    assert hashlib.sha256(VICTOR_CSV.read_bytes()).hexdigest().startswith("b42a7f23517")
+    """Byte for byte Barrero's record: the SHA-256 of the file as stored (git keeps it unconverted,
+    .gitattributes) is that of wave_forcing600_1.csv in the manifest of his handover; first value
+    held from t = 0."""
+    manifest = (ROOT / "references" / "victor_original.sha256").read_text().splitlines()
+    want = next(line.split()[0] for line in manifest if line.endswith(" wave_forcing600_1.csv"))
+    assert hashlib.sha256(VICTOR_CSV.read_bytes()).hexdigest() == want
     t, s = record("victor_wave600", 20.0)
     d = np.genfromtxt(VICTOR_CSV, delimiter=",", skip_header=1, usecols=(0, 1))
     assert t[0] == 0.0 and s[0] == d[0, 1]

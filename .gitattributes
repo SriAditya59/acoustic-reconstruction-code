@@ -1,0 +1,2 @@
+# Barrero's forcing records are kept byte for byte (line endings included); never convert them
+references/**/*.csv -text
