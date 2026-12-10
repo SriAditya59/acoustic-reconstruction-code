@@ -21,7 +21,7 @@ scratch (git-ignored) until a number is moved into `results.json`.
 | `forcing` | every forcing key the filter runs used, and the full registry (sha256 of file-backed records) |
 | `solver` | the solver numbers the thesis quotes (collapse, order, reflection, residuals, growth rates) and, under `files`, every solver report verbatim |
 | `filters/<run>` | one entry per filter run: `summary` (a, b, errors, mse_ab, mse_c, mse_c_mics, σ_a, σ_b, innovation/σ, max\|b_f\|, mics, prior, seed, updates, wall time, command) and `files` (report, diverged, PROVENANCE, chunk config, verbatim) |
-| `studies/<name>` | stage1, sweep_mach, sweep_mics, ablation_Q, stage2a, stage2b, bandwidth_sweep (all 24 configurations), openloop, mmm_cross_check, impedance_sensitivity, impedance_estimation, known_ab_mismatch: their run ids and summary files; a new study is filed with `env/tools/harvest_results.py --add-study NAME FOLDER` |
+| `studies/<name>` | stage1, sweep_mach, sweep_mics, ablation_Q, stage2a, stage2b, bandwidth_sweep (all 24 configurations), openloop, mmm_cross_check, impedance_sensitivity, impedance_estimation, known_ab_mismatch, ablation_wall_times, backscatter, static_state, openloop_check: their run ids and summary files; a new study is filed with `env/tools/harvest_results.py --add-study NAME FOLDER` |
 | `models/<id>` | each trained ESN: file, `n_in`, `mic_x`, Mach, forcing, hyperparameters, training summary and provenance |
 | `deliverables` | the 23 figures and X1: solver-case numbers, the 18 filter runs (per seed and medians), the two field runs (reproduction check, integrated squared errors), captions |
 | `headline` | the handful of numbers the thesis leads with |

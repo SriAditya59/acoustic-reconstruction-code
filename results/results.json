@@ -41396,6 +41396,414 @@
     "hostname": "DESKTOP-I38R235",
     "wall_seconds": 56.35
    }
+  },
+  "ablation_wall_times": {
+   "runs": [],
+   "files": {
+    "parameter_ekf/ablation_wall_times/wall_times.json": {
+     "what": "wall times of the Table 6.3 runs: loop (filter only), total = truth + loop (report.json seconds), process wall time (PROVENANCE.json)",
+     "runs": {
+      "A": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1A/files",
+       "assim_dt": 0.01,
+       "q_param": 0.0,
+       "n_updates": 2000,
+       "truth_seconds": 4.478669166564941,
+       "loop_seconds": 48.8935489654541,
+       "total_seconds": 53.37221813201904,
+       "process_wall_seconds": 53.97,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:11:49+00:00"
+      },
+      "B": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1B/files",
+       "assim_dt": 1e-05,
+       "q_param": 0.0,
+       "n_updates": 6000,
+       "truth_seconds": 0.03844451904296875,
+       "loop_seconds": 97.05322265625,
+       "total_seconds": 97.09166717529297,
+       "process_wall_seconds": 97.4,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:13:33+00:00"
+      },
+      "C": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1C/files",
+       "assim_dt": 0.01,
+       "q_param": 5e-06,
+       "n_updates": 2000,
+       "truth_seconds": 0.026666641235351562,
+       "loop_seconds": 47.75341486930847,
+       "total_seconds": 47.78008151054382,
+       "process_wall_seconds": 48.24,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:12:54+00:00"
+      },
+      "D": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1D/files",
+       "assim_dt": 1e-05,
+       "q_param": 5e-06,
+       "n_updates": 6000,
+       "truth_seconds": 0.020521879196166992,
+       "loop_seconds": 92.9900016784668,
+       "total_seconds": 93.01052355766296,
+       "process_wall_seconds": 93.33,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:15:10+00:00"
+      },
+      "C2": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1C2/files",
+       "assim_dt": 0.01,
+       "q_param": 0.5,
+       "n_updates": 2000,
+       "truth_seconds": 0.02576899528503418,
+       "loop_seconds": 39.311684131622314,
+       "total_seconds": 39.33745312690735,
+       "process_wall_seconds": 39.65,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:13:38+00:00"
+      },
+      "D2": {
+       "source": "results.json /filters/parameter_ekf~1ablation_Q~1D2/files",
+       "assim_dt": 1e-05,
+       "q_param": 0.5,
+       "n_updates": 6000,
+       "truth_seconds": 0.019903898239135742,
+       "loop_seconds": 90.17006373405457,
+       "total_seconds": 90.1899676322937,
+       "process_wall_seconds": 90.49,
+       "hostname": "DESKTOP-I38R235",
+       "utc": "2026-12-09T20:15:13+00:00"
+      }
+     }
+    }
+   },
+   "provenance": {
+    "git_sha": "4f9a0ed66f2d9339a3b5098b5fda7e658737a261",
+    "git_dirty": false,
+    "command": "python.exe parameter_ekf/runs/ablation_wall_times.py",
+    "argv": [
+     "parameter_ekf/runs/ablation_wall_times.py"
+    ],
+    "utc": "2026-12-10T08:32:52+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 0.13
+   }
+  },
+  "backscatter": {
+   "runs": [],
+   "files": {
+    "acoustic_solver/backscatter/backscatter.json": {
+     "what": "peak upstream wave |g| over the duct, 8 <= t <= 12, N = 101, M = 0, anechoic outlet",
+     "cases": {
+      "b-0.4": {
+       "c_a": 1.2,
+       "c_b": -0.4,
+       "nx": 101,
+       "mach": 0.0,
+       "outlet": "anechoic",
+       "T": 12.0,
+       "forcing": {
+        "he_cut": 2.33,
+        "amplitude": 0.1,
+        "seed": 2026
+       },
+       "peak_g": 0.003251153044098708,
+       "peak_g_outlet": 5.72644434024272e-07,
+       "rms_f": 0.024420685067547312,
+       "window": [
+        8.0,
+        12.0
+       ]
+      },
+      "b-0.1": {
+       "c_a": 1.2,
+       "c_b": -0.1,
+       "nx": 101,
+       "mach": 0.0,
+       "outlet": "anechoic",
+       "T": 12.0,
+       "forcing": {
+        "he_cut": 2.33,
+        "amplitude": 0.1,
+        "seed": 2026
+       },
+       "peak_g": 0.0007155968202210887,
+       "peak_g_outlet": 4.3592699075500896e-08,
+       "rms_f": 0.026189781668729935,
+       "window": [
+        8.0,
+        12.0
+       ]
+      }
+     },
+     "ratio_peak_g_b04_over_b01": 4.543274861246926,
+     "gradient_ratio": 4.0
+    }
+   },
+   "provenance": {
+    "git_sha": "4f9a0ed66f2d9339a3b5098b5fda7e658737a261",
+    "git_dirty": false,
+    "command": "python.exe acoustic_solver/runs/run_backscatter.py",
+    "argv": [
+     "acoustic_solver/runs/run_backscatter.py"
+    ],
+    "utc": "2026-12-10T08:33:08+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 3.81
+   }
+  },
+  "static_state": {
+   "runs": [],
+   "files": {
+    "acoustic_solver/static_state/static_state.json": {
+     "what": "steady state of a constant inlet push (per unit forcing) and the smallest eigenvalue modulus of the orifice operator, c = 1.2 - 0.4x, N = 51",
+     "cases": {
+      "M0": {
+       "mach": 0.0,
+       "nx": 51,
+       "c_a": 1.2,
+       "c_b": -0.4,
+       "outlet": "impedance",
+       "n_eigenvalues": 104,
+       "smallest_eigenvalue_modulus": 0.9467902879924724,
+       "least_damped_real_part": -0.26045412710184834,
+       "per_unit_push": {
+        "p_inlet": -0.06509188583822721,
+        "p_outlet": -0.06509131542331886,
+        "u_min": 2.0557931399437717,
+        "u_max": 2.055795570357,
+        "p_linear_fit": [
+         5.7850499749326945e-08,
+         -0.06509332385329793
+        ],
+        "p_max_dev_from_linear": 1.95057947931232e-06,
+        "p_over_u_outlet": -0.03166238575205051
+       },
+       "outlet_zero_frequency": {
+        "R0": -1.0368535025118915,
+        "Z0": -0.018093349603416704,
+        "gamma_Z0_over_c1": -0.031663361805979236
+       }
+      },
+      "M0.15": {
+       "mach": 0.15,
+       "nx": 51,
+       "c_a": 1.2,
+       "c_b": -0.4,
+       "outlet": "impedance",
+       "n_eigenvalues": 104,
+       "smallest_eigenvalue_modulus": 0.9292334561748102,
+       "least_damped_real_part": -0.23188364593476507,
+       "per_unit_push": {
+        "p_inlet": -0.06509159809559553,
+        "p_outlet": -0.06509164910658986,
+        "u_min": 2.0557933315753125,
+        "u_max": 2.055795819209471,
+        "p_linear_fit": [
+         -2.516915037270265e-10,
+         -0.0650932954182422
+        ],
+        "p_max_dev_from_linear": 2.275393100270584e-06,
+        "p_over_u_outlet": -0.031662545114255945
+       },
+       "outlet_zero_frequency": {
+        "R0": -1.0368535025118915,
+        "Z0": -0.018093349603416704,
+        "gamma_Z0_over_c1": -0.031663361805979236
+       }
+      }
+     }
+    }
+   },
+   "provenance": {
+    "git_sha": "4f9a0ed66f2d9339a3b5098b5fda7e658737a261",
+    "git_dirty": false,
+    "command": "python.exe acoustic_solver/runs/run_static_state.py",
+    "argv": [
+     "acoustic_solver/runs/run_static_state.py"
+    ],
+    "utc": "2026-12-10T08:33:03+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 0.1
+   }
+  },
+  "openloop_check": {
+   "runs": [],
+   "files": {
+    "bias_aware_ekf/openloop_check/openloop.json": {
+     "what": "teacher-forced ESN bias on the validation duct (1.15, -0.5, seed 105); correlation and NMSE at the mic x = 0.12 against y_true - y_model, after the washout",
+     "cases": [
+      {
+       "mach": 0.1,
+       "esn": "results/models/esn_n20_M0.1.npz",
+       "hyperparameters": {
+        "rho": 0.9,
+        "sigma_in": 0.001,
+        "tikh": 1e-06
+       },
+       "data": "results/bias_aware_ekf/bias_esn_training/data/M0.1_a1.15_b-0.5_s105_T20.npz",
+       "mic_x": [
+        0.02,
+        0.12,
+        0.22,
+        0.34,
+        0.44,
+        0.56,
+        0.66,
+        0.78,
+        0.88,
+        1.0
+       ],
+       "fig_channel": 1,
+       "fig_x": 0.12,
+       "n_wash": 50,
+       "n_steps": 2083,
+       "t_end": 19.9968,
+       "nmse_all_vs_noisy": 0.03656474886782572,
+       "nmse_all_vs_bias": 0.014747542999795476,
+       "nmse_fig_vs_noisy": 0.5381209085689613,
+       "nmse_fig_vs_bias": 0.13072435728843793,
+       "corr_fig_vs_bias": 0.9381455004267473,
+       "bias_rms_fig": 0.004576978248137263,
+       "pred_rms_fig": 0.003819555814956051,
+       "sigma_obs": 0.004236356920612954,
+       "teacher_forced_val_nmse_recorded": 0.03656474886782572,
+       "reproduces_recorded": true
+      },
+      {
+       "mach": 0.15,
+       "esn": "results/models/esn_n20_M0.15_baekfmics_bb.npz",
+       "hyperparameters": {
+        "rho": 0.9,
+        "sigma_in": 0.001,
+        "tikh": 1e-06
+       },
+       "data": "results/bias_aware_ekf/bias_esn_training/data/M0.15_a1.15_b-0.5_s105_T20_nx51.npz",
+       "mic_x": [
+        0.02,
+        0.12,
+        0.22,
+        0.34,
+        0.44,
+        0.56,
+        0.66,
+        0.78,
+        0.88,
+        1.0
+       ],
+       "fig_channel": 1,
+       "fig_x": 0.12,
+       "n_wash": 50,
+       "n_steps": 2166,
+       "t_end": 19.993846153846153,
+       "nmse_all_vs_noisy": 0.03189518431075484,
+       "nmse_all_vs_bias": 0.019844442148109643,
+       "nmse_fig_vs_noisy": 0.21799888053780858,
+       "nmse_fig_vs_bias": 0.11520940370234568,
+       "corr_fig_vs_bias": 0.9669628208961287,
+       "bias_rms_fig": 0.011699831501338626,
+       "pred_rms_fig": 0.008691825020231612,
+       "sigma_obs": 0.004276808165049788,
+       "teacher_forced_val_nmse_recorded": 0.03189518431075484,
+       "reproduces_recorded": true
+      },
+      {
+       "mach": 0.2,
+       "esn": "results/models/esn_n20_M0.2.npz",
+       "hyperparameters": {
+        "rho": 0.99,
+        "sigma_in": 0.01,
+        "tikh": 0.01
+       },
+       "data": "results/bias_aware_ekf/bias_esn_training/data/M0.2_a1.15_b-0.5_s105_T20.npz",
+       "mic_x": [
+        0.02,
+        0.12,
+        0.22,
+        0.34,
+        0.44,
+        0.56,
+        0.66,
+        0.78,
+        0.88,
+        1.0
+       ],
+       "fig_channel": 1,
+       "fig_x": 0.12,
+       "n_wash": 50,
+       "n_steps": 1928,
+       "t_end": 19.994074074074074,
+       "nmse_all_vs_noisy": 0.03311699955209684,
+       "nmse_all_vs_bias": 0.024964209468222306,
+       "nmse_fig_vs_noisy": 0.1581565176725604,
+       "nmse_fig_vs_bias": 0.12700615422267655,
+       "corr_fig_vs_bias": 0.9841935768189075,
+       "bias_rms_fig": 0.021259877235561914,
+       "pred_rms_fig": 0.014349242239480592,
+       "sigma_obs": 0.004238617366382732,
+       "teacher_forced_val_nmse_recorded": 0.03311699955209684,
+       "reproduces_recorded": true
+      },
+      {
+       "mach": 0.3,
+       "esn": "results/models/esn_n20_M0.3.npz",
+       "hyperparameters": {
+        "rho": 0.99,
+        "sigma_in": 0.1,
+        "tikh": 1.0
+       },
+       "data": "results/bias_aware_ekf/bias_esn_training/data/M0.3_a1.15_b-0.5_s105_T20.npz",
+       "mic_x": [
+        0.02,
+        0.12,
+        0.22,
+        0.34,
+        0.44,
+        0.56,
+        0.66,
+        0.78,
+        0.88,
+        1.0
+       ],
+       "fig_channel": 1,
+       "fig_x": 0.12,
+       "n_wash": 50,
+       "n_steps": 1933,
+       "t_end": 19.99655172413793,
+       "nmse_all_vs_noisy": 0.09441606944060232,
+       "nmse_all_vs_bias": 0.08969266388076899,
+       "nmse_fig_vs_noisy": 0.4125426928345171,
+       "nmse_fig_vs_bias": 0.40334555468789296,
+       "corr_fig_vs_bias": 0.7858020698258107,
+       "bias_rms_fig": 0.0357016492062273,
+       "pred_rms_fig": 0.022902352231496587,
+       "sigma_obs": 0.004218717675186906,
+       "teacher_forced_val_nmse_recorded": 0.09441606944060232,
+       "reproduces_recorded": true
+      }
+     ]
+    }
+   },
+   "provenance": {
+    "git_sha": "4f9a0ed66f2d9339a3b5098b5fda7e658737a261",
+    "git_dirty": false,
+    "command": "python.exe bias_aware_ekf/runs/openloop_check.py",
+    "argv": [
+     "bias_aware_ekf/runs/openloop_check.py"
+    ],
+    "utc": "2026-12-10T08:33:33+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 0.33
+   }
   }
  },
  "models": {
@@ -68117,6 +68525,14 @@
   "parameter_ekf/impedance_estimation/impedance_estimation.json": "/studies/impedance_estimation/files/parameter_ekf~1impedance_estimation~1impedance_estimation.json",
   "parameter_ekf/impedance_estimation/PROVENANCE.json": "/studies/impedance_estimation/provenance",
   "parameter_ekf/known_ab_mismatch/PROVENANCE.json": "/studies/known_ab_mismatch/provenance",
-  "parameter_ekf/known_ab_mismatch/summary.json": "/studies/known_ab_mismatch/files/parameter_ekf~1known_ab_mismatch~1summary.json"
+  "parameter_ekf/known_ab_mismatch/summary.json": "/studies/known_ab_mismatch/files/parameter_ekf~1known_ab_mismatch~1summary.json",
+  "parameter_ekf/ablation_wall_times/PROVENANCE.json": "/studies/ablation_wall_times/provenance",
+  "parameter_ekf/ablation_wall_times/wall_times.json": "/studies/ablation_wall_times/files/parameter_ekf~1ablation_wall_times~1wall_times.json",
+  "acoustic_solver/backscatter/backscatter.json": "/studies/backscatter/files/acoustic_solver~1backscatter~1backscatter.json",
+  "acoustic_solver/backscatter/PROVENANCE.json": "/studies/backscatter/provenance",
+  "acoustic_solver/static_state/PROVENANCE.json": "/studies/static_state/provenance",
+  "acoustic_solver/static_state/static_state.json": "/studies/static_state/files/acoustic_solver~1static_state~1static_state.json",
+  "bias_aware_ekf/openloop_check/openloop.json": "/studies/openloop_check/files/bias_aware_ekf~1openloop_check~1openloop.json",
+  "bias_aware_ekf/openloop_check/PROVENANCE.json": "/studies/openloop_check/provenance"
  }
 }
