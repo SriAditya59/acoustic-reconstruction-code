@@ -67529,6 +67529,14 @@
     "file": "results/figures/27_solver_impedance_M015.pdf",
     "caption": "As figure 24 with the orifice impedance outlet and mean flow M = 0.15."
    },
+   "28_solver_convergence": {
+    "file": "results/figures/28_solver_convergence.pdf",
+    "caption": "Grid convergence of the pressure: c = 1, M = 0 against the exact travelling wave, and c = 1.2 - 0.4x, M = 0.2 against a run on 801 nodes. The dotted line has slope three."
+   },
+   "29_operator_spectra": {
+    "file": "results/figures/29_operator_spectra.pdf",
+    "caption": "Eigenvalues of the semi-discrete operators for c = 1.2 - 0.4x, 51 nodes and the orifice outlet: Victor's operator and this solver at M = 0 (left, full range), and enlarged near the imaginary axis with this solver also at M = 0.15 (right). Positive real parts are growing modes."
+   },
    "30_ekf_pressure": {
     "file": "results/figures/30_ekf_pressure.pdf",
     "caption": "Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference."
@@ -67626,6 +67634,10 @@
       "\u2013"
      ]
     ]
+   },
+   "53_bandwidth_sweep": {
+    "file": "results/figures/53_bandwidth_sweep.pdf",
+    "caption": "Parameter error (left; median and range over three noise seeds) and final b (right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20."
    }
   }
  },

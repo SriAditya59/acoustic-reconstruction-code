@@ -13,6 +13,8 @@ Written by `env/tools/export_figures.py` (style and field maps: `env/tools/field
 - `25_solver_anechoic_M015`: As figure 24 with mean flow M = 0.15.
 - `26_solver_impedance_M0`: As figure 24 with the orifice impedance outlet.
 - `27_solver_impedance_M015`: As figure 24 with the orifice impedance outlet and mean flow M = 0.15.
+- `28_solver_convergence`: Grid convergence of the pressure: c = 1, M = 0 against the exact travelling wave, and c = 1.2 - 0.4x, M = 0.2 against a run on 801 nodes. The dotted line has slope three.
+- `29_operator_spectra`: Eigenvalues of the semi-discrete operators for c = 1.2 - 0.4x, 51 nodes and the orifice outlet: Victor's operator and this solver at M = 0 (left, full range), and enlarged near the imaginary axis with this solver also at M = 0.15 (right). Positive real parts are growing modes.
 - `30_ekf_pressure`: Pressure: truth (M = 0.15) against the analysis of the plain EKF that assumes M = 0, 10 mics, noise seed 0, t = 0 to 20, and their difference.
 - `31_ekf_velocity`: Velocity, as figure 30.
 - `32_ekf_squared_error`: Squared error of the EKF analysis, (p_f - p_t)^2 and (u_f - u_t)^2, case of figure 30; logarithmic colour scale shared with figure 42.
@@ -22,3 +24,4 @@ Written by `env/tools/export_figures.py` (style and field maps: `env/tools/field
 - `50_params_convergence`: a(t) (left) and b(t) (right), truth dashed, bands +-2 sigma: EKF at the truth's Mach (blue), EKF at M = 0 (orange), bias-aware EKF at M = 0 (green); 10 mics solid, 5 mics dashed; truth M = 0.15, noise seed 0.
 - `51_c_profile`: Reconstructed c(x) = a + bx at t = 20 against the truth, filters and line styles as in figure 50.
 - `52_summary_cases`: Every filter case on the same data (truth M = 0.15, 10 mics, t = 20, noise 2 %, medians of three seeds; impedance cases from a prior 20 % off): matched filter Mach shaded blue, filter at M = 0 shaded orange. Estimating a, b is exact with the right model; the missing mean flow breaks it, the bias model repairs most of a, b, and with the impedance in the state as well the bias-aware filter diverges (d0 driven below zero early in every seed; the time is in the table).
+- `53_bandwidth_sweep`: Parameter error (left; median and range over three noise seeds) and final b (right; median) against the cut-off of the forcing, truth M = 0.15, filter at M = 0 without (EKF) and with (BaEKF) bias model, prior (1, 0), 10 mics, t = 20.

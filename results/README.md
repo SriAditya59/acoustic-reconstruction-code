@@ -6,7 +6,7 @@ scratch (git-ignored) until a number is moved into `results.json`.
 | item | what | written by |
 |---|---|---|
 | `results.json` | every number of the project (below) | `env/tools/harvest_results.py` (once), `env/tools/export_figures.py` (`deliverables`) |
-| `figures/` | the 20 thesis figures, PDF + PNG, captions in `figures/README.md` | `env/tools/export_figures.py` |
+| `figures/` | the 23 thesis figures, PDF + PNG, captions in `figures/README.md` | `env/tools/export_figures.py` |
 | `data/generated_data.xlsx` | X1: the M = 0.15, t = 20 truth of figures 30–51 as mic tables | `env/tools/export_figures.py` |
 | `data/fields/` | the arrays every figure shows (git-ignored) | `env/tools/export_figures.py` |
 | `models/` | the 22 trained ESNs (`.npz`, each storing `n_in`, `mic_x`, Mach, forcing) | `bias_aware_ekf/runs/train_bias_esn.py` |
@@ -23,7 +23,7 @@ scratch (git-ignored) until a number is moved into `results.json`.
 | `filters/<run>` | one entry per filter run: `summary` (a, b, errors, mse_ab, mse_c, mse_c_mics, σ_a, σ_b, innovation/σ, max\|b_f\|, mics, prior, seed, updates, wall time, command) and `files` (report, diverged, PROVENANCE, chunk config, verbatim) |
 | `studies/<name>` | stage1, sweep_mach, sweep_mics, ablation_Q, stage2a, stage2b, bandwidth_sweep (all 24 configurations), openloop, mmm_cross_check, impedance_sensitivity, impedance_estimation, known_ab_mismatch: their run ids and summary files; a new study is filed with `env/tools/harvest_results.py --add-study NAME FOLDER` |
 | `models/<id>` | each trained ESN: file, `n_in`, `mic_x`, Mach, forcing, hyperparameters, training summary and provenance |
-| `deliverables` | the 20 figures and X1: solver-case numbers, the 18 filter runs (per seed and medians), the two field runs (reproduction check, integrated squared errors), captions |
+| `deliverables` | the 23 figures and X1: solver-case numbers, the 18 filter runs (per seed and medians), the two field runs (reproduction check, integrated squared errors), captions |
 | `headline` | the handful of numbers the thesis leads with |
 | `index` | every harvested file's path at harvest time → its JSON pointer here |
 
@@ -35,7 +35,7 @@ the filter-level comparisons with Victor's code (the project notes, "Not pursued
 
 ## Figures
 
-The 20 thesis figures, as PDF and PNG, with one caption line each in `figures/README.md`; all
+The 23 thesis figures, as PDF and PNG, with one caption line each in `figures/README.md`; all
 drawn by `env/tools/export_figures.py` in the style of `env/tools/field_plots.py`. Every field
 figure is an x–t colour map. The arrays behind them are in `data/fields/*.npz` (git-ignored,
 remade by the same tool without rerunning anything that is cached).
