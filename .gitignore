@@ -10,7 +10,6 @@ __pycache__/
 results/*
 !results/README.md
 !results/results.json
-!results/FINAL_TASKS_SUMMARY.md
 !results/figures/
 !results/data/
 !results/models/

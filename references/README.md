@@ -1,19 +1,6 @@
-# references/
+# references
 
-Fixed inputs; nothing in this folder is changed by the code. Two sections below also exist in
-machine-readable form: `reference_values.json` and `forcing/forcing_registry.json`.
-
-| path | contents |
-|---|---|
-| `victor_original/` | Barrero's code as handed over, kept read-only for the solver comparison; SHA-256 of all 58 files in `victor_original.sha256`. Third-party code, not included in the submission |
-| `forcing/wave_forcing600_1.csv` | Barrero's forcing record, sha256 `b42a7f…` |
-| `forcing/forcing_registry.json` | every forcing record and the results it belongs to (section "Forcing registry" below) |
-| `reference_values.json` | every published number of the earlier work, mirrored from the section "Reference values" below; `env/tools/harvest_results.py` checks that each value of Yao et al. appears in this README and copies the values into `results/results.json` |
-
-No code imports from `victor_original/`: `predecessor_benchmarks/solver_vs_victor/` re-implements
-his scheme and his operator. His notebooks load `../data_forcing/wave_forcing600 1.csv` (with a
-space instead of an underscore); that file has the same SHA-256 as
-`forcing/wave_forcing600_1.csv`.
+Fixed inputs: forcing records (`forcing/`), their registry, and published reference values of the earlier work (`reference_values.json`).
 
 ## Reference values: published numbers of the earlier work
 
