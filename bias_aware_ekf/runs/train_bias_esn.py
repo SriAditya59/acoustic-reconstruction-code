@@ -148,6 +148,12 @@ def closed_loop(job):
                 max_abs_J=None if bias is None else bias.max_abs_J)
 
 
+def repo_path(p):
+    """p relative to the repository root, '/'-separated, for the JSON summary."""
+    p = Path(p).resolve()
+    return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.as_posix()
+
+
 def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
     from bias_aware_ekf.src.bias_esn import ESN, ESNConfig, ridge
 
@@ -185,7 +191,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                 p = cand_dir / ("rho%g_sin%g_tikh%g.npz" % (rho, s_in, tikh))
                 esn.to_npz(p, mach=mach, mic_x=np.array(args["mics"]), forcing=args["forcing"])
                 grid.append(dict(rho=rho, sigma_in=s_in, tikh=tikh,
-                                 teacher_forced_val_nmse=nmse, esn=str(p)))
+                                 teacher_forced_val_nmse=nmse, esn=repo_path(p)))
                 jobs.append((str(p), paths_val[0], args, args["prior"]))
     jobs.append((None, paths_val[0], args, args["prior"]))      # bias off, reference
     with ProcessPoolExecutor(max_workers=args["workers"]) as ex:
@@ -199,7 +205,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
         raise RuntimeError("every candidate diverged in closed loop at M = %g" % mach)
     best = min(ok, key=lambda g: g["innov_ratio"])
 
-    esn = ESN.from_npz(best["esn"])
+    esn = ESN.from_npz(ROOT / best["esn"])
     cfg = esn.cfg
     out = outdir / ("esn_M%g.npz" % mach)
     esn.to_npz(out, mach=mach, mic_x=np.array(args["mics"]), forcing=args["forcing"])
@@ -214,7 +220,7 @@ def train_one(mach, paths_train, paths_val, args, outdir, train_cases):
                    train_cases=[list(c) for c in train_cases], val_cases=[list(c) for c in VAL],
                    mic_x=list(args["mics"]), truth_nx=args["truth_nx"], forcing=args["forcing"],
                    mu=mu.tolist(), scale=scale.tolist(), config=cfg.__dict__,
-                   grid=grid, path=str(out))
+                   grid=grid, path=repo_path(out))
     (outdir / ("esn_M%g.json" % mach)).write_text(json.dumps(summary, indent=2))
     return summary
 
