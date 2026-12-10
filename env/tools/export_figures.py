@@ -392,14 +392,19 @@ def filter_fields(work):
     return load(f)[1]
 
 
+def integrated_squared_error(f, f_true, x, t):
+    """(f - f_true)^2 integrated by the trapezoid rule over x (axis 0), then over t."""
+    trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
+    return float(trapz(trapz((f - f_true) ** 2, x, axis=0), t))
+
+
 def field_errors(d):
     """Squared error integrated over x and t (trapezoid), per field run, and the EKF / BaEKF ratio."""
     out = {}
     for key in FIELD_RUNS:
         for q in ("p", "u"):
-            e = (d["%s_%s" % (key, q)] - d["%s_%s_true" % (key, q)]) ** 2
-            trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
-            out["%s_%s" % (key, q)] = float(trapz(trapz(e, d["x"], axis=0), d["%s_t" % key]))
+            out["%s_%s" % (key, q)] = integrated_squared_error(
+                d["%s_%s" % (key, q)], d["%s_%s_true" % (key, q)], d["x"], d["%s_t" % key])
     for q in ("p", "u"):
         out["ratio_%s_ekf_over_baekf" % q] = out["ekf_%s" % q] / out["baekf_%s" % q]
     return out

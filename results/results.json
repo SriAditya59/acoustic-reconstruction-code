@@ -41268,6 +41268,134 @@
     "wall_seconds": 14.11,
     "forcing_key": "bb_s2026_r0.2"
    }
+  },
+  "known_ab_mismatch": {
+   "runs": [],
+   "files": {
+    "parameter_ekf/known_ab_mismatch/summary.json": {
+     "case": "truth M = 0.15, 51 nodes, orifice outlet, forcing bb_s2026_r0.2, t = 20; filter M = 0, same grid, 10 mics, noise 2 %; a, b start at the truth with variance 1e-12, impedance known, Q = 0, assimilation every 0.01",
+     "mic_x": [
+      0.02,
+      0.12,
+      0.22,
+      0.34,
+      0.44,
+      0.56,
+      0.66,
+      0.78,
+      0.88,
+      1.0
+     ],
+     "noise_seeds": [
+      0,
+      1,
+      2
+     ],
+     "prior": {
+      "a0": 1.2,
+      "b0": -0.4,
+      "p0_a": 1e-12,
+      "p0_b": 1e-12
+     },
+     "truth": {
+      "a_true": 1.2,
+      "b_true": -0.4,
+      "mach": 0.15,
+      "truth_nx": 51,
+      "outlet": "impedance",
+      "t_stop": 20.0,
+      "forcing": "broadband",
+      "forcing_seed": 2026,
+      "t_ramp": 0.2,
+      "he_cut": null,
+      "path": "<work>/truth_M0.15_T20.npz",
+      "made_by": "env/tools/export_figures.py make_truth"
+     },
+     "field_error": "(f - f_true)^2 integrated over x, then t (trapezoid); export_figures.integrated_squared_error, as deliverables/field_runs/integrated_squared_error",
+     "innovation": "innov_rms_last_unit / sigma_obs of each run's report.json",
+     "commands": {
+      "seed0": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.2 --b0 -0.4 --p0-a 1e-12 --p0-b 1e-12 --q-state 0 --q-param 0 --assim-dt 0.01 --report-times 5,10,20 --log-fields 1 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 0 --truth-path <work>\\truth_M0.15_T20.npz --outdir results/parameter_ekf/known_ab_mismatch/seed0",
+      "seed1": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.2 --b0 -0.4 --p0-a 1e-12 --p0-b 1e-12 --q-state 0 --q-param 0 --assim-dt 0.01 --report-times 5,10,20 --log-fields 1 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 1 --truth-path <work>\\truth_M0.15_T20.npz --outdir results/parameter_ekf/known_ab_mismatch/seed1",
+      "seed2": "python.exe parameter_ekf/runs/run_ekf.py --mach 0.15 --t-stop 20 --truth-nx 51 --forcing broadband --forcing-seed 2026 --t-ramp 0.2 --std-obs 0.02 --a0 1.2 --b0 -0.4 --p0-a 1e-12 --p0-b 1e-12 --q-state 0 --q-param 0 --assim-dt 0.01 --report-times 5,10,20 --log-fields 1 --mach-filter 0 --mic-x 0.02,0.12,0.22,0.34,0.44,0.56,0.66,0.78,0.88,1 --noise-seed 2 --truth-path <work>\\truth_M0.15_T20.npz --outdir results/parameter_ekf/known_ab_mismatch/seed2"
+     },
+     "seeds": {
+      "seed0": {
+       "a": 1.2000156976454912,
+       "b": -0.39999209150610265,
+       "a_err_pct": 0.001308137124271062,
+       "b_err_pct": 0.0019771234743420907,
+       "sd_a": 9.997907587308561e-07,
+       "sd_b": 9.999296725353627e-07,
+       "innov_rms_over_sigma": 11.074931585296202,
+       "p_error": 0.009402303145647287,
+       "u_error": 0.004406205100596227,
+       "t_end": 20.0,
+       "seconds": {
+        "truth": 0.04053854942321777,
+        "loop": 46.49026584625244
+       }
+      },
+      "seed1": {
+       "a": 1.2000156994826305,
+       "b": -0.39999209077233266,
+       "a_err_pct": 0.0013082902192151913,
+       "b_err_pct": 0.001977306916839394,
+       "sd_a": 9.997907587132094e-07,
+       "sd_b": 9.999296725290958e-07,
+       "innov_rms_over_sigma": 11.11100978910504,
+       "p_error": 0.00940230497558172,
+       "u_error": 0.004406205789539949,
+       "t_end": 20.0,
+       "seconds": {
+        "truth": 0.033538818359375,
+        "loop": 46.35926103591919
+       }
+      },
+      "seed2": {
+       "a": 1.2000156788672753,
+       "b": -0.3999921001327918,
+       "a_err_pct": 0.0013065722729484661,
+       "b_err_pct": 0.001974966802056888,
+       "sd_a": 9.997907587042758e-07,
+       "sd_b": 9.99929672525646e-07,
+       "innov_rms_over_sigma": 11.073748948861947,
+       "p_error": 0.009402306101320274,
+       "u_error": 0.004406206201717036,
+       "t_end": 20.0,
+       "seconds": {
+        "truth": 0.033538818359375,
+        "loop": 46.28680968284607
+       }
+      }
+     },
+     "median": {
+      "a": 1.2000156976454912,
+      "b": -0.39999209150610265,
+      "a_err_pct": 0.001308137124271062,
+      "b_err_pct": 0.0019771234743420907,
+      "sd_a": 9.997907587132094e-07,
+      "sd_b": 9.999296725290958e-07,
+      "innov_rms_over_sigma": 11.074931585296202,
+      "p_error": 0.00940230497558172,
+      "u_error": 0.004406205789539949
+     }
+    }
+   },
+   "provenance": {
+    "git_sha": "9a948fe15a1be614fe12bcd01c9884e701c5443c",
+    "git_dirty": true,
+    "command": "python.exe parameter_ekf/runs/known_ab_mismatch.py --work results/work",
+    "argv": [
+     "parameter_ekf/runs/known_ab_mismatch.py",
+     "--work",
+     "results/work"
+    ],
+    "utc": "2026-12-10T01:20:17+00:00",
+    "python": "3.12.9",
+    "numpy": "1.26.4",
+    "hostname": "DESKTOP-I38R235",
+    "wall_seconds": 56.35
+   }
   }
  },
  "models": {
@@ -67975,6 +68103,8 @@
   "parameter_ekf/impedance_sensitivity/impedance_sensitivity.json": "/studies/impedance_sensitivity/files/parameter_ekf~1impedance_sensitivity~1impedance_sensitivity.json",
   "parameter_ekf/impedance_sensitivity/PROVENANCE.json": "/studies/impedance_sensitivity/provenance",
   "parameter_ekf/impedance_estimation/impedance_estimation.json": "/studies/impedance_estimation/files/parameter_ekf~1impedance_estimation~1impedance_estimation.json",
-  "parameter_ekf/impedance_estimation/PROVENANCE.json": "/studies/impedance_estimation/provenance"
+  "parameter_ekf/impedance_estimation/PROVENANCE.json": "/studies/impedance_estimation/provenance",
+  "parameter_ekf/known_ab_mismatch/PROVENANCE.json": "/studies/known_ab_mismatch/provenance",
+  "parameter_ekf/known_ab_mismatch/summary.json": "/studies/known_ab_mismatch/files/parameter_ekf~1known_ab_mismatch~1summary.json"
  }
 }
